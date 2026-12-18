@@ -20,12 +20,64 @@ data class HistoryEntry(
     val visitedAt: Long = System.currentTimeMillis()
 )
 
+data class UserScriptRule(
+    val id: String = UUID.randomUUID().toString(),
+    val hostPattern: String,
+    val css: String = "",
+    val js: String = "",
+    val enabled: Boolean = true
+)
+
 /**
  * Lightweight JSON persistence for bookmarks and browsing history inside app-private storage.
  */
 class WorkspaceStorage(context: Context) {
     private val bookmarksFile = File(context.filesDir, "bookmarks.json")
     private val historyFile = File(context.filesDir, "history.json")
+    private val scriptsFile = File(context.filesDir, "userscripts.json")
+    private val prefs = context.getSharedPreferences("tabyou_prefs", Context.MODE_PRIVATE)
+
+    fun loadDownloadFolderUri(): String? = prefs.getString("download_folder_uri", null)
+
+    fun saveDownloadFolderUri(uri: String) {
+        prefs.edit().putString("download_folder_uri", uri).apply()
+    }
+
+    fun loadUserScripts(): List<UserScriptRule> {
+        if (!scriptsFile.exists()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(scriptsFile.readText())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    add(
+                        UserScriptRule(
+                            id = obj.optString("id", UUID.randomUUID().toString()),
+                            hostPattern = obj.optString("hostPattern", "*"),
+                            css = obj.optString("css", ""),
+                            js = obj.optString("js", ""),
+                            enabled = obj.optBoolean("enabled", true)
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveUserScripts(rules: List<UserScriptRule>) {
+        val arr = JSONArray()
+        rules.forEach { rule ->
+            arr.put(
+                JSONObject()
+                    .put("id", rule.id)
+                    .put("hostPattern", rule.hostPattern)
+                    .put("css", rule.css)
+                    .put("js", rule.js)
+                    .put("enabled", rule.enabled)
+            )
+        }
+        scriptsFile.writeText(arr.toString())
+    }
 
     fun loadBookmarks(): List<BookmarkItem> {
         if (!bookmarksFile.exists()) return emptyList()

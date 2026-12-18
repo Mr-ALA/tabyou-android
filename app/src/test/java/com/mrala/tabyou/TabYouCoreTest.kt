@@ -61,4 +61,27 @@ class TabYouCoreTest {
         assertFalse(ExtensionUrlHelper.isXpiUrl("https://addons.mozilla.org/en-US/android/"))
         assertFalse(ExtensionUrlHelper.isXpiUrl(null))
     }
+
+    @Test
+    fun userScriptMatcherMatchesWildcardAndSubdomains() {
+        assertTrue(UserScriptMatcher.matchesHost("*", "https://example.com/path"))
+        assertTrue(UserScriptMatcher.matchesHost("github.com", "https://gist.github.com/Mr-ALA"))
+        assertTrue(UserScriptMatcher.matchesHost("github.com", "https://github.com/Mr-ALA"))
+        assertFalse(UserScriptMatcher.matchesHost("github.com", "https://notgithub.com"))
+    }
+
+    @Test
+    fun downloadFilenameExtractionPrefersContentDisposition() {
+        assertEquals(
+            "report.pdf",
+            DownloadManagerHelper.extractFileName(
+                "https://example.com/dl?id=1",
+                "attachment; filename=\"report.pdf\""
+            )
+        )
+        assertEquals(
+            "archive.zip",
+            DownloadManagerHelper.extractFileName("https://example.com/files/archive.zip?token=abc", null)
+        )
+    }
 }

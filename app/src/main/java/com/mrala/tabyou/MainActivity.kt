@@ -1,5 +1,6 @@
 package com.mrala.tabyou
 
+import android.app.PictureInPictureParams
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,12 +17,23 @@ import com.mrala.tabyou.ui.TabletOnlyGuardScreen
 class MainActivity : ComponentActivity() {
 
     private lateinit var tabState: TabYouState
+    private lateinit var downloadManager: DownloadManagerHelper
     private var isDefaultBrowser by mutableStateOf(false)
 
     private val defaultBrowserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
+    }
+
+    private val safFolderPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { treeUri ->
+        if (treeUri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            runCatching { contentResolver.takePersistableUriPermission(treeUri, flags) }
+            downloadManager.setSafFolder(treeUri)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,11 +51,12 @@ class MainActivity : ComponentActivity() {
 
         val runtime = (application as TabYouApp).geckoRuntime
         val storage = WorkspaceStorage(applicationContext)
+        downloadManager = DownloadManagerHelper(applicationContext, storage)
         lateinit var extManager: ExtensionManager
         extManager = ExtensionManager(runtime) { url ->
-            tabState.openNewTab(url, makePrimary = true).session
+            tabState.openNewTab(url, makePrimary = true).session!!
         }
-        tabState = TabYouState(runtime, storage, extManager)
+        tabState = TabYouState(runtime, storage, extManager, downloadManager)
         extManager.initialize()
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
 
@@ -59,9 +72,19 @@ class MainActivity : ComponentActivity() {
                         DefaultBrowserHelper.createRequestRoleIntent(this)?.let { roleIntent ->
                             defaultBrowserLauncher.launch(roleIntent)
                         }
+                    },
+                    onPickDownloadFolder = {
+                        safFolderPickerLauncher.launch(null)
                     }
                 )
             }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (::tabState.isInitialized && tabState.isFullscreenVideo) {
+            enterPictureInPictureMode(PictureInPictureParams.Builder().build())
         }
     }
 

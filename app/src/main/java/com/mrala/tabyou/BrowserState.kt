@@ -1,5 +1,6 @@
 package com.mrala.tabyou
 
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -11,13 +12,22 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebResponse
 import java.util.UUID
 
 enum class SidebarPanel {
     TABS,
     BOOKMARKS,
-    HISTORY
+    HISTORY,
+    DOWNLOADS
 }
+
+data class WorkspaceProfile(
+    val id: String,
+    val name: String,
+    val contextId: String,
+    val isPrivate: Boolean = false
+)
 
 class TabGroup(
     val id: String = UUID.randomUUID().toString(),
@@ -29,14 +39,31 @@ class TabGroup(
 }
 
 /**
- * Represents a single browser tab backed by an active [GeckoSession].
+ * Pure host-matching helper for Userscript / Custom CSS rules.
+ */
+object UserScriptMatcher {
+    fun matchesHost(pattern: String, url: String): Boolean {
+        val trimmed = pattern.trim().lowercase()
+        if (trimmed.isEmpty()) return false
+        if (trimmed == "*") return true
+        val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull()
+            ?: url.substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
+        return host == trimmed || host.endsWith(".$trimmed")
+    }
+}
+
+/**
+ * Represents a single browser tab backed by an active or sleeping [GeckoSession].
  */
 class TabEntry(
     val id: String = UUID.randomUUID().toString(),
-    val session: GeckoSession,
-    initialUrl: String = UrlResolver.DEFAULT_HOME_URL
+    session: GeckoSession?,
+    initialUrl: String = UrlResolver.DEFAULT_HOME_URL,
+    val workspaceId: String = "default",
+    val isPrivate: Boolean = false
 ) {
-    var title by mutableStateOf("New Tab")
+    var session by mutableStateOf(session)
+    var title by mutableStateOf(if (isPrivate) "Private Tab" else "New Tab")
     var url by mutableStateOf(initialUrl)
     var isLoading by mutableStateOf(false)
     var progress by mutableIntStateOf(0)
@@ -44,21 +71,31 @@ class TabEntry(
     var canGoForward by mutableStateOf(false)
     var isSecure by mutableStateOf(initialUrl.startsWith("https://"))
     var isPinned by mutableStateOf(false)
+    var isSleeping by mutableStateOf(session == null)
     var groupId by mutableStateOf<String?>(null)
 }
 
 /**
- * Coordinates open tabs, tab groups, bookmarks, history, split-view panes, and session lifecycle.
+ * Coordinates open tabs, isolated workspaces, sleeping tabs, split-view panes, bookmarks, history, and userscripts.
  */
 class TabYouState(
     private val runtime: GeckoRuntime,
     private val storage: WorkspaceStorage? = null,
-    val extensionManager: ExtensionManager? = null
+    val extensionManager: ExtensionManager? = null,
+    val downloadManager: DownloadManagerHelper? = null
 ) {
+    val workspaces = mutableStateListOf(
+        WorkspaceProfile(id = "default", name = "Default", contextId = "tabyou-default", isPrivate = false),
+        WorkspaceProfile(id = "work", name = "Work", contextId = "tabyou-work", isPrivate = false),
+        WorkspaceProfile(id = "private", name = "Private", contextId = "tabyou-private", isPrivate = true)
+    )
+    var activeWorkspaceId by mutableStateOf("default")
+
     val tabs = mutableStateListOf<TabEntry>()
     val groups = mutableStateListOf<TabGroup>()
     val bookmarks = mutableStateListOf<BookmarkItem>()
     val history = mutableStateListOf<HistoryEntry>()
+    val userScripts = mutableStateListOf<UserScriptRule>()
 
     var primaryTabId by mutableStateOf<String?>(null)
         private set
@@ -75,14 +112,20 @@ class TabYouState(
     var activeSidebarPanel by mutableStateOf(SidebarPanel.TABS)
     var isCommandPaletteOpen by mutableStateOf(false)
     var isExtensionsDialogOpen by mutableStateOf(false)
+    var isUserScriptsDialogOpen by mutableStateOf(false)
+    var isFullscreenVideo by mutableStateOf(false)
     var addressFocusTrigger by mutableIntStateOf(0)
 
     init {
         storage?.let {
             bookmarks.addAll(it.loadBookmarks())
             history.addAll(it.loadHistory())
+            userScripts.addAll(it.loadUserScripts())
         }
     }
+
+    val activeWorkspace: WorkspaceProfile
+        get() = workspaces.firstOrNull { it.id == activeWorkspaceId } ?: workspaces.first()
 
     val primaryTab: TabEntry?
         get() = tabs.firstOrNull { it.id == primaryTabId }
@@ -99,19 +142,52 @@ class TabYouState(
         }
     }
 
+    fun switchWorkspace(workspaceId: String) {
+        activeWorkspaceId = workspaceId
+        val firstInWorkspace = tabs.firstOrNull { it.workspaceId == workspaceId }
+        if (firstInWorkspace != null) {
+            selectTab(firstInWorkspace.id)
+        } else {
+            openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+        }
+    }
+
     fun openNewTab(
         url: String = UrlResolver.DEFAULT_HOME_URL,
         makePrimary: Boolean = true,
         groupId: String? = null
     ): TabEntry {
+        val ws = activeWorkspace
+        val entry = TabEntry(
+            session = null,
+            initialUrl = url,
+            workspaceId = ws.id,
+            isPrivate = ws.isPrivate
+        ).apply {
+            this.groupId = groupId
+        }
+        val session = createAndOpenSession(entry, ws)
+        entry.session = session
+        entry.isSleeping = false
+        session.loadUri(url)
+        tabs.add(entry)
+
+        if (makePrimary || primaryTabId == null) {
+            primaryTabId = entry.id
+            activePaneIndex = 0
+        }
+        return entry
+    }
+
+    private fun createAndOpenSession(entry: TabEntry, workspace: WorkspaceProfile): GeckoSession {
         val settings = GeckoSessionSettings.Builder()
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
             .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
+            .useTrackingProtection(true)
+            .usePrivateMode(workspace.isPrivate)
+            .contextId(workspace.contextId)
             .build()
         val session = GeckoSession(settings)
-        val entry = TabEntry(session = session, initialUrl = url).apply {
-            this.groupId = groupId
-        }
 
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(
@@ -156,7 +232,10 @@ class TabYouState(
                 entry.isLoading = false
                 entry.progress = 100
                 if (success) {
-                    recordHistory(entry.title, entry.url)
+                    if (!entry.isPrivate) {
+                        recordHistory(entry.title, entry.url)
+                    }
+                    applyMatchingUserScripts(entry)
                 }
             }
 
@@ -171,27 +250,59 @@ class TabYouState(
                     entry.title = title
                 }
             }
+
+            override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
+                isFullscreenVideo = fullScreen
+            }
+
+            override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
+                downloadManager?.enqueueWebResponse(response)
+            }
         }
 
         extensionManager?.attachSessionConsole(session, entry.id)
         session.open(runtime)
-        session.loadUri(url)
-        tabs.add(entry)
+        return session
+    }
 
-        if (makePrimary || primaryTabId == null) {
-            primaryTabId = entry.id
-            activePaneIndex = 0
+    private fun applyMatchingUserScripts(entry: TabEntry) {
+        val matching = userScripts.filter { it.enabled && UserScriptMatcher.matchesHost(it.hostPattern, entry.url) }
+        matching.forEach { rule ->
+            extensionManager?.injectUserCodeForTab(entry.id, rule.css, rule.js)
         }
-        return entry
     }
 
     fun selectTab(tabId: String) {
+        val target = tabs.firstOrNull { it.id == tabId } ?: return
+        if (target.isSleeping || target.session == null) {
+            wakeTab(target)
+        }
+        activeWorkspaceId = target.workspaceId
+
         if (isSplitViewEnabled && activePaneIndex == 1 && tabId != primaryTabId) {
             secondaryTabId = tabId
         } else {
             primaryTabId = tabId
             activePaneIndex = 0
         }
+    }
+
+    fun sleepTab(tabId: String) {
+        val target = tabs.firstOrNull { it.id == tabId } ?: return
+        if (target.id == primaryTabId || (isSplitViewEnabled && target.id == secondaryTabId)) return
+        extensionManager?.detachSessionConsole(target.id)
+        target.session?.close()
+        target.session = null
+        target.isSleeping = true
+        target.isLoading = false
+    }
+
+    private fun wakeTab(tab: TabEntry) {
+        val ws = workspaces.firstOrNull { it.id == tab.workspaceId } ?: activeWorkspace
+        val session = createAndOpenSession(tab, ws)
+        tab.session = session
+        tab.isSleeping = false
+        session.loadUri(tab.url)
     }
 
     fun togglePinTab(tabId: String) {
@@ -202,7 +313,7 @@ class TabYouState(
         }
     }
 
-    fun createGroup(name: String = "Workspace ${groups.size + 1}"): TabGroup {
+    fun createGroup(name: String = "Group ${groups.size + 1}"): TabGroup {
         val group = TabGroup(name = name)
         groups.add(group)
         focusedTab?.let { tab ->
@@ -245,9 +356,24 @@ class TabYouState(
         storage?.saveHistory(history)
     }
 
+    fun addUserScript(hostPattern: String, css: String, js: String) {
+        userScripts.add(0, UserScriptRule(hostPattern = hostPattern.ifBlank { "*" }, css = css, js = js))
+        storage?.saveUserScripts(userScripts)
+    }
+
+    fun removeUserScript(id: String) {
+        userScripts.removeAll { it.id == id }
+        storage?.saveUserScripts(userScripts)
+    }
+
     fun toggleConsoleCurrentTab() {
         val tab = focusedTab ?: return
         extensionManager?.toggleConsoleForTab(tab.id)
+    }
+
+    fun toggleReaderCurrentTab() {
+        val tab = focusedTab ?: return
+        extensionManager?.toggleReaderForTab(tab.id)
     }
 
     fun requestAddressFocus() {
@@ -276,6 +402,7 @@ class TabYouState(
             } else if (secondaryTabId == null || secondaryTabId == primaryTabId) {
                 secondaryTabId = tabs.firstOrNull { it.id != primaryTabId }?.id
             }
+            secondaryTab?.let { if (it.isSleeping) wakeTab(it) }
             isSplitViewEnabled = secondaryTabId != null
         }
     }
@@ -286,7 +413,7 @@ class TabYouState(
 
         val removed = tabs.removeAt(index)
         extensionManager?.detachSessionConsole(tabId)
-        removed.session.close()
+        removed.session?.close()
 
         if (tabs.isEmpty()) {
             openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
@@ -296,10 +423,14 @@ class TabYouState(
         }
 
         if (primaryTabId == tabId) {
-            primaryTabId = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))?.id
+            val next = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
+            if (next != null && next.isSleeping) wakeTab(next)
+            primaryTabId = next?.id
         }
         if (secondaryTabId == tabId) {
-            secondaryTabId = tabs.firstOrNull { it.id != primaryTabId }?.id
+            val nextSec = tabs.firstOrNull { it.id != primaryTabId }
+            if (nextSec != null && nextSec.isSleeping) wakeTab(nextSec)
+            secondaryTabId = nextSec?.id
             if (secondaryTabId == null) {
                 isSplitViewEnabled = false
                 activePaneIndex = 0
@@ -308,7 +439,7 @@ class TabYouState(
     }
 
     fun releaseAll() {
-        tabs.forEach { it.session.close() }
+        tabs.forEach { it.session?.close() }
         tabs.clear()
     }
 }

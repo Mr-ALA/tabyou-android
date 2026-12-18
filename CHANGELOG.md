@@ -3,6 +3,14 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.4] - 2026-12-18
+### Added
+- Isolated Workspaces (`Default`, `Work`, `Private`) backed by GeckoView Contextual Identities and Private Mode.
+- Sleeping Tabs to suspend inactive background sessions and wake them transparently on select.
+- Offline Reader Mode overlay and Userscripts / Custom CSS rules per host.
+- SAF Download Manager with user-selected folder persistence and live download list.
+- Android Picture-in-Picture (PiP) support on fullscreen video.
+
 ## [0.0.3] - 2026-12-18
 ### Added
 - Embedded offline **Eruda** in-page DevTools console via built-in privileged WebExtension (`Ctrl+Shift+I` or Terminal icon).

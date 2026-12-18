@@ -166,6 +166,24 @@ class ExtensionManager(
         return true
     }
 
+    fun toggleReaderForTab(tabId: String): Boolean {
+        val port = consolePorts[tabId] ?: return false
+        port.postMessage(JSONObject().put("action", "reader_toggle"))
+        return true
+    }
+
+    fun injectUserCodeForTab(tabId: String, css: String, js: String): Boolean {
+        if (css.isBlank() && js.isBlank()) return false
+        val port = consolePorts[tabId] ?: return false
+        port.postMessage(
+            JSONObject()
+                .put("action", "inject_user_code")
+                .put("css", css)
+                .put("js", js)
+        )
+        return true
+    }
+
     private fun attachDelegates(ext: WebExtension) {
         ext.setActionDelegate(object : WebExtension.ActionDelegate {
             override fun onBrowserAction(
