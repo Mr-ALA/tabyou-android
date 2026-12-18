@@ -465,6 +465,40 @@ fun TabYouSettingsPage(
                                     settings.clearHistoryOnExit = it
                                     settings.saveAndApply(state.runtime)
                                 }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Clear Cookies & Site Data on Exit",
+                                    subtitle = "Wipe cookies, cache, and site storage when TabYou closes",
+                                    checked = settings.clearSiteDataOnExit
+                                ) {
+                                    settings.clearSiteDataOnExit = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                var domainToClear by remember { mutableStateOf("") }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = domainToClear,
+                                        onValueChange = { domainToClear = it },
+                                        placeholder = { Text("example.com") },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    OutlinedButton(onClick = {
+                                        if (domainToClear.isNotBlank()) {
+                                            val target = domainToClear.trim()
+                                            settings.clearDataForHost(state.runtime, target) {
+                                                statusText = "Cleared site data for $target"
+                                            }
+                                            domainToClear = ""
+                                        }
+                                    }) {
+                                        Text("Clear Site")
+                                    }
+                                }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(

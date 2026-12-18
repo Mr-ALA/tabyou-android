@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.2] - 2026-12-19
+### Added
+- **Address Bar Site Shields Popover:** Tap the lock/globe icon in the address bar to view HTTPS status, toggle per-site **Tracking Protection** and **JavaScript**, or **Clear Cookies & Data** for the current domain.
+- **Site Data & Clear on Exit:** Added **Clear Cookies & Site Data on Exit** and **Clear Site Data by Domain** under **Privacy & Security** in `tabyou://settings`.
+
 ## [0.1.1] - 2026-12-19
 ### Added
 - **Picture-in-Picture & Media Controls:** Added manual **Picture-in-Picture** in the `⋮` menu plus auto-PiP when leaving the app with active video/audio, and per-tab **Mute / Unmute** in the tab menu.

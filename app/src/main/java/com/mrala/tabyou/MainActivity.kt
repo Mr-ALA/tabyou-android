@@ -241,6 +241,14 @@ class MainActivity : ComponentActivity() {
             if (::settingsState.isInitialized && settingsState.clearHistoryOnExit) {
                 tabState.clearHistory()
             }
+            if (::settingsState.isInitialized && settingsState.clearSiteDataOnExit) {
+                settingsState.clearBrowsingData(
+                    tabState.runtime,
+                    clearCookies = true,
+                    clearCache = true,
+                    clearSiteData = true
+                ) {}
+            }
             tabState.releaseAll()
         }
         super.onDestroy()

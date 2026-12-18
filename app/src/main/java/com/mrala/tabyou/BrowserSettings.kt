@@ -110,6 +110,7 @@ class BrowserSettingsState(context: Context) {
     var customDohUri by mutableStateOf(prefs.getString("custom_doh_uri", "") ?: "")
     var javaScriptEnabled by mutableStateOf(prefs.getBoolean("js_enabled", true))
     var clearHistoryOnExit by mutableStateOf(prefs.getBoolean("clear_history_on_exit", false))
+    var clearSiteDataOnExit by mutableStateOf(prefs.getBoolean("clear_site_data_on_exit", false))
 
     // Performance & Input
     var desktopUserAgent by mutableStateOf(prefs.getBoolean("desktop_ua", true))
@@ -145,6 +146,7 @@ class BrowserSettingsState(context: Context) {
             .putString("custom_doh_uri", customDohUri)
             .putBoolean("js_enabled", javaScriptEnabled)
             .putBoolean("clear_history_on_exit", clearHistoryOnExit)
+            .putBoolean("clear_site_data_on_exit", clearSiteDataOnExit)
             .putBoolean("desktop_ua", desktopUserAgent)
             .putBoolean("double_tap_zoom", doubleTapZoomingEnabled)
             .putBoolean("input_auto_zoom", inputAutoZoomEnabled)
@@ -234,6 +236,22 @@ class BrowserSettingsState(context: Context) {
             return
         }
         runtime.storageController.clearData(flags).accept({ onComplete() }, { onComplete() })
+    }
+
+    fun clearDataForHost(
+        runtime: GeckoRuntime,
+        host: String,
+        onComplete: () -> Unit = {}
+    ) {
+        val cleanHost = host.trim().lowercase()
+        if (cleanHost.isBlank()) {
+            onComplete()
+            return
+        }
+        val flags = StorageController.ClearFlags.COOKIES or
+            StorageController.ClearFlags.SITE_DATA or
+            StorageController.ClearFlags.ALL_CACHES
+        runtime.storageController.clearDataFromHost(cleanHost, flags).accept({ onComplete() }, { onComplete() })
     }
 
     fun saveLastSessionUrls(urls: List<String>) {

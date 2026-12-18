@@ -419,6 +419,9 @@ private fun TabYouBrowserContent(
                 onAdjustZoom = { delta -> focusedTab?.let { state.adjustSiteZoom(it, delta) } },
                 onResetZoom = { focusedTab?.let { state.resetSiteZoom(it) } },
                 onToggleDesktopMode = { focusedTab?.let { state.toggleDesktopMode(it.id) } },
+                onToggleSiteTracking = { focusedTab?.let { state.toggleSiteTrackingProtection(it.id) } },
+                onToggleSiteJs = { focusedTab?.let { state.toggleSiteJavascript(it.id) } },
+                onClearSiteData = { focusedTab?.let { state.clearCurrentSiteData(it) } },
                 onReopenClosedTab = { state.reopenLastClosedTab() },
                 onEnterPip = onEnterPip,
                 onOpenSettings = { state.openSettingsTab() }
@@ -1460,6 +1463,9 @@ private fun TopCommandBar(
     onAdjustZoom: (Int) -> Unit,
     onResetZoom: () -> Unit,
     onToggleDesktopMode: () -> Unit,
+    onToggleSiteTracking: () -> Unit,
+    onToggleSiteJs: () -> Unit,
+    onClearSiteData: () -> Unit,
     onReopenClosedTab: () -> Unit,
     onEnterPip: () -> Unit,
     onOpenSettings: () -> Unit
@@ -1467,6 +1473,7 @@ private fun TopCommandBar(
     val c = LocalTabYouColors.current
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var splitMenuExpanded by remember { mutableStateOf(false) }
+    var shieldMenuExpanded by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -1529,12 +1536,68 @@ private fun TopCommandBar(
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = if (focusedTab?.isSecure == true) Icons.Default.Lock else Icons.Default.Public,
-                contentDescription = null,
-                tint = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textMuted,
-                modifier = Modifier.size(14.dp)
-            )
+            Box {
+                IconButton(onClick = { shieldMenuExpanded = true }, modifier = Modifier.size(22.dp)) {
+                    Icon(
+                        imageVector = if (focusedTab?.isSecure == true) Icons.Default.Lock else Icons.Default.Public,
+                        contentDescription = "Site Shields",
+                        tint = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                DropdownMenu(
+                    expanded = shieldMenuExpanded,
+                    onDismissRequest = { shieldMenuExpanded = false },
+                    containerColor = c.bgSidebar
+                ) {
+                    val hostLabel = runCatching { android.net.Uri.parse(focusedTab?.url.orEmpty()).host }.getOrNull().orEmpty().ifBlank { "Internal Page" }
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "$hostLabel · ${if (focusedTab?.isSecure == true) "Secure HTTPS" else "Not Secure"}",
+                                color = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        },
+                        onClick = {}
+                    )
+                    HorizontalDivider(color = c.divider)
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "Tracking Protection: ${if (focusedTab?.isTrackingProtectionEnabled != false) "ON" else "OFF"}",
+                                color = c.textPrimary,
+                                fontSize = 13.sp
+                            )
+                        },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onToggleSiteTracking()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "JavaScript: ${if (focusedTab?.isJavascriptEnabled != false) "Allowed" else "Blocked"}",
+                                color = c.textPrimary,
+                                fontSize = 13.sp
+                            )
+                        },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onToggleSiteJs()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Clear Cookies & Data for Site", color = Color(0xFFF87171), fontSize = 13.sp) },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onClearSiteData()
+                        }
+                    )
+                }
+            }
             Spacer(modifier = Modifier.width(8.dp))
             BasicTextField(
                 value = addressText,

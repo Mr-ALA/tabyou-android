@@ -95,6 +95,8 @@ class TabEntry(
     var isDesktopMode by mutableStateOf(true)
     var isAudioPlaying by mutableStateOf(false)
     var isMuted by mutableStateOf(false)
+    var isTrackingProtectionEnabled by mutableStateOf(true)
+    var isJavascriptEnabled by mutableStateOf(true)
 }
 
 /**
@@ -579,6 +581,32 @@ class TabYouState(
             GeckoSessionSettings.USER_AGENT_MODE_MOBILE
         }
         tab.session?.reload()
+    }
+
+    fun toggleSiteTrackingProtection(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.isTrackingProtectionEnabled = !tab.isTrackingProtectionEnabled
+        tab.session?.settings?.useTrackingProtection = tab.isTrackingProtectionEnabled
+        tab.session?.reload()
+    }
+
+    fun toggleSiteJavascript(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.isJavascriptEnabled = !tab.isJavascriptEnabled
+        tab.session?.settings?.allowJavascript = tab.isJavascriptEnabled
+        tab.session?.reload()
+    }
+
+    fun clearCurrentSiteData(tab: TabEntry, onComplete: () -> Unit = {}) {
+        val host = hostOf(tab.url)
+        if (host.isBlank()) {
+            onComplete()
+            return
+        }
+        settings?.clearDataForHost(runtime, host) {
+            tab.session?.reload()
+            onComplete()
+        }
     }
 
     fun toggleMuteTab(tabId: String) {
