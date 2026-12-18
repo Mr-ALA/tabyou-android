@@ -4,6 +4,7 @@ import android.app.PictureInPictureParams
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -16,6 +17,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
 import com.mrala.tabyou.ui.TabYouBrowserScreen
 import com.mrala.tabyou.ui.TabletOnlyGuardScreen
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var tabState: TabYouState
     private lateinit var settingsState: BrowserSettingsState
     private lateinit var storage: WorkspaceStorage
+    private lateinit var passwordVault: EncryptedPasswordVault
     private lateinit var downloadManager: DownloadManagerHelper
     private lateinit var vaultManager: VaultSyncManager
     private lateinit var appUpdater: AppUpdater
@@ -99,6 +102,34 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val importPasswordsCsvLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val csv = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val parsed = PasswordCsvImporter.parseCsv(csv)
+                if (parsed.isEmpty()) {
+                    Toast.makeText(this, "No valid passwords found in CSV", Toast.LENGTH_LONG).show()
+                    return@registerForActivityResult
+                }
+                val added = passwordVault.importEntries(parsed)
+                val deleted = runCatching {
+                    DocumentsContract.deleteDocument(contentResolver, uri)
+                }.getOrElse { false } || (DocumentFile.fromSingleUri(this, uri)?.delete() == true)
+
+                val msg = if (deleted) {
+                    "Imported $added passwords (CSV deleted for security)"
+                } else {
+                    "Imported $added passwords — please delete the CSV file manually"
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            }.onFailure { err ->
+                Toast.makeText(this, "Password import failed: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
@@ -119,6 +150,8 @@ class MainActivity : ComponentActivity() {
         val runtime = (application as TabYouApp).geckoRuntime
         storage = WorkspaceStorage(applicationContext)
         settingsState = BrowserSettingsState(applicationContext).also { it.applyToRuntime(runtime) }
+        passwordVault = EncryptedPasswordVault(applicationContext)
+        runtime.autocompleteStorageDelegate = passwordVault
         downloadManager = DownloadManagerHelper(applicationContext, storage)
         vaultManager = VaultSyncManager(applicationContext, storage)
         appUpdater = AppUpdater(applicationContext)
@@ -127,7 +160,7 @@ class MainActivity : ComponentActivity() {
         extManager = ExtensionManager(runtime, storage) { url ->
             tabState.openBlankSessionForExtension(url)
         }
-        tabState = TabYouState(runtime, storage, settingsState, extManager, downloadManager)
+        tabState = TabYouState(runtime, storage, settingsState, extManager, downloadManager, passwordVault)
         extManager.initialize()
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
 
@@ -162,6 +195,9 @@ class MainActivity : ComponentActivity() {
                     },
                     onImportBookmarksHtml = {
                         importBookmarksHtmlLauncher.launch(arrayOf("text/html", "*/*"))
+                    },
+                    onImportPasswordsCsv = {
+                        importPasswordsCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*"))
                     }
                 )
             }

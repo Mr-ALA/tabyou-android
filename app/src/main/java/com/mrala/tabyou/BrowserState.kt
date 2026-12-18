@@ -89,7 +89,8 @@ class TabYouState(
     private val storage: WorkspaceStorage? = null,
     val settings: BrowserSettingsState? = null,
     val extensionManager: ExtensionManager? = null,
-    val downloadManager: DownloadManagerHelper? = null
+    val downloadManager: DownloadManagerHelper? = null,
+    val passwordVault: EncryptedPasswordVault? = null
 ) {
     val workspaces = mutableStateListOf(
         WorkspaceProfile(id = "default", name = "Default", contextId = "tabyou-default", isPrivate = false),

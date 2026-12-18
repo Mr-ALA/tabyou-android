@@ -137,6 +137,7 @@ fun TabYouBrowserScreen(
     onExportVaultSaf: (String) -> Unit,
     onImportVaultSaf: (String) -> Unit,
     onImportBookmarksHtml: () -> Unit,
+    onImportPasswordsCsv: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = state.settings?.themePalette ?: ThemePalette.MIDNIGHT_COBALT
@@ -153,6 +154,7 @@ fun TabYouBrowserScreen(
             onExportVaultSaf = onExportVaultSaf,
             onImportVaultSaf = onImportVaultSaf,
             onImportBookmarksHtml = onImportBookmarksHtml,
+            onImportPasswordsCsv = onImportPasswordsCsv,
             modifier = modifier
         )
     }
@@ -169,6 +171,7 @@ private fun TabYouBrowserContent(
     onExportVaultSaf: (String) -> Unit,
     onImportVaultSaf: (String) -> Unit,
     onImportBookmarksHtml: () -> Unit,
+    onImportPasswordsCsv: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
@@ -387,6 +390,7 @@ private fun TabYouBrowserContent(
                         onImportVaultSaf = onImportVaultSaf,
                         onPickDownloadFolder = onPickDownloadFolder,
                         onImportBookmarksHtml = onImportBookmarksHtml,
+                        onImportPasswordsCsv = onImportPasswordsCsv,
                         isSplitMode = splitMode,
                         isFocused = state.activePaneIndex == idx,
                         isDragTarget = dragHoverPane == idx && draggingFromPane != null && draggingFromPane != idx,
@@ -1278,6 +1282,7 @@ private fun GeckoPane(
     onImportVaultSaf: (String) -> Unit,
     onPickDownloadFolder: () -> Unit,
     onImportBookmarksHtml: () -> Unit,
+    onImportPasswordsCsv: () -> Unit,
     isSplitMode: Boolean,
     isFocused: Boolean,
     isDragTarget: Boolean,
@@ -1431,6 +1436,7 @@ private fun GeckoPane(
                     onImportSaf = onImportVaultSaf,
                     onPickDownloadFolder = onPickDownloadFolder,
                     onImportBookmarksHtml = onImportBookmarksHtml,
+                    onImportPasswordsCsv = onImportPasswordsCsv,
                     modifier = Modifier
                         .fillMaxSize()
                         .clickable { currentOnFocus() }

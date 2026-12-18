@@ -3,6 +3,11 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.16] - 2026-12-18
+### Added
+- **Hardware-Backed Encrypted Password Vault:** `EncryptedPasswordVault` using Android Keystore AES-256-GCM wired directly to GeckoView `Autocomplete.StorageDelegate` for autofill & saving logins.
+- **Brave / Chrome `passwords.csv` Importer:** RFC-4180 CSV parser in **Settings → Backup & Sync** that encrypts imported logins and **automatically deletes the source `.csv`** from storage via SAF (`DocumentsContract.deleteDocument`) for security.
+
 ## [0.0.15] - 2026-12-18
 ### Added
 - **Redesigned Adaptive Vector Icon:** Layered cobalt gradient backdrop with a rounded split-pane "T" browser slate.

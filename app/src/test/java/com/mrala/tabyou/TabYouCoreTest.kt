@@ -149,4 +149,20 @@ class TabYouCoreTest {
         assertEquals("https://github.com/Mr-ALA", parsed[0].url)
         assertEquals("DuckDuckGo", parsed[1].title)
     }
+
+    @Test
+    fun passwordCsvImporterHandlesQuotedCommasAndNormalizesOrigins() {
+        val csv = """
+            name,url,username,password,note
+            "GitHub, Inc.",https://github.com/login,ala,"p@ss,word""123",work
+            GitHub Dup,https://github.com/signup,ala,other,dup
+            Local,localhost:8080/auth,admin,secret,
+        """.trimIndent()
+        val parsed = PasswordCsvImporter.parseCsv(csv)
+        assertEquals(2, parsed.size)
+        assertEquals("https://github.com", parsed[0].origin)
+        assertEquals("ala", parsed[0].username)
+        assertEquals("p@ss,word\"123", parsed[0].password)
+        assertEquals("https://localhost:8080", parsed[1].origin)
+    }
 }

@@ -88,6 +88,7 @@ fun TabYouSettingsPage(
     onImportSaf: (String) -> Unit,
     onPickDownloadFolder: () -> Unit,
     onImportBookmarksHtml: () -> Unit = {},
+    onImportPasswordsCsv: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
@@ -562,16 +563,48 @@ fun TabYouSettingsPage(
                     SettingsCategory.BACKUP_SYNC -> {
                         SettingsCard("Import from Brave / Chrome") {
                             Text(
-                                "Import exported Netscape bookmarks.html files from Brave, Chrome, Edge, or Firefox.",
+                                "Import bookmarks (.html) or passwords (.csv). Imported password CSVs are encrypted in Android Keystore and automatically deleted from storage.",
                                 color = c.textSecondary,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(10.dp))
-                            Button(
-                                onClick = onImportBookmarksHtml,
-                                colors = ButtonDefaults.buttonColors(containerColor = c.accent)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = onImportBookmarksHtml,
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.accent),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Import bookmarks.html")
+                                }
+                                OutlinedButton(
+                                    onClick = onImportPasswordsCsv,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Import passwords.csv")
+                                }
+                            }
+                            val savedCount = state.passwordVault?.entries?.size ?: 0
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Import bookmarks.html")
+                                Text(
+                                    "Keystore Vault: $savedCount saved logins",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                if (savedCount > 0) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            state.passwordVault?.clearAll()
+                                            statusText = "Password vault wiped."
+                                        }
+                                    ) {
+                                        Text("Wipe Passwords", color = Color(0xFFF87171), fontSize = 12.sp)
+                                    }
+                                }
                             }
                         }
 
