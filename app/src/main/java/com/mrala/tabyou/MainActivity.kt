@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
         appUpdater = AppUpdater(applicationContext)
 
         lateinit var extManager: ExtensionManager
-        extManager = ExtensionManager(runtime) { url ->
+        extManager = ExtensionManager(runtime, storage) { url ->
             tabState.openBlankSessionForExtension(url)
         }
         tabState = TabYouState(runtime, storage, extManager, downloadManager)

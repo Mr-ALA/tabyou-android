@@ -3,6 +3,14 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.11] - 2026-12-18
+### Fixed
+- **Clickable Split-View Panes:** Attached `ACTION_DOWN` touch listener directly on `GeckoView` so tapping inside any pane focuses it and updates the URL bar immediately.
+- **No Duplicate Extension Startup Tabs:** Deduplicated auto-opened `moz-extension://` pages in `WorkspaceStorage` so extensions cannot reopen post-install tabs on every launch.
+
+### Added
+- **Split-View Pane Titlebars:** Each pane in 2/3/4-pane mode now shows a compact header with `◀` / `▶` swap buttons and `×` close-pane button to rearrange tiles in one tap.
+
 ## [0.0.10] - 2026-12-18
 ### Fixed
 - Fixed `WebExtension.TabDelegate.onNewTab` returning a double-loaded session (stops extension post-install pages like AdGuard from getting stuck on "Loading extension..." and re-opening on every launch).

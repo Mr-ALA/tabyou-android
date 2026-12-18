@@ -1,5 +1,7 @@
 package com.mrala.tabyou.ui
 
+import android.annotation.SuppressLint
+import android.view.MotionEvent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -31,6 +33,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Add
@@ -71,6 +75,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -336,6 +341,7 @@ fun TabYouBrowserScreen(
                         Row(modifier = Modifier.fillMaxSize()) {
                             GeckoPane(
                                 tab = p0,
+                                paneIndex = 0,
                                 state = state,
                                 isSplitMode = true,
                                 isFocused = state.activePaneIndex == 0,
@@ -349,6 +355,7 @@ fun TabYouBrowserScreen(
                             }
                             GeckoPane(
                                 tab = p1,
+                                paneIndex = 1,
                                 state = state,
                                 isSplitMode = true,
                                 isFocused = state.activePaneIndex == 1,
@@ -364,6 +371,7 @@ fun TabYouBrowserScreen(
                         Row(modifier = Modifier.fillMaxSize()) {
                             GeckoPane(
                                 tab = p0,
+                                paneIndex = 0,
                                 state = state,
                                 isSplitMode = true,
                                 isFocused = state.activePaneIndex == 0,
@@ -383,6 +391,7 @@ fun TabYouBrowserScreen(
                             ) {
                                 GeckoPane(
                                     tab = p1,
+                                    paneIndex = 1,
                                     state = state,
                                     isSplitMode = true,
                                     isFocused = state.activePaneIndex == 1,
@@ -391,6 +400,7 @@ fun TabYouBrowserScreen(
                                 )
                                 GeckoPane(
                                     tab = p2,
+                                    paneIndex = 2,
                                     state = state,
                                     isSplitMode = true,
                                     isFocused = state.activePaneIndex == 2,
@@ -412,6 +422,7 @@ fun TabYouBrowserScreen(
                             ) {
                                 GeckoPane(
                                     tab = p0,
+                                    paneIndex = 0,
                                     state = state,
                                     isSplitMode = true,
                                     isFocused = state.activePaneIndex == 0,
@@ -420,6 +431,7 @@ fun TabYouBrowserScreen(
                                 )
                                 GeckoPane(
                                     tab = p1,
+                                    paneIndex = 1,
                                     state = state,
                                     isSplitMode = true,
                                     isFocused = state.activePaneIndex == 1,
@@ -433,6 +445,7 @@ fun TabYouBrowserScreen(
                             ) {
                                 GeckoPane(
                                     tab = p2,
+                                    paneIndex = 2,
                                     state = state,
                                     isSplitMode = true,
                                     isFocused = state.activePaneIndex == 2,
@@ -441,6 +454,7 @@ fun TabYouBrowserScreen(
                                 )
                                 GeckoPane(
                                     tab = p3,
+                                    paneIndex = 3,
                                     state = state,
                                     isSplitMode = true,
                                     isFocused = state.activePaneIndex == 3,
@@ -454,6 +468,7 @@ fun TabYouBrowserScreen(
                     p0 != null -> {
                         GeckoPane(
                             tab = p0,
+                            paneIndex = 0,
                             state = state,
                             isSplitMode = false,
                             isFocused = true,
@@ -1245,9 +1260,11 @@ private fun SplitDivider(
     }
 }
 
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 private fun GeckoPane(
     tab: TabEntry,
+    paneIndex: Int,
     state: TabYouState,
     isSplitMode: Boolean,
     isFocused: Boolean,
@@ -1255,13 +1272,83 @@ private fun GeckoPane(
     modifier: Modifier = Modifier
 ) {
     val session = tab.session
+    val currentOnFocus by rememberUpdatedState(onFocus)
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .background(Color.Black)
-            .clickable(onClick = onFocus)
+            .clickable { currentOnFocus() }
     ) {
         if (isSplitMode) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(28.dp)
+                    .background(if (isFocused) BgSurfaceHover else BgSidebar)
+                    .clickable { currentOnFocus() }
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = if (isFocused) AccentBlue else BgSurface,
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Text(
+                        text = "${paneIndex + 1}",
+                        color = if (isFocused) Color.White else TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = tab.title,
+                    color = if (isFocused) TextPrimary else TextSecondary,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (paneIndex > 0) {
+                    IconButton(
+                        onClick = { state.swapPanes(paneIndex, paneIndex - 1) },
+                        modifier = Modifier.size(22.dp)
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "Move Pane Left",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+                if (paneIndex < state.paneCount - 1) {
+                    IconButton(
+                        onClick = { state.swapPanes(paneIndex, paneIndex + 1) },
+                        modifier = Modifier.size(22.dp)
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Move Pane Right",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+                IconButton(
+                    onClick = { state.removePane(paneIndex) },
+                    modifier = Modifier.size(22.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = "Close Pane",
+                        tint = TextMuted,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1270,12 +1357,24 @@ private fun GeckoPane(
             )
         }
         if (tab.url == UrlResolver.DEFAULT_HOME_URL) {
-            TabYouStartPage(tab = tab, state = state, modifier = Modifier.fillMaxSize())
+            TabYouStartPage(
+                tab = tab,
+                state = state,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable { currentOnFocus() }
+            )
         } else if (session != null) {
             AndroidView(
                 factory = { context ->
                     GeckoView(context).apply {
                         setSession(session)
+                        setOnTouchListener { _, event ->
+                            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                                currentOnFocus()
+                            }
+                            false
+                        }
                     }
                 },
                 update = { geckoView ->

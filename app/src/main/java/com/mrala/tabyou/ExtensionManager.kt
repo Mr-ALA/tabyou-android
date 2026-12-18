@@ -39,6 +39,7 @@ object ExtensionUrlHelper {
  */
 class ExtensionManager(
     private val runtime: GeckoRuntime,
+    private val storage: WorkspaceStorage? = null,
     private val onOpenExtensionTab: (String) -> GeckoSession
 ) {
     companion object {
@@ -231,7 +232,15 @@ class ExtensionManager(
                 source: WebExtension,
                 createDetails: WebExtension.CreateTabDetails
             ): GeckoResult<GeckoSession> {
-                val session = onOpenExtensionTab(createDetails.url ?: UrlResolver.DEFAULT_HOME_URL)
+                val targetUrl = createDetails.url
+                if (!targetUrl.isNullOrBlank() && targetUrl.startsWith("moz-extension://")) {
+                    val key = "${source.id}:${targetUrl.substringAfter("://").substringAfter('/')}"
+                    if (storage?.hasOpenedExtensionPage(key) == true) {
+                        return GeckoResult.fromValue(null)
+                    }
+                    storage?.markOpenedExtensionPage(key)
+                }
+                val session = onOpenExtensionTab(targetUrl ?: UrlResolver.DEFAULT_HOME_URL)
                 return GeckoResult.fromValue(session)
             }
         })

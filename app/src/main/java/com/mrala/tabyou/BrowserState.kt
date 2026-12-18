@@ -354,6 +354,24 @@ class TabYouState(
         activePaneIndex = paneIndex
     }
 
+    fun swapPanes(indexA: Int, indexB: Int) {
+        if (indexA !in 0 until paneCount || indexB !in 0 until paneCount || indexA == indexB) return
+        if (indexA >= paneTabIds.size || indexB >= paneTabIds.size) return
+        val tmp = paneTabIds[indexA]
+        paneTabIds[indexA] = paneTabIds[indexB]
+        paneTabIds[indexB] = tmp
+        activePaneIndex = indexB
+    }
+
+    fun removePane(paneIndex: Int) {
+        if (paneCount <= 1 || paneIndex !in 0 until paneCount) return
+        if (paneIndex < paneTabIds.size) {
+            paneTabIds.removeAt(paneIndex)
+        }
+        paneCount = (paneCount - 1).coerceAtLeast(1)
+        activePaneIndex = activePaneIndex.coerceIn(0, paneCount - 1)
+    }
+
     fun setSplitPaneCount(count: Int) {
         val clamped = count.coerceIn(1, 4)
         paneCount = clamped

@@ -43,6 +43,17 @@ class WorkspaceStorage(context: Context) {
         prefs.edit().putString("download_folder_uri", uri).apply()
     }
 
+    fun hasOpenedExtensionPage(url: String): Boolean {
+        val set = prefs.getStringSet("opened_ext_pages", emptySet()) ?: emptySet()
+        return url in set
+    }
+
+    fun markOpenedExtensionPage(url: String) {
+        val set = (prefs.getStringSet("opened_ext_pages", emptySet()) ?: emptySet()).toMutableSet()
+        set.add(url)
+        prefs.edit().putStringSet("opened_ext_pages", set).apply()
+    }
+
     fun loadUserScripts(): List<UserScriptRule> {
         if (!scriptsFile.exists()) return emptyList()
         return runCatching {
