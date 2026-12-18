@@ -3,6 +3,14 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.2] - 2026-12-18
+### Added
+- Command Palette (`Ctrl+K` or search icon) for open tabs, bookmarks, history, bangs, and browser actions.
+- Pinned tabs and collapsible Tab Groups in the vertical sidebar.
+- Sidebar panel switcher (`Tabs`, `Marks`, `History`) with persistent local JSON storage.
+- Keyword search bangs (`!ddg`, `!g`, `!yt`, `!gh`, `!w`, `!amo`).
+- Desktop keyboard shortcuts (`Ctrl+T`, `Ctrl+W`, `Ctrl+K`, `Ctrl+L`, `Ctrl+B`, `Ctrl+\`, `Ctrl+D`).
+
 ## [0.0.1] - 2026-12-18
 ### Added
 - Initial Jetpack Compose + Mozilla GeckoView (`arm64-v8a`, API 31+) tablet project scaffold.

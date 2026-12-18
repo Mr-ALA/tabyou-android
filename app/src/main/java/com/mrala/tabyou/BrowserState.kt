@@ -11,6 +11,21 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import java.util.UUID
 
+enum class SidebarPanel {
+    TABS,
+    BOOKMARKS,
+    HISTORY
+}
+
+class TabGroup(
+    val id: String = UUID.randomUUID().toString(),
+    name: String,
+    isCollapsed: Boolean = false
+) {
+    var name by mutableStateOf(name)
+    var isCollapsed by mutableStateOf(isCollapsed)
+}
+
 /**
  * Represents a single browser tab backed by an active [GeckoSession].
  */
@@ -26,13 +41,21 @@ class TabEntry(
     var canGoBack by mutableStateOf(false)
     var canGoForward by mutableStateOf(false)
     var isSecure by mutableStateOf(initialUrl.startsWith("https://"))
+    var isPinned by mutableStateOf(false)
+    var groupId by mutableStateOf<String?>(null)
 }
 
 /**
- * Coordinates open tabs, split-view pane assignment, and session lifecycle.
+ * Coordinates open tabs, tab groups, bookmarks, history, split-view panes, and session lifecycle.
  */
-class TabYouState(private val runtime: GeckoRuntime) {
+class TabYouState(
+    private val runtime: GeckoRuntime,
+    private val storage: WorkspaceStorage? = null
+) {
     val tabs = mutableStateListOf<TabEntry>()
+    val groups = mutableStateListOf<TabGroup>()
+    val bookmarks = mutableStateListOf<BookmarkItem>()
+    val history = mutableStateListOf<HistoryEntry>()
 
     var primaryTabId by mutableStateOf<String?>(null)
         private set
@@ -44,10 +67,18 @@ class TabYouState(private val runtime: GeckoRuntime) {
         private set
 
     var splitRatio by mutableFloatStateOf(0.5f)
-
     var activePaneIndex by mutableIntStateOf(0)
-
     var isSidebarVisible by mutableStateOf(true)
+    var activeSidebarPanel by mutableStateOf(SidebarPanel.TABS)
+    var isCommandPaletteOpen by mutableStateOf(false)
+    var addressFocusTrigger by mutableIntStateOf(0)
+
+    init {
+        storage?.let {
+            bookmarks.addAll(it.loadBookmarks())
+            history.addAll(it.loadHistory())
+        }
+    }
 
     val primaryTab: TabEntry?
         get() = tabs.firstOrNull { it.id == primaryTabId }
@@ -64,13 +95,19 @@ class TabYouState(private val runtime: GeckoRuntime) {
         }
     }
 
-    fun openNewTab(url: String = UrlResolver.DEFAULT_HOME_URL, makePrimary: Boolean = true): TabEntry {
+    fun openNewTab(
+        url: String = UrlResolver.DEFAULT_HOME_URL,
+        makePrimary: Boolean = true,
+        groupId: String? = null
+    ): TabEntry {
         val settings = GeckoSessionSettings.Builder()
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
             .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
             .build()
         val session = GeckoSession(settings)
-        val entry = TabEntry(session = session, initialUrl = url)
+        val entry = TabEntry(session = session, initialUrl = url).apply {
+            this.groupId = groupId
+        }
 
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(
@@ -103,6 +140,9 @@ class TabYouState(private val runtime: GeckoRuntime) {
             override fun onPageStop(session: GeckoSession, success: Boolean) {
                 entry.isLoading = false
                 entry.progress = 100
+                if (success) {
+                    recordHistory(entry.title, entry.url)
+                }
             }
 
             override fun onProgressChange(session: GeckoSession, progress: Int) {
@@ -136,6 +176,72 @@ class TabYouState(private val runtime: GeckoRuntime) {
             primaryTabId = tabId
             activePaneIndex = 0
         }
+    }
+
+    fun togglePinTab(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.isPinned = !tab.isPinned
+        if (tab.isPinned) {
+            tab.groupId = null
+        }
+    }
+
+    fun createGroup(name: String = "Workspace ${groups.size + 1}"): TabGroup {
+        val group = TabGroup(name = name)
+        groups.add(group)
+        focusedTab?.let { tab ->
+            if (!tab.isPinned) {
+                tab.groupId = group.id
+            }
+        }
+        return group
+    }
+
+    fun toggleGroupCollapse(groupId: String) {
+        groups.firstOrNull { it.id == groupId }?.let {
+            it.isCollapsed = !it.isCollapsed
+        }
+    }
+
+    fun isCurrentPageBookmarked(): Boolean {
+        val currentUrl = focusedTab?.url ?: return false
+        return bookmarks.any { it.url == currentUrl }
+    }
+
+    fun toggleBookmarkCurrent() {
+        val tab = focusedTab ?: return
+        val existing = bookmarks.firstOrNull { it.url == tab.url }
+        if (existing != null) {
+            bookmarks.remove(existing)
+        } else {
+            bookmarks.add(0, BookmarkItem(title = tab.title.ifBlank { tab.url }, url = tab.url))
+        }
+        storage?.saveBookmarks(bookmarks)
+    }
+
+    fun removeBookmark(id: String) {
+        bookmarks.removeAll { it.id == id }
+        storage?.saveBookmarks(bookmarks)
+    }
+
+    fun clearHistory() {
+        history.clear()
+        storage?.saveHistory(history)
+    }
+
+    fun requestAddressFocus() {
+        addressFocusTrigger++
+    }
+
+    private fun recordHistory(title: String, url: String) {
+        if (url.isBlank() || url.startsWith("about:")) return
+        val last = history.firstOrNull()
+        if (last != null && last.url == url) return
+        history.add(0, HistoryEntry(title = title.ifBlank { url }, url = url))
+        if (history.size > 300) {
+            history.removeRange(300, history.size)
+        }
+        storage?.saveHistory(history)
     }
 
     fun toggleSplitView() {

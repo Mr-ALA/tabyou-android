@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
         }
 
         val runtime = (application as TabYouApp).geckoRuntime
-        tabState = TabYouState(runtime)
+        val storage = WorkspaceStorage(applicationContext)
+        tabState = TabYouState(runtime, storage)
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
 
         val incomingUrl = extractIncomingUrl(intent)

@@ -27,15 +27,24 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Splitscreen
-import androidx.compose.material.icons.filled.ViewSidebar
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,8 +61,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
@@ -64,8 +81,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mrala.tabyou.BuildConfig
+import com.mrala.tabyou.SidebarPanel
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
+import com.mrala.tabyou.TabletGuard
 import com.mrala.tabyou.UrlResolver
 import org.mozilla.geckoview.GeckoView
 
@@ -85,6 +104,7 @@ fun TabYouBrowserScreen(
 ) {
     val focusedTab = state.focusedTab
     val focusManager = LocalFocusManager.current
+    val addressFocusRequester = remember { FocusRequester() }
     var addressText by remember(focusedTab?.id, focusedTab?.url) {
         mutableStateOf(focusedTab?.url.orEmpty())
     }
@@ -95,10 +115,60 @@ fun TabYouBrowserScreen(
         }
     }
 
+    LaunchedEffect(state.addressFocusTrigger) {
+        if (state.addressFocusTrigger > 0) {
+            addressFocusRequester.requestFocus()
+        }
+    }
+
+    if (state.isCommandPaletteOpen) {
+        CommandPaletteDialog(
+            state = state,
+            onDismiss = { state.isCommandPaletteOpen = false }
+        )
+    }
+
     Row(
         modifier = modifier
             .fillMaxSize()
             .background(BgCanvas)
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.isCtrlPressed) {
+                    when (event.key) {
+                        Key.T -> {
+                            state.openNewTab()
+                            true
+                        }
+                        Key.W -> {
+                            state.focusedTab?.let { state.closeTab(it.id) }
+                            true
+                        }
+                        Key.K -> {
+                            state.isCommandPaletteOpen = !state.isCommandPaletteOpen
+                            true
+                        }
+                        Key.L -> {
+                            state.requestAddressFocus()
+                            true
+                        }
+                        Key.B -> {
+                            state.isSidebarVisible = !state.isSidebarVisible
+                            true
+                        }
+                        Key.Backslash -> {
+                            state.toggleSplitView()
+                            true
+                        }
+                        Key.D -> {
+                            state.toggleBookmarkCurrent()
+                            true
+                        }
+                        else -> false
+                    }
+                } else {
+                    false
+                }
+            }
     ) {
         AnimatedVisibility(visible = state.isSidebarVisible) {
             VerticalTabSidebar(
@@ -115,7 +185,10 @@ fun TabYouBrowserScreen(
             TopCommandBar(
                 focusedTab = focusedTab,
                 addressText = addressText,
+                isSidebarVisible = state.isSidebarVisible,
                 isSplitView = state.isSplitViewEnabled,
+                isBookmarked = state.isCurrentPageBookmarked(),
+                addressFocusRequester = addressFocusRequester,
                 onAddressChange = { addressText = it },
                 onSubmitAddress = {
                     val target = UrlResolver.resolveInputToUrl(addressText)
@@ -132,6 +205,8 @@ fun TabYouBrowserScreen(
                         focusedTab?.session?.reload()
                     }
                 },
+                onToggleBookmark = { state.toggleBookmarkCurrent() },
+                onOpenCommandPalette = { state.isCommandPaletteOpen = true },
                 onToggleSplit = { state.toggleSplitView() },
                 onOpenExtensions = {
                     state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true)
@@ -207,7 +282,7 @@ private fun VerticalTabSidebar(
 ) {
     Column(
         modifier = Modifier
-            .width(248.dp)
+            .width(264.dp)
             .fillMaxHeight()
             .background(BgSidebar)
             .border(width = 1.dp, color = BorderSubtle)
@@ -224,10 +299,7 @@ private fun VerticalTabSidebar(
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
-            Surface(
-                color = BgSurface,
-                shape = RoundedCornerShape(6.dp)
-            ) {
+            Surface(color = BgSurface, shape = RoundedCornerShape(6.dp)) {
                 Text(
                     text = "v${BuildConfig.VERSION_NAME}",
                     color = AccentBlue,
@@ -259,82 +331,219 @@ private fun VerticalTabSidebar(
             Spacer(modifier = Modifier.height(10.dp))
         }
 
+        // Sidebar panel switcher: Tabs | Bookmarks | History
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(BgBar)
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Surface(
-                color = AccentBlue,
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { state.openNewTab() }
-            ) {
-                Row(
-                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "New Tab", tint = Color.White, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("New Tab", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
+            SidebarPanelChip(
+                label = "Tabs",
+                selected = state.activeSidebarPanel == SidebarPanel.TABS,
+                onClick = { state.activeSidebarPanel = SidebarPanel.TABS },
+                modifier = Modifier.weight(1f)
+            )
+            SidebarPanelChip(
+                label = "Marks",
+                selected = state.activeSidebarPanel == SidebarPanel.BOOKMARKS,
+                onClick = { state.activeSidebarPanel = SidebarPanel.BOOKMARKS },
+                modifier = Modifier.weight(1f)
+            )
+            SidebarPanelChip(
+                label = "History",
+                selected = state.activeSidebarPanel == SidebarPanel.HISTORY,
+                onClick = { state.activeSidebarPanel = SidebarPanel.HISTORY },
+                modifier = Modifier.weight(1f)
+            )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = BorderSubtle)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            items(state.tabs, key = { it.id }) { tab ->
-                val isPrimary = tab.id == state.primaryTabId
-                val isSecondary = state.isSplitViewEnabled && tab.id == state.secondaryTabId
-                val active = isPrimary || isSecondary
-
+        when (state.activeSidebarPanel) {
+            SidebarPanel.TABS -> {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (active) BgSurface else Color.Transparent)
-                        .border(
-                            width = if (active) 1.dp else 0.dp,
-                            color = if (active) AccentBlue.copy(alpha = 0.5f) else Color.Transparent,
-                            shape = RoundedCornerShape(8.dp)
-                        )
-                        .clickable { state.selectTab(tab.id) }
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Public,
-                        contentDescription = null,
-                        tint = if (active) AccentBlue else Color(0xFF94A3B8),
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = tab.title,
-                        color = if (active) Color.White else Color(0xFFCBD5E1),
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(
-                        onClick = { state.closeTab(tab.id) },
-                        modifier = Modifier.size(20.dp)
+                    Surface(
+                        color = AccentBlue,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { state.openNewTab() }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "New Tab", tint = Color.White, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("New Tab", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    Surface(
+                        color = BgSurface,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { state.createGroup() }
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Close Tab",
-                            tint = Color(0xFF94A3B8),
-                            modifier = Modifier.size(14.dp)
+                            Icons.Default.CreateNewFolder,
+                            contentDescription = "New Group",
+                            tint = Color(0xFFCBD5E1),
+                            modifier = Modifier.padding(8.dp).size(18.dp)
                         )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                HorizontalDivider(color = BorderSubtle)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val pinnedTabs = state.tabs.filter { it.isPinned }
+                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null }
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (pinnedTabs.isNotEmpty()) {
+                        item(key = "header-pinned") {
+                            Text("PINNED", color = Color(0xFF64748B), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        items(pinnedTabs, key = { "pin-${it.id}" }) { tab ->
+                            SidebarTabRow(tab = tab, state = state)
+                        }
+                        item(key = "div-pinned") {
+                            HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
+                        }
+                    }
+
+                    state.groups.forEach { group ->
+                        val groupTabs = state.tabs.filter { !it.isPinned && it.groupId == group.id }
+                        item(key = "grp-${group.id}") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { state.toggleGroupCollapse(group.id) }
+                                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (group.isCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
+                                    contentDescription = null,
+                                    tint = Color(0xFF94A3B8),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "${group.name} (${groupTabs.size})",
+                                    color = Color(0xFF94A3B8),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        if (!group.isCollapsed) {
+                            items(groupTabs, key = { "gtab-${it.id}" }) { tab ->
+                                SidebarTabRow(tab = tab, state = state, indented = true)
+                            }
+                        }
+                    }
+
+                    items(ungroupedTabs, key = { it.id }) { tab ->
+                        SidebarTabRow(tab = tab, state = state)
+                    }
+                }
+            }
+
+            SidebarPanel.BOOKMARKS -> {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (state.bookmarks.isEmpty()) {
+                        item {
+                            Text("No bookmarks yet. Tap the star icon or press Ctrl+D.", color = Color(0xFF64748B), fontSize = 12.sp)
+                        }
+                    } else {
+                        items(state.bookmarks, key = { it.id }) { bm ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(BgSurface)
+                                    .clickable { state.openNewTab(bm.url, makePrimary = true) }
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Bookmark, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(bm.title, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(bm.url, color = Color(0xFF64748B), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                IconButton(onClick = { state.removeBookmark(bm.id) }, modifier = Modifier.size(20.dp)) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Remove", tint = Color(0xFF94A3B8), modifier = Modifier.size(14.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            SidebarPanel.HISTORY -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Recent History", color = Color(0xFF94A3B8), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    if (state.history.isNotEmpty()) {
+                        Text(
+                            "Clear",
+                            color = AccentBlue,
+                            fontSize = 12.sp,
+                            modifier = Modifier.clickable { state.clearHistory() }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (state.history.isEmpty()) {
+                        item {
+                            Text("No history recorded yet.", color = Color(0xFF64748B), fontSize = 12.sp)
+                        }
+                    } else {
+                        items(state.history, key = { it.id }) { entry ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(BgSurface)
+                                    .clickable { state.openNewTab(entry.url, makePrimary = true) }
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.History, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(entry.title, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(entry.url, color = Color(0xFF64748B), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -359,16 +568,110 @@ private fun VerticalTabSidebar(
 }
 
 @Composable
+private fun SidebarPanelChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (selected) BgSurface else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (selected) Color.White else Color(0xFF94A3B8),
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+private fun SidebarTabRow(
+    tab: TabEntry,
+    state: TabYouState,
+    indented: Boolean = false
+) {
+    val isPrimary = tab.id == state.primaryTabId
+    val isSecondary = state.isSplitViewEnabled && tab.id == state.secondaryTabId
+    val active = isPrimary || isSecondary
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = if (indented) 10.dp else 0.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (active) BgSurface else Color.Transparent)
+            .border(
+                width = if (active) 1.dp else 0.dp,
+                color = if (active) AccentBlue.copy(alpha = 0.5f) else Color.Transparent,
+                shape = RoundedCornerShape(8.dp)
+            )
+            .clickable { state.selectTab(tab.id) }
+            .padding(horizontal = 8.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.Public,
+            contentDescription = null,
+            tint = if (active) AccentBlue else Color(0xFF94A3B8),
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = tab.title,
+            color = if (active) Color.White else Color(0xFFCBD5E1),
+            fontSize = 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        IconButton(
+            onClick = { state.togglePinTab(tab.id) },
+            modifier = Modifier.size(20.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.PushPin,
+                contentDescription = "Pin Tab",
+                tint = if (tab.isPinned) AccentBlue else Color(0xFF64748B),
+                modifier = Modifier.size(13.dp)
+            )
+        }
+        IconButton(
+            onClick = { state.closeTab(tab.id) },
+            modifier = Modifier.size(20.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Close Tab",
+                tint = Color(0xFF94A3B8),
+                modifier = Modifier.size(14.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun TopCommandBar(
     focusedTab: TabEntry?,
     addressText: String,
+    isSidebarVisible: Boolean,
     isSplitView: Boolean,
+    isBookmarked: Boolean,
+    addressFocusRequester: FocusRequester,
     onAddressChange: (String) -> Unit,
     onSubmitAddress: () -> Unit,
     onToggleSidebar: () -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
     onReloadOrStop: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    onOpenCommandPalette: () -> Unit,
     onToggleSplit: () -> Unit,
     onOpenExtensions: () -> Unit
 ) {
@@ -381,7 +684,11 @@ private fun TopCommandBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onToggleSidebar) {
-            Icon(Icons.Default.ViewSidebar, contentDescription = "Toggle Sidebar", tint = Color(0xFFCBD5E1))
+            Icon(
+                imageVector = if (isSidebarVisible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
+                contentDescription = "Toggle Sidebar",
+                tint = Color(0xFFCBD5E1)
+            )
         }
         IconButton(onClick = onBack, enabled = focusedTab?.canGoBack == true) {
             Icon(
@@ -430,25 +737,34 @@ private fun TopCommandBar(
                 cursorBrush = SolidColor(AccentBlue),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { onSubmitAddress() }),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(addressFocusRequester)
             )
+            IconButton(onClick = onToggleBookmark, modifier = Modifier.size(24.dp)) {
+                Icon(
+                    imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                    contentDescription = "Bookmark",
+                    tint = if (isBookmarked) AccentBlue else Color(0xFF94A3B8),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(6.dp))
 
+        IconButton(onClick = onOpenCommandPalette) {
+            Icon(Icons.Default.Search, contentDescription = "Command Palette (Ctrl+K)", tint = Color(0xFFCBD5E1))
+        }
         IconButton(onClick = onToggleSplit) {
             Icon(
                 Icons.Default.Splitscreen,
-                contentDescription = "Split View",
+                contentDescription = "Split View (Ctrl+\\)",
                 tint = if (isSplitView) AccentBlue else Color(0xFFCBD5E1)
             )
         }
         IconButton(onClick = onOpenExtensions) {
-            Icon(
-                Icons.Default.Extension,
-                contentDescription = "Extensions",
-                tint = Color(0xFFCBD5E1)
-            )
+            Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = Color(0xFFCBD5E1))
         }
     }
 }
@@ -502,7 +818,7 @@ fun TabletOnlyGuardScreen(smallestWidthDp: Int) {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "TabYou requires a tablet-sized screen (smallestWidth >= ${com.mrala.tabyou.TabletGuard.MIN_TABLET_SMALLEST_WIDTH_DP}dp). " +
+                text = "TabYou requires a tablet-sized screen (smallestWidth >= ${TabletGuard.MIN_TABLET_SMALLEST_WIDTH_DP}dp). " +
                     "Detected smallestScreenWidthDp = ${smallestWidthDp}dp.",
                 color = Color(0xFF94A3B8),
                 fontSize = 14.sp

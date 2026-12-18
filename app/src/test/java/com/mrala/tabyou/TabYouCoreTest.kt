@@ -1,5 +1,6 @@
 package com.mrala.tabyou
 
+import com.mrala.tabyou.ui.CommandPaletteFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,7 +23,7 @@ class TabYouCoreTest {
     }
 
     @Test
-    fun urlResolverHandlesSchemesHostsAndSearchQueries() {
+    fun urlResolverHandlesSchemesHostsBangsAndSearchQueries() {
         assertEquals(UrlResolver.DEFAULT_HOME_URL, UrlResolver.resolveInputToUrl("   "))
         assertEquals("https://example.com", UrlResolver.resolveInputToUrl("https://example.com"))
         assertEquals("https://example.com", UrlResolver.resolveInputToUrl("example.com"))
@@ -31,5 +32,25 @@ class TabYouCoreTest {
             "https://duckduckgo.com/?q=geckoview+extensions",
             UrlResolver.resolveInputToUrl("geckoview extensions")
         )
+        assertEquals(
+            "https://github.com/search?q=TabYou",
+            UrlResolver.resolveInputToUrl("!gh TabYou")
+        )
+        assertEquals(
+            "https://www.youtube.com/results?search_query=lofi+beats",
+            UrlResolver.resolveInputToUrl("!yt lofi beats")
+        )
+        assertEquals(
+            "https://addons.mozilla.org/en-US/android/search/?q=ublock",
+            UrlResolver.resolveInputToUrl("!amo ublock")
+        )
+    }
+
+    @Test
+    fun commandPaletteFilterMatchesTitleOrSubtitleCaseInsensitively() {
+        assertTrue(CommandPaletteFilter.matches("", "Anything", "https://example.com"))
+        assertTrue(CommandPaletteFilter.matches("gecko", "GeckoView Docs", "https://mozilla.org"))
+        assertTrue(CommandPaletteFilter.matches("MOZILLA", "Docs", "https://mozilla.org"))
+        assertFalse(CommandPaletteFilter.matches("chrome", "GeckoView Docs", "https://mozilla.org"))
     }
 }
