@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var tabState: TabYouState
     private lateinit var settingsState: BrowserSettingsState
+    private lateinit var storage: WorkspaceStorage
     private lateinit var downloadManager: DownloadManagerHelper
     private lateinit var vaultManager: VaultSyncManager
     private lateinit var appUpdater: AppUpdater
@@ -75,6 +76,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val importBookmarksHtmlLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val html = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val parsed = BookmarkImporter.parseNetscapeBookmarksHtml(html)
+                val existing = tabState.bookmarks.map { it.url }.toMutableSet()
+                var added = 0
+                parsed.forEach { bm ->
+                    if (existing.add(bm.url)) {
+                        tabState.bookmarks.add(bm)
+                        added++
+                    }
+                }
+                storage.saveBookmarks(tabState.bookmarks)
+                Toast.makeText(this, "Imported $added bookmarks from HTML", Toast.LENGTH_LONG).show()
+            }.onFailure { err ->
+                Toast.makeText(this, "Import failed: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
@@ -93,7 +117,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val runtime = (application as TabYouApp).geckoRuntime
-        val storage = WorkspaceStorage(applicationContext)
+        storage = WorkspaceStorage(applicationContext)
         settingsState = BrowserSettingsState(applicationContext).also { it.applyToRuntime(runtime) }
         downloadManager = DownloadManagerHelper(applicationContext, storage)
         vaultManager = VaultSyncManager(applicationContext, storage)
@@ -135,6 +159,9 @@ class MainActivity : ComponentActivity() {
                     onImportVaultSaf = { passphrase ->
                         pendingVaultPassphrase = passphrase
                         importVaultLauncher.launch(arrayOf("*/*"))
+                    },
+                    onImportBookmarksHtml = {
+                        importBookmarksHtmlLauncher.launch(arrayOf("text/html", "*/*"))
                     }
                 )
             }
@@ -172,6 +199,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::tabState.isInitialized) {
+            if (::settingsState.isInitialized && settingsState.clearHistoryOnExit) {
+                tabState.clearHistory()
+            }
             tabState.releaseAll()
         }
         super.onDestroy()

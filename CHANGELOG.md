@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.15] - 2026-12-18
+### Added
+- **Redesigned Adaptive Vector Icon:** Layered cobalt gradient backdrop with a rounded split-pane "T" browser slate.
+- **Brave / Chrome Bookmarks Importer:** Parse and merge Netscape `bookmarks.html` exports via SAF in **Settings → Backup & Sync**.
+- **More Desktop Settings:** Compact Sidebar (`200dp`), Allow Web Fonts, Font Inflation, Double-Tap Zoom, Auto-Zoom on Inputs, and Clear History on Exit.
+
 ## [0.0.14] - 2026-12-18
 ### Added
 - **Drag-and-Drop Split Pane Reordering:** Drag any pane's titlebar handle (`⋮⋮`) onto another pane in 2/3/4-pane Split View to swap them live.

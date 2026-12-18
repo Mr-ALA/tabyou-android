@@ -76,8 +76,11 @@ class BrowserSettingsState(context: Context) {
         enumValueOfOrDefault(prefs.getString("theme_palette", null), ThemePalette.MIDNIGHT_COBALT)
     )
     var sidebarOnRight by mutableStateOf(prefs.getBoolean("sidebar_on_right", false))
+    var compactSidebar by mutableStateOf(prefs.getBoolean("compact_sidebar", false))
     var showHomeButton by mutableStateOf(prefs.getBoolean("show_home_button", true))
     var fontSizeFactor by mutableFloatStateOf(prefs.getFloat("font_size_factor", 1.0f))
+    var webFontsEnabled by mutableStateOf(prefs.getBoolean("web_fonts_enabled", true))
+    var fontInflationEnabled by mutableStateOf(prefs.getBoolean("font_inflation_enabled", false))
 
     // On Startup
     var startupBehavior by mutableStateOf(
@@ -106,9 +109,12 @@ class BrowserSettingsState(context: Context) {
     )
     var customDohUri by mutableStateOf(prefs.getString("custom_doh_uri", "") ?: "")
     var javaScriptEnabled by mutableStateOf(prefs.getBoolean("js_enabled", true))
+    var clearHistoryOnExit by mutableStateOf(prefs.getBoolean("clear_history_on_exit", false))
 
     // Performance & Input
     var desktopUserAgent by mutableStateOf(prefs.getBoolean("desktop_ua", true))
+    var doubleTapZoomingEnabled by mutableStateOf(prefs.getBoolean("double_tap_zoom", true))
+    var inputAutoZoomEnabled by mutableStateOf(prefs.getBoolean("input_auto_zoom", true))
     var autoSleepMinutes by mutableIntStateOf(prefs.getInt("auto_sleep_minutes", 30))
 
     val activeSearchTemplate: String
@@ -123,8 +129,11 @@ class BrowserSettingsState(context: Context) {
             .putString("theme_mode", themeMode.name)
             .putString("theme_palette", themePalette.name)
             .putBoolean("sidebar_on_right", sidebarOnRight)
+            .putBoolean("compact_sidebar", compactSidebar)
             .putBoolean("show_home_button", showHomeButton)
             .putFloat("font_size_factor", fontSizeFactor)
+            .putBoolean("web_fonts_enabled", webFontsEnabled)
+            .putBoolean("font_inflation_enabled", fontInflationEnabled)
             .putString("startup_behavior", startupBehavior.name)
             .putString("startup_custom_url", startupCustomUrl)
             .putString("search_preset", searchEnginePreset.name)
@@ -135,7 +144,10 @@ class BrowserSettingsState(context: Context) {
             .putString("doh_preset", dohPreset.name)
             .putString("custom_doh_uri", customDohUri)
             .putBoolean("js_enabled", javaScriptEnabled)
+            .putBoolean("clear_history_on_exit", clearHistoryOnExit)
             .putBoolean("desktop_ua", desktopUserAgent)
+            .putBoolean("double_tap_zoom", doubleTapZoomingEnabled)
+            .putBoolean("input_auto_zoom", inputAutoZoomEnabled)
             .putInt("auto_sleep_minutes", autoSleepMinutes)
             .apply()
 
@@ -157,6 +169,10 @@ class BrowserSettingsState(context: Context) {
         runCatching {
             s.setAutomaticFontSizeAdjustment(false)
             s.setFontSizeFactor(fontSizeFactor.coerceIn(0.7f, 1.8f))
+            s.setWebFontsEnabled(webFontsEnabled)
+            s.setFontInflationEnabled(fontInflationEnabled)
+            s.setDoubleTapZoomingEnabled(doubleTapZoomingEnabled)
+            s.setInputAutoZoomEnabled(inputAutoZoomEnabled)
         }
         runCatching { s.setJavaScriptEnabled(javaScriptEnabled) }
 

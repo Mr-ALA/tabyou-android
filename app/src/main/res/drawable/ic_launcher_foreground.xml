@@ -1,18 +1,69 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Left split pane -->
+
+    <!-- Outer rounded tablet browser frame -->
     <path
-        android:fillColor="#4C8DFF"
-        android:pathData="M24,30 h27 v48 h-27 z" />
-    <!-- Right split pane -->
+        android:fillColor="#FF161D2F"
+        android:strokeColor="#6693C5FD"
+        android:strokeWidth="1.5"
+        android:pathData="M30,24 L78,24 A8,8 0 0,1 86,32 L86,76 A8,8 0 0,1 78,84 L30,84 A8,8 0 0,1 22,76 L22,32 A8,8 0 0,1 30,24 Z" />
+
+    <!-- Stylized "T" top tab-bar crown -->
+    <path android:pathData="M28,28 L80,28 A4,4 0 0,1 84,32 L84,35 A2,2 0 0,1 82,37 L26,37 A2,2 0 0,1 24,35 L24,32 A4,4 0 0,1 28,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="24"
+                android:startY="32"
+                android:endX="84"
+                android:endY="32"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF60A5FA" />
+                <item android:offset="1.0" android:color="#FF38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Active tab pill inside top bar -->
     <path
-        android:fillColor="#93C5FD"
-        android:pathData="M57,30 h27 v48 h-27 z" />
-    <!-- Top browser address bar accent -->
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,30.5 L48,30.5 A2,2 0 0,1 50,32.5 L50,32.5 A2,2 0 0,1 48,34.5 L30,34.5 A2,2 0 0,1 28,32.5 L28,32.5 A2,2 0 0,1 30,30.5 Z" />
+
+    <!-- Left split pane (primary cobalt card) -->
+    <path android:pathData="M28,41 L50,41 A4,4 0 0,1 54,45 L54,74 A4,4 0 0,1 50,78 L28,78 A4,4 0 0,1 24,74 L24,45 A4,4 0 0,1 28,41 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="24"
+                android:startY="41"
+                android:endX="54"
+                android:endY="78"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF4C8DFF" />
+                <item android:offset="1.0" android:color="#FF2563EB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right split pane (translucent sky card) -->
+    <path android:pathData="M60,41 L80,41 A4,4 0 0,1 84,45 L84,74 A4,4 0 0,1 80,78 L60,78 A4,4 0 0,1 56,74 L56,45 A4,4 0 0,1 60,41 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="56"
+                android:startY="41"
+                android:endX="84"
+                android:endY="78"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF93C5FD" />
+                <item android:offset="1.0" android:color="#FF38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle divider stem completing the "T" silhouette -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24,24 h60 v4 h-60 z" />
+        android:fillColor="#99FFFFFF"
+        android:pathData="M54.5,45 L55.5,45 L55.5,74 L54.5,74 Z" />
 </vector>

@@ -136,6 +136,7 @@ fun TabYouBrowserScreen(
     onPickDownloadFolder: () -> Unit,
     onExportVaultSaf: (String) -> Unit,
     onImportVaultSaf: (String) -> Unit,
+    onImportBookmarksHtml: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = state.settings?.themePalette ?: ThemePalette.MIDNIGHT_COBALT
@@ -151,6 +152,7 @@ fun TabYouBrowserScreen(
             onPickDownloadFolder = onPickDownloadFolder,
             onExportVaultSaf = onExportVaultSaf,
             onImportVaultSaf = onImportVaultSaf,
+            onImportBookmarksHtml = onImportBookmarksHtml,
             modifier = modifier
         )
     }
@@ -166,6 +168,7 @@ private fun TabYouBrowserContent(
     onPickDownloadFolder: () -> Unit,
     onExportVaultSaf: (String) -> Unit,
     onImportVaultSaf: (String) -> Unit,
+    onImportBookmarksHtml: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
@@ -383,6 +386,7 @@ private fun TabYouBrowserContent(
                         onExportVaultSaf = onExportVaultSaf,
                         onImportVaultSaf = onImportVaultSaf,
                         onPickDownloadFolder = onPickDownloadFolder,
+                        onImportBookmarksHtml = onImportBookmarksHtml,
                         isSplitMode = splitMode,
                         isFocused = state.activePaneIndex == idx,
                         isDragTarget = dragHoverPane == idx && draggingFromPane != null && draggingFromPane != idx,
@@ -496,9 +500,10 @@ private fun VerticalTabSidebar(
     onOpenExtensionsStore: () -> Unit
 ) {
     val c = LocalTabYouColors.current
+    val sidebarWidth = if (state.settings?.compactSidebar == true) 200.dp else 244.dp
     Column(
         modifier = Modifier
-            .width(244.dp)
+            .width(sidebarWidth)
             .fillMaxHeight()
             .background(c.bgSidebar)
             .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -1272,6 +1277,7 @@ private fun GeckoPane(
     onExportVaultSaf: (String) -> Unit,
     onImportVaultSaf: (String) -> Unit,
     onPickDownloadFolder: () -> Unit,
+    onImportBookmarksHtml: () -> Unit,
     isSplitMode: Boolean,
     isFocused: Boolean,
     isDragTarget: Boolean,
@@ -1424,6 +1430,7 @@ private fun GeckoPane(
                     onExportSaf = onExportVaultSaf,
                     onImportSaf = onImportVaultSaf,
                     onPickDownloadFolder = onPickDownloadFolder,
+                    onImportBookmarksHtml = onImportBookmarksHtml,
                     modifier = Modifier
                         .fillMaxSize()
                         .clickable { currentOnFocus() }

@@ -87,6 +87,7 @@ fun TabYouSettingsPage(
     onExportSaf: (String) -> Unit,
     onImportSaf: (String) -> Unit,
     onPickDownloadFolder: () -> Unit,
+    onImportBookmarksHtml: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
@@ -253,6 +254,15 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
+                                    title = "Compact Sidebar",
+                                    subtitle = "Narrower 200dp tab rail for more web space",
+                                    checked = settings.compactSidebar
+                                ) {
+                                    settings.compactSidebar = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
                                     title = "Show Home Button",
                                     subtitle = "Display quick Start Page button in the top bar",
                                     checked = settings.showHomeButton
@@ -261,7 +271,7 @@ fun TabYouSettingsPage(
                                     settings.saveAndApply(state.runtime)
                                 }
                             }
-                            SettingsCard("Page Font Scale (${(settings.fontSizeFactor * 100).roundToInt()}%)") {
+                            SettingsCard("Fonts & Typography (${(settings.fontSizeFactor * 100).roundToInt()}%)") {
                                 Slider(
                                     value = settings.fontSizeFactor,
                                     onValueChange = {
@@ -270,6 +280,24 @@ fun TabYouSettingsPage(
                                     },
                                     valueRange = 0.75f..1.6f
                                 )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                ToggleRow(
+                                    title = "Allow Web Fonts",
+                                    subtitle = "Let sites load custom typography",
+                                    checked = settings.webFontsEnabled
+                                ) {
+                                    settings.webFontsEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                ToggleRow(
+                                    title = "Font Inflation",
+                                    subtitle = "Boost small text on legacy desktop pages",
+                                    checked = settings.fontInflationEnabled
+                                ) {
+                                    settings.fontInflationEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
                             }
                         }
                     }
@@ -425,6 +453,15 @@ fun TabYouSettingsPage(
                                     settings.javaScriptEnabled = it
                                     settings.saveAndApply(state.runtime)
                                 }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Clear History on Exit",
+                                    subtitle = "Automatically wipe browsing history when TabYou closes",
+                                    checked = settings.clearHistoryOnExit
+                                ) {
+                                    settings.clearHistoryOnExit = it
+                                    settings.saveAndApply(state.runtime)
+                                }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(
@@ -471,6 +508,24 @@ fun TabYouSettingsPage(
                                     settings.desktopUserAgent = it
                                     settings.saveAndApply(state.runtime)
                                 }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Double-Tap to Zoom",
+                                    subtitle = "Double-tap articles or columns to zoom in",
+                                    checked = settings.doubleTapZoomingEnabled
+                                ) {
+                                    settings.doubleTapZoomingEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Auto-Zoom on Text Inputs",
+                                    subtitle = "Zoom into small form fields when typing",
+                                    checked = settings.inputAutoZoomEnabled
+                                ) {
+                                    settings.inputAutoZoomEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text("Auto-Sleep Background Tabs", color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -505,6 +560,21 @@ fun TabYouSettingsPage(
                     }
 
                     SettingsCategory.BACKUP_SYNC -> {
+                        SettingsCard("Import from Brave / Chrome") {
+                            Text(
+                                "Import exported Netscape bookmarks.html files from Brave, Chrome, Edge, or Firefox.",
+                                color = c.textSecondary,
+                                fontSize = 12.sp
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Button(
+                                onClick = onImportBookmarksHtml,
+                                colors = ButtonDefaults.buttonColors(containerColor = c.accent)
+                            ) {
+                                Text("Import bookmarks.html")
+                            }
+                        }
+
                         SettingsCard("Zero-Knowledge Local SAF Backup (Argon2id + AES-256-GCM)") {
                             OutlinedTextField(
                                 value = passphrase,

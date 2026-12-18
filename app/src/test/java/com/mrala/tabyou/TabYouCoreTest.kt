@@ -131,4 +131,22 @@ class TabYouCoreTest {
             BrowserSettingsState.enumValueOfOrDefault(null, HttpsOnlyMode.PRIVATE_ONLY)
         )
     }
+
+    @Test
+    fun bookmarkImporterParsesBraveChromeHtmlAndDeduplicates() {
+        val html = """
+            <!DOCTYPE NETSCAPE-Bookmark-file-1>
+            <DL><p>
+                <DT><A HREF="https://github.com/Mr-ALA" ADD_DATE="1700000000">Mr-ALA &amp; Repos</A>
+                <DT><A HREF="https://github.com/Mr-ALA">Duplicate Link</A>
+                <DT><A HREF="javascript:void(0)">Bookmarklet</A>
+                <DT><A HREF="https://duckduckgo.com/">DuckDuckGo</A>
+            </DL><p>
+        """.trimIndent()
+        val parsed = BookmarkImporter.parseNetscapeBookmarksHtml(html)
+        assertEquals(2, parsed.size)
+        assertEquals("Mr-ALA & Repos", parsed[0].title)
+        assertEquals("https://github.com/Mr-ALA", parsed[0].url)
+        assertEquals("DuckDuckGo", parsed[1].title)
+    }
 }
