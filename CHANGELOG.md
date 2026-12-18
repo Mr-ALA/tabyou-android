@@ -1,7 +1,12 @@
 # Changelog
 
 All notable changes to **TabYou** are documented in this file.
-TabYou stays in **`v0.0.x`** throughout the initial build phases.
+
+## [0.1.0] - 2026-12-19
+### Added
+- **Sidebar Drag-and-Drop:** Drag any tab by its grip handle to reorder tabs or drop it directly onto a Tab Group header.
+- **Unified Settings Extensions Section:** Added an **Extensions** category inside `tabyou://settings` with enable/disable toggles, **Options**, **Remove**, and **Browse AMO Store**.
+- **Full Session Snapshot Persistence:** When **Continue where you left off** is enabled, TabYou now restores open tabs, tab groups, pinned state, and merged `SplitUnit`s across restarts.
 
 ## [0.0.19] - 2026-12-19
 ### Added & Fixed

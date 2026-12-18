@@ -700,6 +700,36 @@ private fun VerticalTabSidebar(
                 val pinnedTabs = state.tabs.filter { it.isPinned && it.id !in splitMemberIds }
                 val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null && it.id !in splitMemberIds }
 
+                val tabBounds = remember { mutableStateMapOf<String, Rect>() }
+                val groupBounds = remember { mutableStateMapOf<String, Rect>() }
+                var draggingTabId by remember { mutableStateOf<String?>(null) }
+                var dragTargetTabId by remember { mutableStateOf<String?>(null) }
+                var dragTargetGroupId by remember { mutableStateOf<String?>(null) }
+
+                fun updateSidebarDrag(cursor: Offset) {
+                    val src = draggingTabId ?: return
+                    dragTargetGroupId = groupBounds.entries.firstOrNull { (_, r) -> r.contains(cursor) }?.key
+                    dragTargetTabId = if (dragTargetGroupId == null) {
+                        tabBounds.entries.firstOrNull { (id, r) -> id != src && r.contains(cursor) }?.key
+                    } else null
+                }
+
+                fun finishSidebarDrag() {
+                    val src = draggingTabId
+                    val targetGrp = dragTargetGroupId
+                    val targetTab = dragTargetTabId
+                    if (src != null) {
+                        if (targetGrp != null) {
+                            state.moveTabToGroup(src, targetGrp)
+                        } else if (targetTab != null) {
+                            state.reorderTab(src, targetTab)
+                        }
+                    }
+                    draggingTabId = null
+                    dragTargetTabId = null
+                    dragTargetGroupId = null
+                }
+
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -770,7 +800,15 @@ private fun VerticalTabSidebar(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .onGloballyPositioned { coords ->
+                                            groupBounds[group.id] = coords.boundsInRoot()
+                                        }
                                         .clip(RoundedCornerShape(6.dp))
+                                        .then(
+                                            if (dragTargetGroupId == group.id) {
+                                                Modifier.border(1.dp, c.accent, RoundedCornerShape(6.dp))
+                                            } else Modifier
+                                        )
                                         .combinedClickable(
                                             onClick = { state.toggleGroupCollapse(group.id) },
                                             onLongClick = { groupMenuExpanded = true }
@@ -874,13 +912,30 @@ private fun VerticalTabSidebar(
                         }
                         if (!group.isCollapsed) {
                             items(groupTabs, key = { "gtab-${it.id}" }) { tab ->
-                                SidebarTabRow(tab = tab, state = state, indented = true)
+                                SidebarTabRow(
+                                    tab = tab,
+                                    state = state,
+                                    indented = true,
+                                    isDragTarget = dragTargetTabId == tab.id,
+                                    onBoundsChanged = { tabBounds[tab.id] = it },
+                                    onDragStart = { draggingTabId = tab.id },
+                                    onDragPosition = { updateSidebarDrag(it) },
+                                    onDragEnd = { finishSidebarDrag() }
+                                )
                             }
                         }
                     }
 
                     items(ungroupedTabs, key = { it.id }) { tab ->
-                        SidebarTabRow(tab = tab, state = state)
+                        SidebarTabRow(
+                            tab = tab,
+                            state = state,
+                            isDragTarget = dragTargetTabId == tab.id,
+                            onBoundsChanged = { tabBounds[tab.id] = it },
+                            onDragStart = { draggingTabId = tab.id },
+                            onDragPosition = { updateSidebarDrag(it) },
+                            onDragEnd = { finishSidebarDrag() }
+                        )
                     }
                 }
             }
@@ -1119,7 +1174,12 @@ private fun SidebarIconChip(
 private fun SidebarTabRow(
     tab: TabEntry,
     state: TabYouState,
-    indented: Boolean = false
+    indented: Boolean = false,
+    isDragTarget: Boolean = false,
+    onBoundsChanged: ((Rect) -> Unit)? = null,
+    onDragStart: (() -> Unit)? = null,
+    onDragPosition: ((Offset) -> Unit)? = null,
+    onDragEnd: (() -> Unit)? = null
 ) {
     val c = LocalTabYouColors.current
     val ownerUnit = state.findSplitUnitForTab(tab.id)
@@ -1132,13 +1192,22 @@ private fun SidebarTabRow(
         state.activeSplitUnitId == null && state.activeSingleTabId == tab.id
     }
     var menuExpanded by remember { mutableStateOf(false) }
+    var rowBounds by remember { mutableStateOf(Rect.Zero) }
 
     Box {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = if (indented) 10.dp else 0.dp)
+                .onGloballyPositioned { coords ->
+                    val rect = coords.boundsInRoot()
+                    rowBounds = rect
+                    onBoundsChanged?.invoke(rect)
+                }
                 .clip(RoundedCornerShape(9.dp))
+                .then(
+                    if (isDragTarget) Modifier.border(1.dp, c.accent, RoundedCornerShape(9.dp)) else Modifier
+                )
                 .background(if (active) c.bgSurfaceHover else Color.Transparent)
                 .combinedClickable(
                     onClick = { state.selectTab(tab.id) },
@@ -1147,6 +1216,33 @@ private fun SidebarTabRow(
                 .padding(horizontal = 9.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (onDragStart != null && onDragPosition != null && onDragEnd != null) {
+                var dragCursor by remember { mutableStateOf(Offset.Zero) }
+                Icon(
+                    imageVector = Icons.Default.DragIndicator,
+                    contentDescription = "Drag to reorder",
+                    tint = c.textMuted,
+                    modifier = Modifier
+                        .size(14.dp)
+                        .pointerInput(tab.id) {
+                            detectDragGestures(
+                                onDragStart = { localOffset ->
+                                    dragCursor = rowBounds.topLeft + localOffset
+                                    onDragStart()
+                                    onDragPosition(dragCursor)
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    dragCursor += dragAmount
+                                    onDragPosition(dragCursor)
+                                },
+                                onDragEnd = { onDragEnd() },
+                                onDragCancel = { onDragEnd() }
+                            )
+                        }
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            }
             val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
             if (favicon != null) {
                 Image(

@@ -194,11 +194,16 @@ class TabYouState(
         val s = settings
         when (s?.startupBehavior) {
             StartupBehavior.CONTINUE_SESSION -> {
-                val saved = s.loadLastSessionUrls()
-                if (saved.isNotEmpty()) {
-                    saved.forEachIndexed { idx, u -> openNewTab(u, makePrimary = idx == 0) }
+                val snap = storage?.loadSessionSnapshot()
+                if (snap != null && snap.tabs.isNotEmpty()) {
+                    restoreSessionSnapshot(snap)
                 } else {
-                    openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+                    val saved = s.loadLastSessionUrls()
+                    if (saved.isNotEmpty()) {
+                        saved.forEachIndexed { idx, u -> openNewTab(u, makePrimary = idx == 0) }
+                    } else {
+                        openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+                    }
                 }
             }
             StartupBehavior.CUSTOM_URL -> {
@@ -210,8 +215,96 @@ class TabYouState(
     }
 
     fun persistSessionUrls() {
-        val urls = tabs.filter { !it.isPrivate && !it.url.startsWith("tabyou://") }.map { it.url }
+        val nonPrivate = tabs.filter { !it.isPrivate }
+        val urls = nonPrivate.filter { !it.url.startsWith("tabyou://") }.map { it.url }
         settings?.saveLastSessionUrls(urls)
+
+        val validIds = nonPrivate.map { it.id }.toSet()
+        val snap = SessionSnapshot(
+            tabs = nonPrivate.map { t ->
+                SavedTabRecord(
+                    id = t.id,
+                    title = t.title,
+                    url = t.url,
+                    workspaceId = t.workspaceId,
+                    isPinned = t.isPinned,
+                    groupId = t.groupId
+                )
+            },
+            groups = groups.map { g ->
+                SavedGroupRecord(id = g.id, name = g.name, isCollapsed = g.isCollapsed)
+            },
+            splitUnits = splitUnits.mapNotNull { u ->
+                val filtered = u.tabIds.filter { it in validIds }
+                if (filtered.size >= 2) SavedSplitUnitRecord(u.id, filtered, u.splitRatio) else null
+            },
+            activeSingleTabId = activeSingleTabId?.takeIf { it in validIds },
+            activeSplitUnitId = activeSplitUnitId
+        )
+        storage?.saveSessionSnapshot(snap)
+    }
+
+    private fun restoreSessionSnapshot(snap: SessionSnapshot) {
+        snap.groups.forEach { g ->
+            groups.add(TabGroup(id = g.id, name = g.name, isCollapsed = g.isCollapsed))
+        }
+        val activeIds = buildSet {
+            snap.activeSingleTabId?.let { add(it) }
+            snap.splitUnits.firstOrNull { it.id == snap.activeSplitUnitId }?.tabIds?.forEach { add(it) }
+        }
+        snap.tabs.forEachIndexed { idx, saved ->
+            val ws = workspaces.firstOrNull { it.id == saved.workspaceId } ?: activeWorkspace
+            val entry = TabEntry(
+                id = saved.id,
+                session = null,
+                initialUrl = saved.url,
+                workspaceId = ws.id,
+                isPrivate = false
+            ).apply {
+                title = saved.title
+                isPinned = saved.isPinned
+                groupId = saved.groupId
+            }
+            val shouldWake = entry.id in activeIds || (activeIds.isEmpty() && idx == 0)
+            if (shouldWake) {
+                val session = createAndOpenSession(entry, ws)
+                entry.session = session
+                entry.isSleeping = false
+                if (!saved.url.startsWith("tabyou://")) {
+                    session.loadUri(saved.url)
+                }
+            }
+            tabs.add(entry)
+        }
+        snap.splitUnits.forEach { su ->
+            val unit = SplitUnit(id = su.id, initialTabIds = su.tabIds).apply {
+                splitRatio = su.splitRatio
+            }
+            splitUnits.add(unit)
+        }
+        val restoredSplit = snap.activeSplitUnitId?.let { id -> splitUnits.firstOrNull { it.id == id } }
+        if (restoredSplit != null) {
+            activeSplitUnitId = restoredSplit.id
+            activeSingleTabId = null
+            activePaneIndex = 0
+        } else {
+            activeSplitUnitId = null
+            activeSingleTabId = snap.activeSingleTabId ?: tabs.firstOrNull()?.id
+            activePaneIndex = 0
+        }
+    }
+
+    fun reorderTab(fromTabId: String, toTabId: String) {
+        if (fromTabId == toTabId) return
+        val fromIdx = tabs.indexOfFirst { it.id == fromTabId }
+        val toIdx = tabs.indexOfFirst { it.id == toTabId }
+        if (fromIdx < 0 || toIdx < 0) return
+        val moved = tabs.removeAt(fromIdx)
+        val target = tabs.getOrNull(if (fromIdx < toIdx) toIdx - 1 else toIdx)
+        if (target != null && !moved.isPinned && !target.isPinned) {
+            moved.groupId = target.groupId
+        }
+        tabs.add(toIdx.coerceIn(0, tabs.size), moved)
     }
 
     fun switchWorkspace(workspaceId: String) {

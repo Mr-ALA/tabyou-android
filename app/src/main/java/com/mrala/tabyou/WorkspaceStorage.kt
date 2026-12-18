@@ -28,6 +28,35 @@ data class UserScriptRule(
     val enabled: Boolean = true
 )
 
+data class SavedTabRecord(
+    val id: String,
+    val title: String,
+    val url: String,
+    val workspaceId: String,
+    val isPinned: Boolean,
+    val groupId: String?
+)
+
+data class SavedGroupRecord(
+    val id: String,
+    val name: String,
+    val isCollapsed: Boolean
+)
+
+data class SavedSplitUnitRecord(
+    val id: String,
+    val tabIds: List<String>,
+    val splitRatio: Float
+)
+
+data class SessionSnapshot(
+    val tabs: List<SavedTabRecord>,
+    val groups: List<SavedGroupRecord>,
+    val splitUnits: List<SavedSplitUnitRecord>,
+    val activeSingleTabId: String?,
+    val activeSplitUnitId: String?
+)
+
 /**
  * Lightweight JSON persistence for bookmarks and browsing history inside app-private storage.
  */
@@ -35,6 +64,7 @@ class WorkspaceStorage(context: Context) {
     private val bookmarksFile = File(context.filesDir, "bookmarks.json")
     private val historyFile = File(context.filesDir, "history.json")
     private val scriptsFile = File(context.filesDir, "userscripts.json")
+    private val sessionFile = File(context.filesDir, "session_snapshot.json")
     private val prefs = context.getSharedPreferences("tabyou_prefs", Context.MODE_PRIVATE)
 
     fun loadDownloadFolderUri(): String? = prefs.getString("download_folder_uri", null)
@@ -156,5 +186,116 @@ class WorkspaceStorage(context: Context) {
             )
         }
         historyFile.writeText(arr.toString())
+    }
+
+    fun saveSessionSnapshot(snapshot: SessionSnapshot) {
+        val root = JSONObject()
+        val tabsArr = JSONArray()
+        snapshot.tabs.forEach { t ->
+            tabsArr.put(
+                JSONObject()
+                    .put("id", t.id)
+                    .put("title", t.title)
+                    .put("url", t.url)
+                    .put("workspaceId", t.workspaceId)
+                    .put("isPinned", t.isPinned)
+                    .put("groupId", t.groupId ?: "")
+            )
+        }
+        val groupsArr = JSONArray()
+        snapshot.groups.forEach { g ->
+            groupsArr.put(
+                JSONObject()
+                    .put("id", g.id)
+                    .put("name", g.name)
+                    .put("isCollapsed", g.isCollapsed)
+            )
+        }
+        val splitsArr = JSONArray()
+        snapshot.splitUnits.forEach { s ->
+            val ids = JSONArray()
+            s.tabIds.forEach { ids.put(it) }
+            splitsArr.put(
+                JSONObject()
+                    .put("id", s.id)
+                    .put("tabIds", ids)
+                    .put("splitRatio", s.splitRatio.toDouble())
+            )
+        }
+        root.put("tabs", tabsArr)
+        root.put("groups", groupsArr)
+        root.put("splitUnits", splitsArr)
+        root.put("activeSingleTabId", snapshot.activeSingleTabId ?: "")
+        root.put("activeSplitUnitId", snapshot.activeSplitUnitId ?: "")
+        sessionFile.writeText(root.toString())
+    }
+
+    fun loadSessionSnapshot(): SessionSnapshot? {
+        if (!sessionFile.exists()) return null
+        return runCatching {
+            val root = JSONObject(sessionFile.readText())
+            val tabsArr = root.optJSONArray("tabs") ?: JSONArray()
+            val tabs = buildList {
+                for (i in 0 until tabsArr.length()) {
+                    val o = tabsArr.getJSONObject(i)
+                    val url = o.optString("url", "")
+                    if (url.isNotBlank()) {
+                        add(
+                            SavedTabRecord(
+                                id = o.optString("id", UUID.randomUUID().toString()),
+                                title = o.optString("title", "Tab"),
+                                url = url,
+                                workspaceId = o.optString("workspaceId", "default"),
+                                isPinned = o.optBoolean("isPinned", false),
+                                groupId = o.optString("groupId", "").ifBlank { null }
+                            )
+                        )
+                    }
+                }
+            }
+            if (tabs.isEmpty()) return null
+            val groupsArr = root.optJSONArray("groups") ?: JSONArray()
+            val groups = buildList {
+                for (i in 0 until groupsArr.length()) {
+                    val o = groupsArr.getJSONObject(i)
+                    add(
+                        SavedGroupRecord(
+                            id = o.optString("id", UUID.randomUUID().toString()),
+                            name = o.optString("name", "Group"),
+                            isCollapsed = o.optBoolean("isCollapsed", false)
+                        )
+                    )
+                }
+            }
+            val splitsArr = root.optJSONArray("splitUnits") ?: JSONArray()
+            val splits = buildList {
+                for (i in 0 until splitsArr.length()) {
+                    val o = splitsArr.getJSONObject(i)
+                    val idsArr = o.optJSONArray("tabIds") ?: JSONArray()
+                    val ids = buildList {
+                        for (j in 0 until idsArr.length()) {
+                            val id = idsArr.optString(j, "")
+                            if (id.isNotBlank()) add(id)
+                        }
+                    }
+                    if (ids.size >= 2) {
+                        add(
+                            SavedSplitUnitRecord(
+                                id = o.optString("id", UUID.randomUUID().toString()),
+                                tabIds = ids,
+                                splitRatio = o.optDouble("splitRatio", 0.5).toFloat().coerceIn(0.25f, 0.75f)
+                            )
+                        )
+                    }
+                }
+            }
+            SessionSnapshot(
+                tabs = tabs,
+                groups = groups,
+                splitUnits = splits,
+                activeSingleTabId = root.optString("activeSingleTabId", "").ifBlank { null },
+                activeSplitUnitId = root.optString("activeSplitUnitId", "").ifBlank { null }
+            )
+        }.getOrNull()
     }
 }

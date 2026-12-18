@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
@@ -38,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +65,7 @@ import com.mrala.tabyou.SearchEnginePreset
 import com.mrala.tabyou.StartupBehavior
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.ThemePalette
+import com.mrala.tabyou.UrlResolver
 import com.mrala.tabyou.TrackingLevel
 import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.VersionHelper
@@ -75,6 +78,7 @@ private enum class SettingsCategory(val label: String, val icon: ImageVector) {
     SEARCH("Search Engine", Icons.Default.Search),
     PRIVACY("Privacy & Security", Icons.Default.Security),
     PERFORMANCE("Performance & DLs", Icons.Default.Speed),
+    EXTENSIONS("Extensions", Icons.Default.Extension),
     BACKUP_SYNC("Backup & Sync", Icons.Default.Backup),
     UPDATES("Updates & About", Icons.Default.SystemUpdate)
 }
@@ -715,6 +719,79 @@ fun TabYouSettingsPage(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Sync Encrypted Vault Now")
+                            }
+                        }
+                    }
+
+                    SettingsCategory.EXTENSIONS -> {
+                        val extMgr = state.extensionManager
+                        SettingsCard("Installed Extensions (GeckoView .xpi)") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${extMgr?.installedExtensions?.size ?: 0} extensions installed",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Button(
+                                    onClick = { state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.accent)
+                                ) {
+                                    Text("Browse AMO Store")
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            val exts = extMgr?.installedExtensions.orEmpty()
+                            if (exts.isEmpty()) {
+                                Text(
+                                    "No extensions installed yet. Browse AMO Store to install AdGuard, uBlock Origin, Dark Reader, Bitwarden, etc.",
+                                    color = c.textMuted,
+                                    fontSize = 12.sp
+                                )
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    exts.forEach { ext ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(c.bgSurface)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = ext.metaData.name ?: ext.id,
+                                                    color = c.textPrimary,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                                Text(
+                                                    text = "v${ext.metaData.version.orEmpty()}",
+                                                    color = c.textMuted,
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                            if (ext.metaData.optionsPageUrl != null) {
+                                                TextButton(onClick = { extMgr?.openOptionsPage(ext) }) {
+                                                    Text("Options", color = c.accent, fontSize = 12.sp)
+                                                }
+                                            }
+                                            Switch(
+                                                checked = ext.metaData.enabled,
+                                                onCheckedChange = { enabled ->
+                                                    extMgr?.setExtensionEnabled(ext, enabled)
+                                                }
+                                            )
+                                            TextButton(onClick = { extMgr?.uninstallExtension(ext) }) {
+                                                Text("Remove", color = Color(0xFFF87171), fontSize = 12.sp)
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
