@@ -84,4 +84,28 @@ class TabYouCoreTest {
             DownloadManagerHelper.extractFileName("https://example.com/files/archive.zip?token=abc", null)
         )
     }
+
+    @Test
+    fun vaultCryptoRoundTripsAndRejectsWrongPassphrase() {
+        val secret = """{"bookmarks":[{"url":"https://mozilla.org"}]}""".toByteArray()
+        val encrypted = VaultCrypto.encrypt(secret, "correct-horse-battery-staple")
+        val decrypted = VaultCrypto.decrypt(encrypted, "correct-horse-battery-staple")
+        assertEquals(String(secret), String(decrypted))
+
+        var failed = false
+        try {
+            VaultCrypto.decrypt(encrypted, "wrong-passphrase")
+        } catch (_: Exception) {
+            failed = true
+        }
+        assertTrue(failed)
+    }
+
+    @Test
+    fun versionHelperComparesSemverTags() {
+        assertTrue(VersionHelper.isNewerVersion("0.0.5", "v0.0.6"))
+        assertTrue(VersionHelper.isNewerVersion("0.0.5-debug", "v0.1.0"))
+        assertFalse(VersionHelper.isNewerVersion("0.0.5", "v0.0.5"))
+        assertFalse(VersionHelper.isNewerVersion("0.0.5", "v0.0.4"))
+    }
 }

@@ -1,0 +1,231 @@
+package com.mrala.tabyou
+
+import android.content.Context
+import android.net.Uri
+import android.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
+
+/**
+ * Handles encrypted local SAF backup/restore and WebDAV / Git encrypted blob sync.
+ */
+class VaultSyncManager(
+    private val context: Context,
+    private val storage: WorkspaceStorage
+) {
+    companion object {
+        const val VAULT_FILENAME = "tabyou-vault.enc"
+    }
+
+    fun exportSnapshotJson(state: TabYouState): String {
+        val root = JSONObject()
+        root.put("schema", 1)
+        root.put("exportedAt", System.currentTimeMillis())
+
+        val bms = JSONArray()
+        state.bookmarks.forEach { bm ->
+            bms.put(
+                JSONObject()
+                    .put("id", bm.id)
+                    .put("title", bm.title)
+                    .put("url", bm.url)
+                    .put("createdAt", bm.createdAt)
+            )
+        }
+        root.put("bookmarks", bms)
+
+        val scripts = JSONArray()
+        state.userScripts.forEach { s ->
+            scripts.put(
+                JSONObject()
+                    .put("id", s.id)
+                    .put("hostPattern", s.hostPattern)
+                    .put("css", s.css)
+                    .put("js", s.js)
+                    .put("enabled", s.enabled)
+            )
+        }
+        root.put("userScripts", scripts)
+        return root.toString()
+    }
+
+    fun mergeSnapshotJson(state: TabYouState, json: String) {
+        val root = JSONObject(json)
+        val bms = root.optJSONArray("bookmarks")
+        if (bms != null) {
+            val existingUrls = state.bookmarks.map { it.url }.toMutableSet()
+            for (i in 0 until bms.length()) {
+                val obj = bms.getJSONObject(i)
+                val url = obj.optString("url", "")
+                if (url.isNotBlank() && existingUrls.add(url)) {
+                    state.bookmarks.add(
+                        BookmarkItem(
+                            id = obj.optString("id"),
+                            title = obj.optString("title", url),
+                            url = url,
+                            createdAt = obj.optLong("createdAt", System.currentTimeMillis())
+                        )
+                    )
+                }
+            }
+            storage.saveBookmarks(state.bookmarks)
+        }
+
+        val scripts = root.optJSONArray("userScripts")
+        if (scripts != null) {
+            val existingIds = state.userScripts.map { it.id }.toMutableSet()
+            for (i in 0 until scripts.length()) {
+                val obj = scripts.getJSONObject(i)
+                val id = obj.optString("id", "")
+                if (id.isNotBlank() && existingIds.add(id)) {
+                    state.userScripts.add(
+                        UserScriptRule(
+                            id = id,
+                            hostPattern = obj.optString("hostPattern", "*"),
+                            css = obj.optString("css", ""),
+                            js = obj.optString("js", ""),
+                            enabled = obj.optBoolean("enabled", true)
+                        )
+                    )
+                }
+            }
+            storage.saveUserScripts(state.userScripts)
+        }
+    }
+
+    suspend fun exportToSaf(uri: Uri, passphrase: String, state: TabYouState): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val jsonBytes = exportSnapshotJson(state).toByteArray(StandardCharsets.UTF_8)
+                val encrypted = VaultCrypto.encrypt(jsonBytes, passphrase)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(encrypted)
+                } ?: error("Could not open SAF output stream")
+                "Exported encrypted vault (${encrypted.size} bytes)"
+            }
+        }
+
+    suspend fun importFromSaf(uri: Uri, passphrase: String, state: TabYouState): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val encrypted = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: error("Could not read SAF file")
+                val plaintext = VaultCrypto.decrypt(encrypted, passphrase)
+                val json = String(plaintext, StandardCharsets.UTF_8)
+                withContext(Dispatchers.Main) {
+                    mergeSnapshotJson(state, json)
+                }
+                "Imported & merged vault successfully"
+            }
+        }
+
+    suspend fun syncWebDav(
+        baseUrl: String,
+        username: String,
+        password: String,
+        passphrase: String,
+        state: TabYouState
+    ): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val targetUrl = baseUrl.trimEnd('/') + "/" + VAULT_FILENAME
+            val authHeader = "Basic " + Base64.encodeToString(
+                "$username:$password".toByteArray(StandardCharsets.UTF_8),
+                Base64.NO_WRAP
+            )
+
+            // 1. Pull remote vault if present
+            val getConn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("Authorization", authHeader)
+                connectTimeout = 15000
+                readTimeout = 15000
+            }
+            if (getConn.responseCode in 200..299) {
+                val remoteBytes = getConn.inputStream.use { it.readBytes() }
+                val remoteJson = String(VaultCrypto.decrypt(remoteBytes, passphrase), StandardCharsets.UTF_8)
+                withContext(Dispatchers.Main) {
+                    mergeSnapshotJson(state, remoteJson)
+                }
+            }
+            getConn.disconnect()
+
+            // 2. Push merged encrypted vault
+            val mergedBytes = VaultCrypto.encrypt(
+                exportSnapshotJson(state).toByteArray(StandardCharsets.UTF_8),
+                passphrase
+            )
+            val putConn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                doOutput = true
+                setRequestProperty("Authorization", authHeader)
+                setRequestProperty("Content-Type", "application/octet-stream")
+                connectTimeout = 15000
+                readTimeout = 15000
+            }
+            putConn.outputStream.use { it.write(mergedBytes) }
+            val putCode = putConn.responseCode
+            putConn.disconnect()
+            require(putCode in 200..299) { "WebDAV PUT failed with HTTP $putCode" }
+            "WebDAV sync complete (${mergedBytes.size} bytes)"
+        }
+    }
+
+    suspend fun syncGit(
+        repoUrl: String,
+        pat: String,
+        passphrase: String,
+        state: TabYouState
+    ): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val repoDir = File(context.filesDir, "sync_git_repo")
+            val creds = UsernamePasswordCredentialsProvider("git", pat)
+
+            val git = if (File(repoDir, ".git").exists()) {
+                Git.open(repoDir).also { g ->
+                    g.pull().setCredentialsProvider(creds).call()
+                }
+            } else {
+                repoDir.deleteRecursively()
+                Git.cloneRepository()
+                    .setURI(repoUrl.trim())
+                    .setDirectory(repoDir)
+                    .setCredentialsProvider(creds)
+                    .call()
+            }
+
+            git.use { g ->
+                val vaultFile = File(repoDir, VAULT_FILENAME)
+                if (vaultFile.exists()) {
+                    val remoteJson = String(
+                        VaultCrypto.decrypt(vaultFile.readBytes(), passphrase),
+                        StandardCharsets.UTF_8
+                    )
+                    withContext(Dispatchers.Main) {
+                        mergeSnapshotJson(state, remoteJson)
+                    }
+                }
+
+                val encrypted = VaultCrypto.encrypt(
+                    exportSnapshotJson(state).toByteArray(StandardCharsets.UTF_8),
+                    passphrase
+                )
+                vaultFile.writeBytes(encrypted)
+                g.add().addFilepattern(VAULT_FILENAME).call()
+                g.commit()
+                    .setMessage("chore(sync): update encrypted TabYou vault")
+                    .setAuthor("TabYou", "sync@tabyou.local")
+                    .call()
+                g.push().setCredentialsProvider(creds).call()
+            }
+            "Git encrypted sync complete"
+        }
+    }
+}

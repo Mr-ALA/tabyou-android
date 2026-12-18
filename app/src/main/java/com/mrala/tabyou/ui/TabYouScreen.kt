@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Splitscreen
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.HorizontalDivider
@@ -87,12 +88,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
 import com.mrala.tabyou.SidebarPanel
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.TabletGuard
 import com.mrala.tabyou.UrlResolver
+import com.mrala.tabyou.VaultSyncManager
 import org.mozilla.geckoview.GeckoView
 
 private val BgCanvas = Color(0xFF0F1117)
@@ -105,9 +108,13 @@ private val BorderSubtle = Color(0xFF2B3142)
 @Composable
 fun TabYouBrowserScreen(
     state: TabYouState,
+    vaultManager: VaultSyncManager,
+    appUpdater: AppUpdater,
     isDefaultBrowser: Boolean,
     onRequestDefaultBrowser: () -> Unit,
     onPickDownloadFolder: () -> Unit,
+    onExportVaultSaf: (String) -> Unit,
+    onImportVaultSaf: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val focusedTab = state.focusedTab
@@ -162,6 +169,16 @@ fun TabYouBrowserScreen(
         UserScriptsDialog(
             state = state,
             onDismiss = { state.isUserScriptsDialogOpen = false }
+        )
+    }
+    if (state.isSettingsDialogOpen) {
+        SettingsVaultDialog(
+            state = state,
+            vaultManager = vaultManager,
+            appUpdater = appUpdater,
+            onExportSaf = onExportVaultSaf,
+            onImportSaf = onImportVaultSaf,
+            onDismiss = { state.isSettingsDialogOpen = false }
         )
     }
 
@@ -254,7 +271,8 @@ fun TabYouBrowserScreen(
                 onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
                 onToggleConsole = { state.toggleConsoleCurrentTab() },
                 onToggleSplit = { state.toggleSplitView() },
-                onOpenExtensions = { state.isExtensionsDialogOpen = true }
+                onOpenExtensions = { state.isExtensionsDialogOpen = true },
+                onOpenSettings = { state.isSettingsDialogOpen = true }
             )
 
             if (focusedTab?.isLoading == true) {
@@ -812,7 +830,8 @@ private fun TopCommandBar(
     onOpenUserScripts: () -> Unit,
     onToggleConsole: () -> Unit,
     onToggleSplit: () -> Unit,
-    onOpenExtensions: () -> Unit
+    onOpenExtensions: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -918,6 +937,9 @@ private fun TopCommandBar(
         }
         IconButton(onClick = onOpenExtensions) {
             Icon(Icons.Default.Extension, contentDescription = "Extensions Manager", tint = Color(0xFFCBD5E1))
+        }
+        IconButton(onClick = onOpenSettings) {
+            Icon(Icons.Default.Settings, contentDescription = "Settings, Vault & Updates", tint = Color(0xFFCBD5E1))
         }
     }
 }

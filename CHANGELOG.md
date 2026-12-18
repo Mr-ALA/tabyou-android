@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.5] - 2026-12-18
+### Added
+- Zero-knowledge **Argon2id + AES-256-GCM** encrypted local SAF backup/restore (`.tabyou.enc`).
+- Encrypted **WebDAV** and **Git** (`JGit`) vault sync for bookmarks and userscripts.
+- In-app GitHub Releases self-updater (`AppUpdater` + `FileProvider` APK install) in Settings.
+
 ## [0.0.4] - 2026-12-18
 ### Added
 - Isolated Workspaces (`Default`, `Work`, `Private`) backed by GeckoView Contextual Identities and Private Mode.

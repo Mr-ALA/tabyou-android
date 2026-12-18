@@ -113,6 +113,7 @@ class TabYouState(
     var isCommandPaletteOpen by mutableStateOf(false)
     var isExtensionsDialogOpen by mutableStateOf(false)
     var isUserScriptsDialogOpen by mutableStateOf(false)
+    var isSettingsDialogOpen by mutableStateOf(false)
     var isFullscreenVideo by mutableStateOf(false)
     var addressFocusTrigger by mutableIntStateOf(0)
 

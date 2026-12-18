@@ -1,4 +1,4 @@
-# TabYou — Desktop-Grade Tablet Browser (`v0.0.4`)
+# TabYou — Desktop-Grade Tablet Browser (`v0.0.5`)
 
 > [!NOTE]
 > **Tablet-Only (`arm64-v8a` / Android 12+ / API 31+):** TabYou is built exclusively for Android tablets, foldables, and Desktop Mode / Samsung DeX (`smallestScreenWidthDp >= 600`). It is intentionally blocked on small/phone screens.
@@ -11,7 +11,7 @@
   1. In Obtainium → **Add app** → paste `https://github.com/Mr-ALA/tabyou-android`
   2. Or import [`obtainium.json`](https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json) directly.
 - **GitHub Releases:** Download `TabYou-v0.0.x.apk` from [**Releases**](https://github.com/Mr-ALA/tabyou-android/releases/latest).
-- **In-App Self-Updater:** Planned in `v0.0.5` (**Settings → Updates → Check for Update**).
+- **In-App Self-Updater:** Built into **Settings → Updates → Check for Updates** (`v0.0.5`).
 
 ---
 

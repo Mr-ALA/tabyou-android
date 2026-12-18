@@ -3,6 +3,7 @@ package com.mrala.tabyou
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,14 +12,19 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import com.mrala.tabyou.ui.TabYouBrowserScreen
 import com.mrala.tabyou.ui.TabletOnlyGuardScreen
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var tabState: TabYouState
     private lateinit var downloadManager: DownloadManagerHelper
+    private lateinit var vaultManager: VaultSyncManager
+    private lateinit var appUpdater: AppUpdater
     private var isDefaultBrowser by mutableStateOf(false)
+    private var pendingVaultPassphrase: String? = null
 
     private val defaultBrowserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -33,6 +39,34 @@ class MainActivity : ComponentActivity() {
             val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             runCatching { contentResolver.takePersistableUriPermission(treeUri, flags) }
             downloadManager.setSafFolder(treeUri)
+        }
+    }
+
+    private val exportVaultLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        val pass = pendingVaultPassphrase
+        pendingVaultPassphrase = null
+        if (uri != null && !pass.isNullOrBlank()) {
+            lifecycleScope.launch {
+                val msg = vaultManager.exportToSaf(uri, pass, tabState)
+                    .fold(onSuccess = { it }, onFailure = { "Export failed: ${it.message}" })
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private val importVaultLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        val pass = pendingVaultPassphrase
+        pendingVaultPassphrase = null
+        if (uri != null && !pass.isNullOrBlank()) {
+            lifecycleScope.launch {
+                val msg = vaultManager.importFromSaf(uri, pass, tabState)
+                    .fold(onSuccess = { it }, onFailure = { "Import failed: ${it.message}" })
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -52,6 +86,9 @@ class MainActivity : ComponentActivity() {
         val runtime = (application as TabYouApp).geckoRuntime
         val storage = WorkspaceStorage(applicationContext)
         downloadManager = DownloadManagerHelper(applicationContext, storage)
+        vaultManager = VaultSyncManager(applicationContext, storage)
+        appUpdater = AppUpdater(applicationContext)
+
         lateinit var extManager: ExtensionManager
         extManager = ExtensionManager(runtime) { url ->
             tabState.openNewTab(url, makePrimary = true).session!!
@@ -67,6 +104,8 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 TabYouBrowserScreen(
                     state = tabState,
+                    vaultManager = vaultManager,
+                    appUpdater = appUpdater,
                     isDefaultBrowser = isDefaultBrowser,
                     onRequestDefaultBrowser = {
                         DefaultBrowserHelper.createRequestRoleIntent(this)?.let { roleIntent ->
@@ -75,6 +114,14 @@ class MainActivity : ComponentActivity() {
                     },
                     onPickDownloadFolder = {
                         safFolderPickerLauncher.launch(null)
+                    },
+                    onExportVaultSaf = { passphrase ->
+                        pendingVaultPassphrase = passphrase
+                        exportVaultLauncher.launch("backup.tabyou.enc")
+                    },
+                    onImportVaultSaf = { passphrase ->
+                        pendingVaultPassphrase = passphrase
+                        importVaultLauncher.launch(arrayOf("*/*"))
                     }
                 )
             }
