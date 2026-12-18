@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.5] - 2026-12-19
+### Added
+- **Smart Auto-Sleep Timer:** Automatically sleeps inactive tabs after the configured inactivity timeout while preserving pinned tabs, active split panes, and tabs playing audio.
+- **In-App Updater Changelog Preview:** Displays release notes directly inside **Updates & About** when a release is checked.
+
 ## [0.1.4] - 2026-12-19
 ### Added
 - **Password Manager UI (`Passwords` in `tabyou://settings`):** Search saved logins, add new credentials, reveal/hide passwords, copy passwords to clipboard, and delete individual entries from the Keystore AES-256-GCM vault.

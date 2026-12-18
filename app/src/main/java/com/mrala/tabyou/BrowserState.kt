@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -104,6 +105,7 @@ class TabEntry(
     var isMuted by mutableStateOf(false)
     var isTrackingProtectionEnabled by mutableStateOf(true)
     var isJavascriptEnabled by mutableStateOf(true)
+    var lastActiveAt by mutableLongStateOf(System.currentTimeMillis())
 }
 
 /**
@@ -643,6 +645,7 @@ class TabYouState(
     }
 
     fun navigateTab(tab: TabEntry, rawUrl: String) {
+        tab.lastActiveAt = System.currentTimeMillis()
         val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
         val resolved = UrlResolver.resolveInputToUrl(rawUrl, template)
         tab.url = resolved
@@ -798,6 +801,7 @@ class TabYouState(
 
     fun selectTab(tabId: String) {
         val target = tabs.firstOrNull { it.id == tabId } ?: return
+        target.lastActiveAt = System.currentTimeMillis()
         if (target.isSleeping || target.session == null) {
             wakeTab(target)
         }
@@ -1025,6 +1029,23 @@ class TabYouState(
         } else {
             setSplitPaneCount(2)
         }
+    }
+
+    fun sleepInactiveTabs(timeoutMinutes: Int) {
+        if (timeoutMinutes <= 0) return
+        val cutoff = System.currentTimeMillis() - (timeoutMinutes * 60_000L)
+        val activeIds = buildSet {
+            activeSingleTabId?.let { add(it) }
+            activeSplitUnit?.tabIds?.forEach { add(it) }
+        }
+        tabs.filter { t ->
+            !t.isPinned &&
+                !t.isSleeping &&
+                !t.isAudioPlaying &&
+                !t.url.startsWith("tabyou://") &&
+                t.id !in activeIds &&
+                t.lastActiveAt < cutoff
+        }.forEach { sleepTab(it.id) }
     }
 
     fun closeTab(tabId: String) {

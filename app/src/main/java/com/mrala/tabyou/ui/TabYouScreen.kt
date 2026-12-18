@@ -228,6 +228,16 @@ private fun TabYouBrowserContent(
         }
     }
 
+    val autoSleepMins = state.settings?.autoSleepMinutes ?: 30
+    LaunchedEffect(autoSleepMins) {
+        if (autoSleepMins > 0) {
+            while (true) {
+                kotlinx.coroutines.delay(60_000L)
+                state.sleepInactiveTabs(autoSleepMins)
+            }
+        }
+    }
+
     LaunchedEffect(state.addressFocusTrigger) {
         if (state.addressFocusTrigger > 0) {
             addressFocusRequester.requestFocus()

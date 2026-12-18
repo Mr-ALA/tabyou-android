@@ -1003,6 +1003,14 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
+                            latestRelease?.notes?.takeIf { it.isNotBlank() }?.let { notes ->
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text(
+                                    text = notes,
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                     }
                 }
