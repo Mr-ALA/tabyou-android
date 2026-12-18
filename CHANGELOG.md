@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.1] - 2026-12-19
+### Added
+- **Picture-in-Picture & Media Controls:** Added manual **Picture-in-Picture** in the `⋮` menu plus auto-PiP when leaving the app with active video/audio, and per-tab **Mute / Unmute** in the tab menu.
+- **Per-Site Zoom & Desktop/Mobile Mode:** Remembered per-domain zoom (`50%`–`200%`) and **Desktop / Mobile Site** User-Agent toggle in the `⋮` menu.
+- **Tab Productivity Actions:** Added **Duplicate Tab**, **Close Other Tabs**, and **Reopen Closed Tab (`Ctrl+Shift+T`)**.
+
 ## [0.1.0] - 2026-12-19
 ### Added
 - **Sidebar Drag-and-Drop:** Drag any tab by its grip handle to reorder tabs or drop it directly onto a Tab Group header.

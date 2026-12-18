@@ -198,6 +198,9 @@ class MainActivity : ComponentActivity() {
                     },
                     onImportPasswordsCsv = {
                         importPasswordsCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*"))
+                    },
+                    onEnterPip = {
+                        enterPictureInPictureMode(PictureInPictureParams.Builder().build())
                     }
                 )
             }
@@ -206,7 +209,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (::tabState.isInitialized && tabState.isFullscreenVideo) {
+        if (::tabState.isInitialized && (tabState.isFullscreenVideo || tabState.tabs.any { it.isAudioPlaying })) {
             enterPictureInPictureMode(PictureInPictureParams.Builder().build())
         }
     }

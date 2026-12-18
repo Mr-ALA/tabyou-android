@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.mozilla.geckoview.AllowOrDeny
@@ -12,6 +13,7 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.WebResponse
 import java.util.UUID
 
@@ -90,6 +92,9 @@ class TabEntry(
     var isPinned by mutableStateOf(false)
     var isSleeping by mutableStateOf(session == null)
     var groupId by mutableStateOf<String?>(null)
+    var isDesktopMode by mutableStateOf(true)
+    var isAudioPlaying by mutableStateOf(false)
+    var isMuted by mutableStateOf(false)
 }
 
 /**
@@ -117,6 +122,8 @@ class TabYouState(
     val bookmarks = mutableStateListOf<BookmarkItem>()
     val history = mutableStateListOf<HistoryEntry>()
     val userScripts = mutableStateListOf<UserScriptRule>()
+    val closedTabUrls = mutableStateListOf<String>()
+    val siteZoomLevels = mutableStateMapOf<String, Int>()
 
     var activeSingleTabId by mutableStateOf<String?>(null)
         private set
@@ -485,6 +492,24 @@ class TabYouState(
             }
         }
 
+        session.mediaSessionDelegate = object : MediaSession.Delegate {
+            override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
+                entry.isAudioPlaying = true
+            }
+
+            override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
+                entry.isAudioPlaying = false
+            }
+
+            override fun onPlay(session: GeckoSession, mediaSession: MediaSession) {
+                entry.isAudioPlaying = true
+            }
+
+            override fun onPause(session: GeckoSession, mediaSession: MediaSession) {
+                entry.isAudioPlaying = false
+            }
+        }
+
         extensionManager?.attachSessionConsole(session, entry.id)
         session.open(runtime)
         return session
@@ -495,6 +520,91 @@ class TabYouState(
         matching.forEach { rule ->
             extensionManager?.injectUserCodeForTab(entry.id, rule.css, rule.js)
         }
+        val zoom = getSiteZoom(entry.url)
+        if (zoom != 100) {
+            extensionManager?.injectUserCodeForTab(
+                entry.id,
+                "",
+                "document.documentElement.style.zoom = '$zoom%';"
+            )
+        }
+        if (entry.isMuted) {
+            extensionManager?.injectUserCodeForTab(
+                entry.id,
+                "",
+                "document.querySelectorAll('video,audio').forEach(function(m){m.muted=true;});"
+            )
+        }
+    }
+
+    private fun hostOf(url: String): String {
+        return runCatching { Uri.parse(url).host?.lowercase() }.getOrNull().orEmpty()
+    }
+
+    fun getSiteZoom(url: String): Int {
+        val host = hostOf(url)
+        if (host.isBlank()) return 100
+        return siteZoomLevels[host] ?: 100
+    }
+
+    fun adjustSiteZoom(tab: TabEntry, delta: Int) {
+        val host = hostOf(tab.url)
+        if (host.isBlank()) return
+        val next = (getSiteZoom(tab.url) + delta).coerceIn(50, 200)
+        siteZoomLevels[host] = next
+        extensionManager?.injectUserCodeForTab(
+            tab.id,
+            "",
+            "document.documentElement.style.zoom = '$next%';"
+        )
+    }
+
+    fun resetSiteZoom(tab: TabEntry) {
+        val host = hostOf(tab.url)
+        if (host.isBlank()) return
+        siteZoomLevels.remove(host)
+        extensionManager?.injectUserCodeForTab(
+            tab.id,
+            "",
+            "document.documentElement.style.zoom = '100%';"
+        )
+    }
+
+    fun toggleDesktopMode(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.isDesktopMode = !tab.isDesktopMode
+        tab.session?.settings?.userAgentMode = if (tab.isDesktopMode) {
+            GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+        } else {
+            GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+        }
+        tab.session?.reload()
+    }
+
+    fun toggleMuteTab(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.isMuted = !tab.isMuted
+        val mutedVal = if (tab.isMuted) "true" else "false"
+        extensionManager?.injectUserCodeForTab(
+            tab.id,
+            "",
+            "document.querySelectorAll('video,audio').forEach(function(m){m.muted=$mutedVal;});"
+        )
+    }
+
+    fun duplicateTab(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        openNewTab(url = tab.url, makePrimary = true, groupId = tab.groupId)
+    }
+
+    fun closeOtherTabs(tabId: String) {
+        val toClose = tabs.filter { it.id != tabId && !it.isPinned }.map { it.id }
+        toClose.forEach { closeTab(it) }
+    }
+
+    fun reopenLastClosedTab() {
+        val url = closedTabUrls.removeLastOrNull() ?: return
+        openNewTab(url = url, makePrimary = true)
     }
 
     fun navigateTab(tab: TabEntry, rawUrl: String) {
@@ -820,6 +930,10 @@ class TabYouState(
         detachTabFromSplit(tabId, activateRemoved = false)
 
         val removed = tabs.removeAt(index)
+        if (!removed.isPrivate && !removed.url.startsWith("tabyou://") && removed.url.isNotBlank()) {
+            closedTabUrls.add(removed.url)
+            if (closedTabUrls.size > 25) closedTabUrls.removeAt(0)
+        }
         extensionManager?.detachSessionConsole(tabId)
         removed.session?.close()
 

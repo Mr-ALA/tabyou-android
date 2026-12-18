@@ -144,6 +144,7 @@ fun TabYouBrowserScreen(
     onImportVaultSaf: (String) -> Unit,
     onImportBookmarksHtml: () -> Unit,
     onImportPasswordsCsv: () -> Unit,
+    onEnterPip: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val palette = state.settings?.themePalette ?: ThemePalette.MIDNIGHT_COBALT
@@ -168,6 +169,7 @@ fun TabYouBrowserScreen(
             onImportVaultSaf = onImportVaultSaf,
             onImportBookmarksHtml = onImportBookmarksHtml,
             onImportPasswordsCsv = onImportPasswordsCsv,
+            onEnterPip = onEnterPip,
             modifier = modifier
         )
     }
@@ -185,6 +187,7 @@ private fun TabYouBrowserContent(
     onImportVaultSaf: (String) -> Unit,
     onImportBookmarksHtml: () -> Unit,
     onImportPasswordsCsv: () -> Unit,
+    onEnterPip: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
@@ -290,6 +293,10 @@ private fun TabYouBrowserContent(
                     when {
                         event.isShiftPressed && event.key == Key.I -> {
                             state.toggleConsoleCurrentTab()
+                            true
+                        }
+                        event.isShiftPressed && event.key == Key.T -> {
+                            state.reopenLastClosedTab()
                             true
                         }
                         event.key == Key.T -> {
@@ -408,6 +415,12 @@ private fun TabYouBrowserContent(
                 },
                 onOpenExtensions = { state.isExtensionsDialogOpen = true },
                 onRequestDefaultBrowser = onRequestDefaultBrowser,
+                siteZoomPercent = focusedTab?.let { state.getSiteZoom(it.url) } ?: 100,
+                onAdjustZoom = { delta -> focusedTab?.let { state.adjustSiteZoom(it, delta) } },
+                onResetZoom = { focusedTab?.let { state.resetSiteZoom(it) } },
+                onToggleDesktopMode = { focusedTab?.let { state.toggleDesktopMode(it.id) } },
+                onReopenClosedTab = { state.reopenLastClosedTab() },
+                onEnterPip = onEnterPip,
                 onOpenSettings = { state.openSettingsTab() }
             )
 
@@ -1334,6 +1347,27 @@ private fun SidebarTabRow(
                     state.togglePinTab(tab.id)
                 }
             )
+            DropdownMenuItem(
+                text = { Text(if (tab.isMuted) "Unmute Tab" else "Mute Tab", color = c.textPrimary, fontSize = 13.sp) },
+                onClick = {
+                    menuExpanded = false
+                    state.toggleMuteTab(tab.id)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Duplicate Tab", color = c.textPrimary, fontSize = 13.sp) },
+                onClick = {
+                    menuExpanded = false
+                    state.duplicateTab(tab.id)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Close Other Tabs", color = c.textSecondary, fontSize = 13.sp) },
+                onClick = {
+                    menuExpanded = false
+                    state.closeOtherTabs(tab.id)
+                }
+            )
             if (!active && !tab.isSleeping) {
                 DropdownMenuItem(
                     text = { Text("Sleep Tab", color = c.textPrimary, fontSize = 13.sp) },
@@ -1422,6 +1456,12 @@ private fun TopCommandBar(
     onClickExtensionAction: (String, org.mozilla.geckoview.WebExtension.Action) -> Unit,
     onOpenExtensions: () -> Unit,
     onRequestDefaultBrowser: () -> Unit,
+    siteZoomPercent: Int,
+    onAdjustZoom: (Int) -> Unit,
+    onResetZoom: () -> Unit,
+    onToggleDesktopMode: () -> Unit,
+    onReopenClosedTab: () -> Unit,
+    onEnterPip: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val c = LocalTabYouColors.current
@@ -1627,6 +1667,44 @@ private fun TopCommandBar(
                     onClick = {
                         moreMenuExpanded = false
                         onOpenUserScripts()
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            if (focusedTab?.isDesktopMode != false) "Switch to Mobile Site" else "Switch to Desktop Site",
+                            color = c.textPrimary,
+                            fontSize = 13.sp
+                        )
+                    },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onToggleDesktopMode()
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Zoom ($siteZoomPercent%)", color = c.textPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { onAdjustZoom(-15) }) { Text("−", color = c.textPrimary) }
+                            TextButton(onClick = { onResetZoom() }) { Text("100%", color = c.textSecondary, fontSize = 11.sp) }
+                            TextButton(onClick = { onAdjustZoom(15) }) { Text("+", color = c.accent) }
+                        }
+                    },
+                    onClick = {}
+                )
+                DropdownMenuItem(
+                    text = { Text("Reopen Closed Tab (Ctrl+Shift+T)", color = c.textPrimary, fontSize = 13.sp) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onReopenClosedTab()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Picture-in-Picture", color = c.textPrimary, fontSize = 13.sp) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onEnterPip()
                     }
                 )
                 if (!isDefaultBrowser) {
