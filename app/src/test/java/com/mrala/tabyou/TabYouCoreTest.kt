@@ -53,4 +53,12 @@ class TabYouCoreTest {
         assertTrue(CommandPaletteFilter.matches("MOZILLA", "Docs", "https://mozilla.org"))
         assertFalse(CommandPaletteFilter.matches("chrome", "GeckoView Docs", "https://mozilla.org"))
     }
+
+    @Test
+    fun extensionUrlHelperDetectsXpiLinks() {
+        assertTrue(ExtensionUrlHelper.isXpiUrl("https://addons.mozilla.org/firefox/downloads/file/12345/ublock_origin-1.60.0.xpi"))
+        assertTrue(ExtensionUrlHelper.isXpiUrl("https://addons.mozilla.org/file.XPI?src=dp-btn-primary"))
+        assertFalse(ExtensionUrlHelper.isXpiUrl("https://addons.mozilla.org/en-US/android/"))
+        assertFalse(ExtensionUrlHelper.isXpiUrl(null))
+    }
 }

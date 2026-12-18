@@ -39,7 +39,12 @@ class MainActivity : ComponentActivity() {
 
         val runtime = (application as TabYouApp).geckoRuntime
         val storage = WorkspaceStorage(applicationContext)
-        tabState = TabYouState(runtime, storage)
+        lateinit var extManager: ExtensionManager
+        extManager = ExtensionManager(runtime) { url ->
+            tabState.openNewTab(url, makePrimary = true).session
+        }
+        tabState = TabYouState(runtime, storage, extManager)
+        extManager.initialize()
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
 
         val incomingUrl = extractIncomingUrl(intent)

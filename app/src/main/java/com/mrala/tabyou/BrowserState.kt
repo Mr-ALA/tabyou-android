@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
@@ -50,7 +52,8 @@ class TabEntry(
  */
 class TabYouState(
     private val runtime: GeckoRuntime,
-    private val storage: WorkspaceStorage? = null
+    private val storage: WorkspaceStorage? = null,
+    val extensionManager: ExtensionManager? = null
 ) {
     val tabs = mutableStateListOf<TabEntry>()
     val groups = mutableStateListOf<TabGroup>()
@@ -71,6 +74,7 @@ class TabYouState(
     var isSidebarVisible by mutableStateOf(true)
     var activeSidebarPanel by mutableStateOf(SidebarPanel.TABS)
     var isCommandPaletteOpen by mutableStateOf(false)
+    var isExtensionsDialogOpen by mutableStateOf(false)
     var addressFocusTrigger by mutableIntStateOf(0)
 
     init {
@@ -129,6 +133,17 @@ class TabYouState(
             override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) {
                 entry.canGoForward = canGoForward
             }
+
+            override fun onLoadRequest(
+                session: GeckoSession,
+                request: GeckoSession.NavigationDelegate.LoadRequest
+            ): GeckoResult<AllowOrDeny>? {
+                if (extensionManager != null && ExtensionUrlHelper.isXpiUrl(request.uri)) {
+                    extensionManager.installFromUri(request.uri)
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
+                }
+                return null
+            }
         }
 
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
@@ -158,6 +173,7 @@ class TabYouState(
             }
         }
 
+        extensionManager?.attachSessionConsole(session, entry.id)
         session.open(runtime)
         session.loadUri(url)
         tabs.add(entry)
@@ -229,6 +245,11 @@ class TabYouState(
         storage?.saveHistory(history)
     }
 
+    fun toggleConsoleCurrentTab() {
+        val tab = focusedTab ?: return
+        extensionManager?.toggleConsoleForTab(tab.id)
+    }
+
     fun requestAddressFocus() {
         addressFocusTrigger++
     }
@@ -264,6 +285,7 @@ class TabYouState(
         if (index < 0) return
 
         val removed = tabs.removeAt(index)
+        extensionManager?.detachSessionConsole(tabId)
         removed.session.close()
 
         if (tabs.isEmpty()) {

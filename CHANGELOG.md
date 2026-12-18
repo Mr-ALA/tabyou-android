@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.3] - 2026-12-18
+### Added
+- Embedded offline **Eruda** in-page DevTools console via built-in privileged WebExtension (`Ctrl+Shift+I` or Terminal icon).
+- Native `.xpi` WebExtension installation intercept from `addons.mozilla.org` (AMO) with permission prompt dialog.
+- Extensions Manager dialog (enable/disable/uninstall + "Browse AMO Store") and toolbar extension action popups.
+
 ## [0.0.2] - 2026-12-18
 ### Added
 - Command Palette (`Ctrl+K` or search icon) for open tabs, bookmarks, history, bangs, and browser actions.

@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Splitscreen
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,6 +69,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -128,38 +130,65 @@ fun TabYouBrowserScreen(
         )
     }
 
+    val extManager = state.extensionManager
+    extManager?.pendingInstallPrompt?.let { pending ->
+        InstallExtensionDialog(
+            pending = pending,
+            onDecision = { allow -> extManager.resolveInstallPrompt(allow) }
+        )
+    }
+    extManager?.activePopupSession?.let { popupSession ->
+        ExtensionPopupDialog(
+            session = popupSession,
+            onDismiss = { extManager.closePopup() }
+        )
+    }
+    if (state.isExtensionsDialogOpen && extManager != null) {
+        ExtensionsManagerDialog(
+            extensionManager = extManager,
+            onOpenAmoStore = {
+                state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true)
+            },
+            onDismiss = { state.isExtensionsDialogOpen = false }
+        )
+    }
+
     Row(
         modifier = modifier
             .fillMaxSize()
             .background(BgCanvas)
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.isCtrlPressed) {
-                    when (event.key) {
-                        Key.T -> {
+                    when {
+                        event.isShiftPressed && event.key == Key.I -> {
+                            state.toggleConsoleCurrentTab()
+                            true
+                        }
+                        event.key == Key.T -> {
                             state.openNewTab()
                             true
                         }
-                        Key.W -> {
+                        event.key == Key.W -> {
                             state.focusedTab?.let { state.closeTab(it.id) }
                             true
                         }
-                        Key.K -> {
+                        event.key == Key.K -> {
                             state.isCommandPaletteOpen = !state.isCommandPaletteOpen
                             true
                         }
-                        Key.L -> {
+                        event.key == Key.L -> {
                             state.requestAddressFocus()
                             true
                         }
-                        Key.B -> {
+                        event.key == Key.B -> {
                             state.isSidebarVisible = !state.isSidebarVisible
                             true
                         }
-                        Key.Backslash -> {
+                        event.key == Key.Backslash -> {
                             state.toggleSplitView()
                             true
                         }
-                        Key.D -> {
+                        event.key == Key.D -> {
                             state.toggleBookmarkCurrent()
                             true
                         }
@@ -176,7 +205,7 @@ fun TabYouBrowserScreen(
                 isDefaultBrowser = isDefaultBrowser,
                 onRequestDefaultBrowser = onRequestDefaultBrowser,
                 onOpenExtensionsStore = {
-                    state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true)
+                    state.isExtensionsDialogOpen = true
                 }
             )
         }
@@ -188,6 +217,7 @@ fun TabYouBrowserScreen(
                 isSidebarVisible = state.isSidebarVisible,
                 isSplitView = state.isSplitViewEnabled,
                 isBookmarked = state.isCurrentPageBookmarked(),
+                extensionActions = extManager?.extensionActions?.entries?.toList().orEmpty(),
                 addressFocusRequester = addressFocusRequester,
                 onAddressChange = { addressText = it },
                 onSubmitAddress = {
@@ -207,10 +237,9 @@ fun TabYouBrowserScreen(
                 },
                 onToggleBookmark = { state.toggleBookmarkCurrent() },
                 onOpenCommandPalette = { state.isCommandPaletteOpen = true },
+                onToggleConsole = { state.toggleConsoleCurrentTab() },
                 onToggleSplit = { state.toggleSplitView() },
-                onOpenExtensions = {
-                    state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true)
-                }
+                onOpenExtensions = { state.isExtensionsDialogOpen = true }
             )
 
             if (focusedTab?.isLoading == true) {
@@ -663,6 +692,7 @@ private fun TopCommandBar(
     isSidebarVisible: Boolean,
     isSplitView: Boolean,
     isBookmarked: Boolean,
+    extensionActions: List<Map.Entry<String, org.mozilla.geckoview.WebExtension.Action>>,
     addressFocusRequester: FocusRequester,
     onAddressChange: (String) -> Unit,
     onSubmitAddress: () -> Unit,
@@ -672,6 +702,7 @@ private fun TopCommandBar(
     onReloadOrStop: () -> Unit,
     onToggleBookmark: () -> Unit,
     onOpenCommandPalette: () -> Unit,
+    onToggleConsole: () -> Unit,
     onToggleSplit: () -> Unit,
     onOpenExtensions: () -> Unit
 ) {
@@ -756,6 +787,9 @@ private fun TopCommandBar(
         IconButton(onClick = onOpenCommandPalette) {
             Icon(Icons.Default.Search, contentDescription = "Command Palette (Ctrl+K)", tint = Color(0xFFCBD5E1))
         }
+        IconButton(onClick = onToggleConsole) {
+            Icon(Icons.Default.Terminal, contentDescription = "In-Page Console (Ctrl+Shift+I)", tint = Color(0xFFCBD5E1))
+        }
         IconButton(onClick = onToggleSplit) {
             Icon(
                 Icons.Default.Splitscreen,
@@ -763,8 +797,13 @@ private fun TopCommandBar(
                 tint = if (isSplitView) AccentBlue else Color(0xFFCBD5E1)
             )
         }
+        extensionActions.forEach { (_, action) ->
+            IconButton(onClick = { action.click() }) {
+                Icon(Icons.Default.Extension, contentDescription = action.title ?: "Extension", tint = AccentBlue)
+            }
+        }
         IconButton(onClick = onOpenExtensions) {
-            Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = Color(0xFFCBD5E1))
+            Icon(Icons.Default.Extension, contentDescription = "Extensions Manager", tint = Color(0xFFCBD5E1))
         }
     }
 }

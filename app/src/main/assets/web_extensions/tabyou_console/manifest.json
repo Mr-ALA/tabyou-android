@@ -1,0 +1,23 @@
+{
+  "manifest_version": 2,
+  "name": "TabYou In-Page Console",
+  "version": "1.0.0",
+  "description": "Offline Eruda DevTools console for TabYou.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "console@tabyou.mrala.com"
+    }
+  },
+  "permissions": [
+    "<all_urls>",
+    "nativeMessaging",
+    "nativeMessagingFromContent"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["eruda.min.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
