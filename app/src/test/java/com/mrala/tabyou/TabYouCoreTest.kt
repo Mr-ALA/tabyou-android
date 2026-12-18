@@ -108,4 +108,11 @@ class TabYouCoreTest {
         assertFalse(VersionHelper.isNewerVersion("0.0.5", "v0.0.5"))
         assertFalse(VersionHelper.isNewerVersion("0.0.5", "v0.0.4"))
     }
+
+    @Test
+    fun faviconCacheExtractsHttpHostsOnly() {
+        assertEquals("github.com", FaviconCache.extractHost("https://github.com/Mr-ALA"))
+        assertEquals(null, FaviconCache.extractHost("tabyou://start"))
+        assertEquals(null, FaviconCache.extractHost("about:config"))
+    }
 }

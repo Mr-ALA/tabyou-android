@@ -29,6 +29,12 @@ data class WorkspaceProfile(
     val isPrivate: Boolean = false
 )
 
+data class ContextMenuData(
+    val linkUri: String?,
+    val srcUri: String?,
+    val title: String?
+)
+
 class TabGroup(
     val id: String = UUID.randomUUID().toString(),
     name: String,
@@ -114,6 +120,7 @@ class TabYouState(
     var isExtensionsDialogOpen by mutableStateOf(false)
     var isUserScriptsDialogOpen by mutableStateOf(false)
     var isSettingsDialogOpen by mutableStateOf(false)
+    var pendingContextMenu by mutableStateOf<ContextMenuData?>(null)
     var isFullscreenVideo by mutableStateOf(false)
     var addressFocusTrigger by mutableIntStateOf(0)
 
@@ -170,7 +177,12 @@ class TabYouState(
         val session = createAndOpenSession(entry, ws)
         entry.session = session
         entry.isSleeping = false
-        session.loadUri(url)
+        if (url == UrlResolver.DEFAULT_HOME_URL) {
+            entry.title = if (ws.isPrivate) "Private Start" else "Start Page"
+            entry.url = url
+        } else {
+            session.loadUri(url)
+        }
         tabs.add(entry)
 
         if (makePrimary || primaryTabId == null) {
@@ -259,6 +271,24 @@ class TabYouState(
             override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
                 downloadManager?.enqueueWebResponse(response)
             }
+
+            override fun onContextMenu(
+                session: GeckoSession,
+                screenX: Int,
+                screenY: Int,
+                element: GeckoSession.ContentDelegate.ContextElement
+            ) {
+                if (!element.linkUri.isNullOrBlank() || !element.srcUri.isNullOrBlank()) {
+                    pendingContextMenu = ContextMenuData(
+                        linkUri = element.linkUri,
+                        srcUri = element.srcUri,
+                        title = element.title?.takeIf { it.isNotBlank() }
+                            ?: element.altText?.takeIf { it.isNotBlank() }
+                            ?: element.linkUri
+                            ?: element.srcUri
+                    )
+                }
+            }
         }
 
         extensionManager?.attachSessionConsole(session, entry.id)
@@ -271,6 +301,24 @@ class TabYouState(
         matching.forEach { rule ->
             extensionManager?.injectUserCodeForTab(entry.id, rule.css, rule.js)
         }
+    }
+
+    fun navigateTab(tab: TabEntry, rawUrl: String) {
+        val resolved = UrlResolver.resolveInputToUrl(rawUrl)
+        tab.url = resolved
+        if (resolved == UrlResolver.DEFAULT_HOME_URL) {
+            tab.title = if (tab.isPrivate) "Private Start" else "Start Page"
+            tab.isLoading = false
+        } else {
+            tab.session?.loadUri(resolved)
+        }
+    }
+
+    fun openInSplitView(url: String) {
+        val created = openNewTab(url, makePrimary = false)
+        secondaryTabId = created.id
+        isSplitViewEnabled = true
+        activePaneIndex = 1
     }
 
     fun selectTab(tabId: String) {
@@ -303,7 +351,9 @@ class TabYouState(
         val session = createAndOpenSession(tab, ws)
         tab.session = session
         tab.isSleeping = false
-        session.loadUri(tab.url)
+        if (tab.url != UrlResolver.DEFAULT_HOME_URL) {
+            session.loadUri(tab.url)
+        }
     }
 
     fun togglePinTab(tabId: String) {

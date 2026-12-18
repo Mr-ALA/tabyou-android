@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import org.json.JSONObject
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -47,6 +49,7 @@ class ExtensionManager(
 
     val installedExtensions = mutableStateListOf<WebExtension>()
     val extensionActions = mutableStateMapOf<String, WebExtension.Action>()
+    val extensionIcons = mutableStateMapOf<String, ImageBitmap>()
 
     var consoleExtension by mutableStateOf<WebExtension?>(null)
         private set
@@ -192,6 +195,9 @@ class ExtensionManager(
                 action: WebExtension.Action
             ) {
                 extensionActions[extension.id] = action
+                action.icon?.getBitmap(48)?.accept({ bmp ->
+                    if (bmp != null) extensionIcons[extension.id] = bmp.asImageBitmap()
+                }, {})
             }
 
             override fun onPageAction(
@@ -200,6 +206,9 @@ class ExtensionManager(
                 action: WebExtension.Action
             ) {
                 extensionActions[extension.id] = action
+                action.icon?.getBitmap(48)?.accept({ bmp ->
+                    if (bmp != null) extensionIcons[extension.id] = bmp.asImageBitmap()
+                }, {})
             }
 
             override fun onTogglePopup(

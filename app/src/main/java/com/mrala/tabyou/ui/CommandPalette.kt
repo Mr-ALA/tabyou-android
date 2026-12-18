@@ -100,7 +100,7 @@ fun CommandPaletteDialog(
                         badge = "Go",
                         icon = Icons.Default.Search,
                         onSelect = {
-                            state.focusedTab?.session?.loadUri(resolved)
+                            state.focusedTab?.let { state.navigateTab(it, query) }
                             onDismiss()
                         }
                     )

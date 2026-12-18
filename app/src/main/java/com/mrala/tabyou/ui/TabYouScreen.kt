@@ -1,6 +1,7 @@
 package com.mrala.tabyou.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -75,8 +76,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -95,6 +99,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
+import com.mrala.tabyou.FaviconCache
 import com.mrala.tabyou.SidebarPanel
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
@@ -189,6 +194,16 @@ fun TabYouBrowserScreen(
             onDismiss = { state.isSettingsDialogOpen = false }
         )
     }
+    val clipboard = LocalClipboardManager.current
+    state.pendingContextMenu?.let { ctxData ->
+        LinkContextMenuDialog(
+            data = ctxData,
+            onOpenNewTab = { url -> state.openNewTab(url, makePrimary = true) },
+            onOpenSplitView = { url -> state.openInSplitView(url) },
+            onCopyUrl = { url -> clipboard.setText(AnnotatedString(url)) },
+            onDismiss = { state.pendingContextMenu = null }
+        )
+    }
 
     Row(
         modifier = modifier
@@ -263,11 +278,13 @@ fun TabYouBrowserScreen(
                 isBookmarked = state.isCurrentPageBookmarked(),
                 isDefaultBrowser = isDefaultBrowser,
                 extensionActions = extManager?.extensionActions?.entries?.toList().orEmpty(),
+                extensionIcons = extManager?.extensionIcons.orEmpty(),
                 addressFocusRequester = addressFocusRequester,
                 onAddressChange = { addressText = it },
                 onSubmitAddress = {
-                    val target = UrlResolver.resolveInputToUrl(addressText)
-                    focusedTab?.session?.loadUri(target)
+                    if (focusedTab != null) {
+                        state.navigateTab(focusedTab, addressText)
+                    }
                     focusManager.clearFocus()
                 },
                 onToggleSidebar = { state.isSidebarVisible = !state.isSidebarVisible },
@@ -314,6 +331,7 @@ fun TabYouBrowserScreen(
                     Row(modifier = Modifier.fillMaxSize()) {
                         GeckoPane(
                             tab = primary,
+                            state = state,
                             isSplitMode = true,
                             isFocused = state.activePaneIndex == 0,
                             onFocus = { state.activePaneIndex = 0 },
@@ -345,6 +363,7 @@ fun TabYouBrowserScreen(
 
                         GeckoPane(
                             tab = secondary,
+                            state = state,
                             isSplitMode = true,
                             isFocused = state.activePaneIndex == 1,
                             onFocus = { state.activePaneIndex = 1 },
@@ -356,6 +375,7 @@ fun TabYouBrowserScreen(
                 } else if (primary != null) {
                     GeckoPane(
                         tab = primary,
+                        state = state,
                         isSplitMode = false,
                         isFocused = true,
                         onFocus = { state.activePaneIndex = 0 },
@@ -765,12 +785,21 @@ private fun SidebarTabRow(
             .padding(horizontal = 9.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = if (tab.isSleeping) Icons.Default.Bedtime else Icons.Default.Public,
-            contentDescription = null,
-            tint = if (active) AccentBlue else if (tab.isSleeping) TextMuted else TextSecondary,
-            modifier = Modifier.size(14.dp)
-        )
+        val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
+        if (favicon != null) {
+            Image(
+                bitmap = favicon,
+                contentDescription = null,
+                modifier = Modifier.size(15.dp).clip(RoundedCornerShape(3.dp))
+            )
+        } else {
+            Icon(
+                imageVector = if (tab.isSleeping) Icons.Default.Bedtime else Icons.Default.Public,
+                contentDescription = null,
+                tint = if (active) AccentBlue else if (tab.isSleeping) TextMuted else TextSecondary,
+                modifier = Modifier.size(14.dp)
+            )
+        }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = tab.title,
@@ -829,6 +858,7 @@ private fun TopCommandBar(
     isBookmarked: Boolean,
     isDefaultBrowser: Boolean,
     extensionActions: List<Map.Entry<String, org.mozilla.geckoview.WebExtension.Action>>,
+    extensionIcons: Map<String, ImageBitmap>,
     addressFocusRequester: FocusRequester,
     onAddressChange: (String) -> Unit,
     onSubmitAddress: () -> Unit,
@@ -943,9 +973,18 @@ private fun TopCommandBar(
                 modifier = Modifier.size(19.dp)
             )
         }
-        extensionActions.forEach { (_, action) ->
+        extensionActions.forEach { (extId, action) ->
+            val iconBmp = extensionIcons[extId]
             IconButton(onClick = { action.click() }, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Default.Extension, contentDescription = action.title ?: "Extension", tint = AccentBlue, modifier = Modifier.size(19.dp))
+                if (iconBmp != null) {
+                    Image(
+                        bitmap = iconBmp,
+                        contentDescription = action.title ?: "Extension",
+                        modifier = Modifier.size(20.dp).clip(RoundedCornerShape(4.dp))
+                    )
+                } else {
+                    Icon(Icons.Default.Extension, contentDescription = action.title ?: "Extension", tint = AccentBlue, modifier = Modifier.size(19.dp))
+                }
             }
         }
         IconButton(onClick = onOpenExtensions, modifier = Modifier.size(36.dp)) {
@@ -1020,6 +1059,7 @@ private fun TopCommandBar(
 @Composable
 private fun GeckoPane(
     tab: TabEntry,
+    state: TabYouState,
     isSplitMode: Boolean,
     isFocused: Boolean,
     onFocus: () -> Unit,
@@ -1040,7 +1080,9 @@ private fun GeckoPane(
                     .background(if (isFocused) AccentBlue else Color.Transparent)
             )
         }
-        if (session != null) {
+        if (tab.url == UrlResolver.DEFAULT_HOME_URL) {
+            TabYouStartPage(tab = tab, state = state, modifier = Modifier.fillMaxSize())
+        } else if (session != null) {
             AndroidView(
                 factory = { context ->
                     GeckoView(context).apply {

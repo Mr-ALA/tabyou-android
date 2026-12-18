@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.9] - 2026-12-18
+### Added
+- **Site Favicons & Real Extension Icons:** `FaviconCache` displays live site favicons in sidebar tabs and the Start Page; extension toolbar buttons render decoded `WebExtension.Action.icon` bitmaps.
+- **Link & Media Context Menu:** Long-press or right-click any link/media to **Open in Split View**, **Open in New Tab**, or **Copy URL**.
+- **Built-In Start Page (`tabyou://start`):** Instant offline New Tab page with search/bangs bar and quick bookmarks grid.
+
 ## [0.0.8] - 2026-12-18
 ### Changed
 - **UI/UX Overhaul (Arc / Zen-style):**

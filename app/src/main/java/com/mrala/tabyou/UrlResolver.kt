@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets
  * Normalizes address bar input into either a navigable URL, a bang shortcut URL, or a search query.
  */
 object UrlResolver {
-    const val DEFAULT_HOME_URL = "https://start.duckduckgo.com/"
+    const val DEFAULT_HOME_URL = "tabyou://start"
     const val DEFAULT_SEARCH_TEMPLATE = "https://duckduckgo.com/?q=%s"
     const val AMO_EXTENSIONS_URL = "https://addons.mozilla.org/en-US/android/"
 
@@ -42,6 +42,7 @@ object UrlResolver {
         if (lower.startsWith("http://") ||
             lower.startsWith("https://") ||
             lower.startsWith("about:") ||
+            lower.startsWith("tabyou://") ||
             lower.startsWith("moz-extension://")
         ) {
             return trimmed
