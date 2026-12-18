@@ -118,6 +118,13 @@ class BrowserSettingsState(context: Context) {
     var inputAutoZoomEnabled by mutableStateOf(prefs.getBoolean("input_auto_zoom", true))
     var autoSleepMinutes by mutableIntStateOf(prefs.getInt("auto_sleep_minutes", 30))
 
+    // Sync Metadata (non-secret)
+    var syncModeWebDav by mutableStateOf(prefs.getBoolean("sync_mode_webdav", true))
+    var syncWebDavUrl by mutableStateOf(prefs.getString("sync_webdav_url", "") ?: "")
+    var syncWebDavUser by mutableStateOf(prefs.getString("sync_webdav_user", "") ?: "")
+    var syncGitRepoUrl by mutableStateOf(prefs.getString("sync_git_repo_url", "") ?: "")
+    var lastSyncLabel by mutableStateOf(prefs.getString("last_sync_label", "Never synced") ?: "Never synced")
+
     val activeSearchTemplate: String
         get() = if (searchEnginePreset == SearchEnginePreset.CUSTOM) {
             customSearchTemplate.ifBlank { UrlResolver.DEFAULT_SEARCH_TEMPLATE }
@@ -151,6 +158,11 @@ class BrowserSettingsState(context: Context) {
             .putBoolean("double_tap_zoom", doubleTapZoomingEnabled)
             .putBoolean("input_auto_zoom", inputAutoZoomEnabled)
             .putInt("auto_sleep_minutes", autoSleepMinutes)
+            .putBoolean("sync_mode_webdav", syncModeWebDav)
+            .putString("sync_webdav_url", syncWebDavUrl)
+            .putString("sync_webdav_user", syncWebDavUser)
+            .putString("sync_git_repo_url", syncGitRepoUrl)
+            .putString("last_sync_label", lastSyncLabel)
             .apply()
 
         applyToRuntime(runtime)

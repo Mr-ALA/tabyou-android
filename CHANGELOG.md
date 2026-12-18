@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.4] - 2026-12-19
+### Added
+- **Password Manager UI (`Passwords` in `tabyou://settings`):** Search saved logins, add new credentials, reveal/hide passwords, copy passwords to clipboard, and delete individual entries from the Keystore AES-256-GCM vault.
+- **Persistent Sync Configuration & Status:** Saved non-secret WebDAV/Git sync endpoint fields and last-synced timestamp across sessions.
+
 ## [0.1.3] - 2026-12-19
 ### Added
 - **Smart Address Bar Suggestions:** Inline omnibox autocomplete across **Open Tabs ("Switch to Tab")**, **Bookmarks**, and **History**.

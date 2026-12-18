@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
@@ -51,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -79,6 +82,7 @@ private enum class SettingsCategory(val label: String, val icon: ImageVector) {
     PRIVACY("Privacy & Security", Icons.Default.Security),
     PERFORMANCE("Performance & DLs", Icons.Default.Speed),
     EXTENSIONS("Extensions", Icons.Default.Extension),
+    PASSWORDS("Passwords", Icons.Default.Key),
     BACKUP_SYNC("Backup & Sync", Icons.Default.Backup),
     UPDATES("Updates & About", Icons.Default.SystemUpdate)
 }
@@ -101,11 +105,11 @@ fun TabYouSettingsPage(
     var statusText by remember { mutableStateOf<String?>(null) }
 
     var passphrase by remember { mutableStateOf("") }
-    var syncModeWebDav by remember { mutableStateOf(true) }
-    var webDavUrl by remember { mutableStateOf("") }
-    var webDavUser by remember { mutableStateOf("") }
+    var syncModeWebDav by remember { mutableStateOf(settings?.syncModeWebDav ?: true) }
+    var webDavUrl by remember { mutableStateOf(settings?.syncWebDavUrl.orEmpty()) }
+    var webDavUser by remember { mutableStateOf(settings?.syncWebDavUser.orEmpty()) }
     var webDavPass by remember { mutableStateOf("") }
-    var gitRepoUrl by remember { mutableStateOf("") }
+    var gitRepoUrl by remember { mutableStateOf(settings?.syncGitRepoUrl.orEmpty()) }
     var gitPat by remember { mutableStateOf("") }
     var latestRelease by remember { mutableStateOf<ReleaseInfo?>(null) }
     val scope = rememberCoroutineScope()
@@ -746,6 +750,14 @@ fun TabYouSettingsPage(
                                         } else {
                                             vaultManager.syncGit(gitRepoUrl, gitPat, passphrase, state)
                                         }
+                                        settings?.let { s ->
+                                            s.syncModeWebDav = syncModeWebDav
+                                            s.syncWebDavUrl = webDavUrl
+                                            s.syncWebDavUser = webDavUser
+                                            s.syncGitRepoUrl = gitRepoUrl
+                                            s.lastSyncLabel = "Last synced: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())}"
+                                            s.saveAndApply(state.runtime)
+                                        }
                                         statusText = res.fold(onSuccess = { it }, onFailure = { "Sync error: ${it.message}" })
                                     }
                                 },
@@ -754,6 +766,12 @@ fun TabYouSettingsPage(
                             ) {
                                 Text("Sync Encrypted Vault Now")
                             }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = settings?.lastSyncLabel ?: "Never synced",
+                                color = c.textMuted,
+                                fontSize = 11.sp
+                            )
                         }
                     }
 
@@ -822,6 +840,119 @@ fun TabYouSettingsPage(
                                             )
                                             TextButton(onClick = { extMgr?.uninstallExtension(ext) }) {
                                                 Text("Remove", color = Color(0xFFF87171), fontSize = 12.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsCategory.PASSWORDS -> {
+                        val vault = state.passwordVault
+                        val clipboard = LocalClipboardManager.current
+                        var pwSearch by remember { mutableStateOf("") }
+                        var newOrigin by remember { mutableStateOf("") }
+                        var newUser by remember { mutableStateOf("") }
+                        var newPass by remember { mutableStateOf("") }
+                        var revealedIds by remember { mutableStateOf(setOf<String>()) }
+
+                        SettingsCard("Add Saved Login (Keystore AES-256-GCM)") {
+                            OutlinedTextField(
+                                value = newOrigin,
+                                onValueChange = { newOrigin = it },
+                                label = { Text("Website Origin (e.g. https://github.com)") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = newUser,
+                                    onValueChange = { newUser = it },
+                                    label = { Text("Username / Email") },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = newPass,
+                                    onValueChange = { newPass = it },
+                                    label = { Text("Password") },
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(
+                                onClick = {
+                                    if (newOrigin.isNotBlank() && newUser.isNotBlank() && newPass.isNotBlank()) {
+                                        vault?.addOrUpdateEntry(newOrigin, newUser, newPass)
+                                        statusText = "Saved login for $newOrigin"
+                                        newOrigin = ""
+                                        newUser = ""
+                                        newPass = ""
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.accent),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Save Login to Vault")
+                            }
+                        }
+
+                        SettingsCard("Saved Passwords (${vault?.entries?.size ?: 0})") {
+                            OutlinedTextField(
+                                value = pwSearch,
+                                onValueChange = { pwSearch = it },
+                                label = { Text("Search saved logins…") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            val q = pwSearch.trim().lowercase()
+                            val filtered = vault?.entries?.filter {
+                                q.isEmpty() || it.origin.lowercase().contains(q) || it.username.lowercase().contains(q)
+                            }.orEmpty()
+                            if (filtered.isEmpty()) {
+                                Text("No matching logins in Keystore Vault.", color = c.textMuted, fontSize = 12.sp)
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    filtered.forEach { entry ->
+                                        val isRevealed = entry.id in revealedIds
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(c.bgSurface)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(entry.origin, color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                                Text(entry.username, color = c.textSecondary, fontSize = 12.sp)
+                                                Text(
+                                                    text = if (isRevealed) entry.password else "••••••••••••",
+                                                    color = c.textMuted,
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                            TextButton(onClick = {
+                                                revealedIds = if (isRevealed) revealedIds - entry.id else revealedIds + entry.id
+                                            }) {
+                                                Text(if (isRevealed) "Hide" else "Show", color = c.textSecondary, fontSize = 12.sp)
+                                            }
+                                            TextButton(onClick = {
+                                                clipboard.setText(AnnotatedString(entry.password))
+                                                statusText = "Password copied for ${entry.origin}"
+                                            }) {
+                                                Text("Copy", color = c.accent, fontSize = 12.sp)
+                                            }
+                                            TextButton(onClick = {
+                                                vault?.removeEntry(entry.id)
+                                                statusText = "Deleted login for ${entry.origin}"
+                                            }) {
+                                                Text("Delete", color = Color(0xFFF87171), fontSize = 12.sp)
                                             }
                                         }
                                     }

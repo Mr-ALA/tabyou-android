@@ -52,6 +52,25 @@ class EncryptedPasswordVault(context: Context) : Autocomplete.StorageDelegate {
         return added
     }
 
+    fun addOrUpdateEntry(origin: String, username: String, password: String) {
+        val cleanOrigin = origin.trim()
+        val cleanUser = username.trim()
+        if (cleanOrigin.isBlank() || cleanUser.isBlank() || password.isBlank()) return
+        val existingIdx = entries.indexOfFirst { it.origin == cleanOrigin && it.username == cleanUser }
+        if (existingIdx >= 0) {
+            entries[existingIdx] = entries[existingIdx].copy(password = password)
+        } else {
+            entries.add(0, SavedLoginEntry(origin = cleanOrigin, username = cleanUser, password = password))
+        }
+        saveToDisk()
+    }
+
+    fun removeEntry(id: String) {
+        if (entries.removeAll { it.id == id }) {
+            saveToDisk()
+        }
+    }
+
     fun clearAll() {
         entries.clear()
         if (vaultFile.exists()) {
