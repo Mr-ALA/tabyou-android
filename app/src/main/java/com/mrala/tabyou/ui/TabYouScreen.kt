@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -114,6 +116,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.mrala.tabyou.AppThemeMode
 import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
 import com.mrala.tabyou.FaviconCache
@@ -141,7 +144,14 @@ fun TabYouBrowserScreen(
     modifier: Modifier = Modifier
 ) {
     val palette = state.settings?.themePalette ?: ThemePalette.MIDNIGHT_COBALT
-    val colors = remember(palette) { paletteToColors(palette) }
+    val themeMode = state.settings?.themeMode ?: AppThemeMode.DARK
+    val systemDark = isSystemInDarkTheme()
+    val isDark = when (themeMode) {
+        AppThemeMode.DARK -> true
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.SYSTEM -> systemDark
+    }
+    val colors = remember(palette, isDark) { paletteToColors(palette, isDark) }
 
     CompositionLocalProvider(LocalTabYouColors provides colors) {
         TabYouBrowserContent(
@@ -1378,7 +1388,10 @@ private fun GeckoPane(
                 }
             )
             .background(if (c.isLight) Color.White else Color.Black)
-            .clickable { currentOnFocus() }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { currentOnFocus() }
     ) {
         if (isSplitMode) {
             var dragCursorRoot by remember { mutableStateOf(Offset.Zero) }
@@ -1404,7 +1417,10 @@ private fun GeckoPane(
                             onDragCancel = { onDragEnd() }
                         )
                     }
-                    .clickable { currentOnFocus() }
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { currentOnFocus() }
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1488,7 +1504,10 @@ private fun GeckoPane(
                     state = state,
                     modifier = Modifier
                         .fillMaxSize()
-                        .clickable { currentOnFocus() }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { currentOnFocus() }
                 )
             }
             UrlResolver.SETTINGS_URL -> {
@@ -1503,7 +1522,10 @@ private fun GeckoPane(
                     onImportPasswordsCsv = onImportPasswordsCsv,
                     modifier = Modifier
                         .fillMaxSize()
-                        .clickable { currentOnFocus() }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { currentOnFocus() }
                 )
             }
             else -> if (session != null) {

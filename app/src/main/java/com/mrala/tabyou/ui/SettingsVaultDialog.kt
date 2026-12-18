@@ -200,10 +200,8 @@ fun TabYouSettingsPage(
                                                         )
                                                         .clickable {
                                                             settings.themePalette = pal
-                                                            settings.themeMode = if (pal == ThemePalette.DAYLIGHT_PAPER) {
-                                                                AppThemeMode.LIGHT
-                                                            } else {
-                                                                AppThemeMode.DARK
+                                                            if (pal == ThemePalette.DAYLIGHT_PAPER) {
+                                                                settings.themeMode = AppThemeMode.LIGHT
                                                             }
                                                             settings.saveAndApply(state.runtime)
                                                         }
@@ -229,7 +227,7 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
-                            SettingsCard("Web Content Color Scheme") {
+                            SettingsCard("Theme Mode (UI & Web)") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     AppThemeMode.entries.forEach { mode ->
                                         SelectableChip(

@@ -3,6 +3,11 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.18] - 2026-12-19
+### Fixed
+- **Light / Dark / System Theme Switching:** All 6 color palettes (`Midnight Cobalt`, `Nordic Frost`, `Emerald Forest`, `Amethyst Dusk`, `Crimson Carbon`, `Daylight Paper`) now have dedicated Light and Dark variants controlled by `Theme Mode (UI & Web)` (`Dark`, `Light`, `System`).
+- **Empty Space Tap Ripple:** Removed the Material ripple indication from background pane focus containers (`TabYouSettingsPage`, `TabYouStartPage`, and split panes) so tapping empty areas no longer triggers a full-screen ripple effect.
+
 ## [0.0.17] - 2026-12-19
 ### Fixed
 - **Settings & Start Page `about:blank` Bug:** Ignored GeckoView's initial `about:blank` location/title callbacks when a tab is on `tabyou://settings` or `tabyou://start` so Settings renders immediately as a real page.
