@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.8] - 2026-12-19
+### Added
+- **Smart Detected-Browser Import Wizard:** Automatically detects installed browsers on your tablet (Brave, Chrome, Firefox, Edge, Vivaldi, Opera, Samsung Internet, DuckDuckGo, Kiwi), displays tailored 2-step export instructions, and lets you launch the source browser directly before importing `.html` bookmarks and `.csv` passwords.
+- **System Autofill Service Integration:** Added Android Autofill Service status and one-tap configuration inside **Passwords** in `tabyou://settings` so Bitwarden, Google Password Manager, 1Password, etc. work natively.
+
 ## [0.1.7] - 2026-12-19
 ### Fixed
 - **Collapsed Icon Rail:** Removed the duplicated hamburger icon from `IconRailSidebar` (since the top bar already provides the sidebar toggle).

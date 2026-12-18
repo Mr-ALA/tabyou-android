@@ -63,6 +63,7 @@ import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
 import com.mrala.tabyou.DohPreset
 import com.mrala.tabyou.HttpsOnlyMode
+import com.mrala.tabyou.InstalledBrowserDetector
 import com.mrala.tabyou.ReleaseInfo
 import com.mrala.tabyou.SearchEnginePreset
 import com.mrala.tabyou.SidebarCollapseMode
@@ -641,11 +642,52 @@ fun TabYouSettingsPage(
                     }
 
                     SettingsCategory.BACKUP_SYNC -> {
-                        SettingsCard("Import from Brave / Chrome") {
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        val detectedBrowsers = remember { InstalledBrowserDetector.detectInstalledBrowsers(ctx) }
+                        var selectedBrowser by remember { mutableStateOf(detectedBrowsers.firstOrNull()) }
+
+                        SettingsCard("Smart Browser Import Wizard") {
+                            if (detectedBrowsers.isEmpty()) {
+                                Text(
+                                    "No other major browsers detected on this tablet. You can still import any standard bookmarks.html or passwords.csv file.",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                            } else {
+                                Text(
+                                    "Detected on this tablet (${detectedBrowsers.size}):",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    detectedBrowsers.forEach { br ->
+                                        SelectableChip(
+                                            label = br.displayName,
+                                            selected = selectedBrowser?.packageName == br.packageName,
+                                            onClick = { selectedBrowser = br },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                                selectedBrowser?.let { br ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(br.exportHint, color = c.textSecondary, fontSize = 12.sp)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    OutlinedButton(onClick = {
+                                        if (!InstalledBrowserDetector.launchBrowser(ctx, br.packageName)) {
+                                            statusText = "Could not launch ${br.displayName}"
+                                        }
+                                    }) {
+                                        Text("Open ${br.displayName} to Export")
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                "Import bookmarks (.html) or passwords (.csv). Imported password CSVs are encrypted in Android Keystore and automatically deleted from storage.",
-                                color = c.textSecondary,
-                                fontSize = 12.sp
+                                "Imported password CSVs are encrypted in Android Keystore and automatically deleted from storage.",
+                                color = c.textMuted,
+                                fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -889,6 +931,27 @@ fun TabYouSettingsPage(
                     }
 
                     SettingsCategory.PASSWORDS -> {
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        val autofillActive = remember { InstalledBrowserDetector.isSystemAutofillEnabled(ctx) }
+                        SettingsCard("Android System Autofill & Password Managers") {
+                            Text(
+                                text = "System Autofill Service: ${if (autofillActive) "Enabled" else "Not configured"}",
+                                color = if (autofillActive) Color(0xFF34D399) else c.textSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "Use Bitwarden, Google Password Manager, 1Password, or Proton Pass directly inside TabYou without exporting CSVs.",
+                                color = c.textMuted,
+                                fontSize = 11.sp
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(onClick = { InstalledBrowserDetector.openSystemAutofillSettings(ctx) }) {
+                                Text("Configure System Autofill Service")
+                            }
+                        }
+
                         val vault = state.passwordVault
                         val clipboard = LocalClipboardManager.current
                         var pwSearch by remember { mutableStateOf("") }
