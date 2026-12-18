@@ -37,6 +37,13 @@ data class ContextMenuData(
     val title: String?
 )
 
+data class OmniboxSuggestion(
+    val title: String,
+    val subtitle: String,
+    val url: String,
+    val switchTabId: String? = null
+)
+
 class TabGroup(
     val id: String = UUID.randomUUID().toString(),
     name: String,
@@ -926,6 +933,75 @@ class TabYouState(
     fun toggleReaderCurrentTab() {
         val tab = focusedTab ?: return
         extensionManager?.toggleReaderForTab(tab.id)
+    }
+
+    fun applyReaderStyle(theme: String, fontSizePx: Int) {
+        val tab = focusedTab ?: return
+        val (bg, fg) = when (theme) {
+            "sepia" -> "#F4ECD8" to "#433422"
+            "light" -> "#FFFFFF" to "#111827"
+            else -> "#12151E" to "#E2E8F0"
+        }
+        val css = """
+            body {
+                background: $bg !important;
+                color: $fg !important;
+                font-size: ${fontSizePx}px !important;
+                line-height: 1.7 !important;
+                max-width: 760px !important;
+                margin: 24px auto !important;
+                padding: 0 20px !important;
+            }
+            a { color: #4C8DFF !important; }
+        """.trimIndent()
+        extensionManager?.injectUserCodeForTab(tab.id, css, "")
+    }
+
+    fun saveCurrentPageAsPdf() {
+        val tab = focusedTab ?: return
+        val session = tab.session ?: return
+        val safeTitle = tab.title.replace(Regex("[^a-zA-Z0-9._-]+"), "_").trim('_').ifBlank { "page" }
+        val fileName = "${safeTitle.take(48)}.pdf"
+        session.saveAsPdf().accept({ stream ->
+            if (stream != null) {
+                downloadManager?.saveInputStream(fileName, "application/pdf", tab.url, stream)
+                activeSidebarPanel = SidebarPanel.DOWNLOADS
+                isSidebarVisible = true
+            }
+        }, {})
+    }
+
+    fun getOmniboxSuggestions(query: String): List<OmniboxSuggestion> {
+        val q = query.trim().lowercase()
+        if (q.isBlank()) return emptyList()
+        val results = mutableListOf<OmniboxSuggestion>()
+        val seenUrls = mutableSetOf<String>()
+
+        tabs.filter {
+            !it.url.startsWith("tabyou://") &&
+                (it.title.lowercase().contains(q) || it.url.lowercase().contains(q))
+        }.take(3).forEach { t ->
+            if (seenUrls.add(t.url)) {
+                results.add(OmniboxSuggestion(t.title, "Switch to Tab · ${t.url}", t.url, switchTabId = t.id))
+            }
+        }
+
+        bookmarks.filter {
+            it.title.lowercase().contains(q) || it.url.lowercase().contains(q)
+        }.take(3).forEach { b ->
+            if (seenUrls.add(b.url)) {
+                results.add(OmniboxSuggestion(b.title, "Bookmark · ${b.url}", b.url))
+            }
+        }
+
+        history.filter {
+            it.title.lowercase().contains(q) || it.url.lowercase().contains(q)
+        }.take(4).forEach { h ->
+            if (seenUrls.add(h.url)) {
+                results.add(OmniboxSuggestion(h.title, "History · ${h.url}", h.url))
+            }
+        }
+        return results.take(8)
     }
 
     fun requestAddressFocus() {

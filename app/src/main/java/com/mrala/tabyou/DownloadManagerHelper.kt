@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.WebResponse
 import java.io.File
+import java.io.InputStream
 import java.util.UUID
 
 data class DownloadEntry(
@@ -43,11 +44,21 @@ class DownloadManagerHelper(
         val rawName = extractFileName(response.uri, response.headers["Content-Disposition"])
         val mimeType = response.headers["Content-Type"]?.substringBefore(';')?.trim()
             ?: "application/octet-stream"
+        val input = response.body ?: return
+        saveInputStream(rawName, mimeType, response.uri, input)
+    }
+
+    fun saveInputStream(
+        fileName: String,
+        mimeType: String,
+        sourceUrl: String,
+        input: InputStream
+    ) {
         val id = UUID.randomUUID().toString()
         val entry = DownloadEntry(
             id = id,
-            fileName = rawName,
-            url = response.uri,
+            fileName = fileName,
+            url = sourceUrl,
             destinationLabel = if (downloadFolderUri != null) "SAF Folder" else "App Downloads",
             status = "Downloading…"
         )
@@ -55,19 +66,18 @@ class DownloadManagerHelper(
 
         CoroutineScope(Dispatchers.IO).launch {
             val resultStatus = runCatching {
-                val input = response.body ?: error("Empty response stream")
                 val safUriStr = downloadFolderUri
                 if (safUriStr != null) {
                     val tree = DocumentFile.fromTreeUri(context, Uri.parse(safUriStr))
                         ?: error("Invalid SAF folder")
-                    val doc = tree.createFile(mimeType, rawName)
+                    val doc = tree.createFile(mimeType, fileName)
                         ?: error("Could not create SAF file")
                     context.contentResolver.openOutputStream(doc.uri)?.use { out ->
                         input.copyTo(out)
                     } ?: error("Cannot open SAF output stream")
                 } else {
                     val dir = File(context.getExternalFilesDir(null), "Downloads").apply { mkdirs() }
-                    File(dir, rawName).outputStream().use { out ->
+                    File(dir, fileName).outputStream().use { out ->
                         input.copyTo(out)
                     }
                 }

@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.3] - 2026-12-19
+### Added
+- **Smart Address Bar Suggestions:** Inline omnibox autocomplete across **Open Tabs ("Switch to Tab")**, **Bookmarks**, and **History**.
+- **Reader Mode v2:** Added **Dark**, **Sepia**, and **Light** Reader typography presets in the `⋮` menu.
+- **Save Page as PDF:** Export the active page directly to your Downloads / SAF folder via `session.saveAsPdf()`.
+
 ## [0.1.2] - 2026-12-19
 ### Added
 - **Address Bar Site Shields Popover:** Tap the lock/globe icon in the address bar to view HTTPS status, toggle per-site **Tracking Protection** and **JavaScript**, or **Clear Cookies & Data** for the current domain.

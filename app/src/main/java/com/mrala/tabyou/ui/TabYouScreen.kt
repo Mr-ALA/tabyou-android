@@ -93,6 +93,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -201,6 +202,7 @@ private fun TabYouBrowserContent(
     var isFindBarOpen by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
     var findStatus by remember { mutableStateOf("") }
+    var isAddressFocused by remember { mutableStateOf(false) }
 
     fun runFind(query: String, flags: Int) {
         val session = focusedTab?.session ?: return
@@ -389,6 +391,7 @@ private fun TabYouBrowserContent(
                     }
                     focusManager.clearFocus()
                 },
+                onAddressFocusChanged = { isAddressFocused = it },
                 onToggleSidebar = { state.isSidebarVisible = !state.isSidebarVisible },
                 onBack = { focusedTab?.session?.goBack() },
                 onForward = { focusedTab?.session?.goForward() },
@@ -406,6 +409,8 @@ private fun TabYouBrowserContent(
                 onOpenCommandPalette = { state.isCommandPaletteOpen = true },
                 onOpenFindInPage = { isFindBarOpen = !isFindBarOpen },
                 onToggleReader = { state.toggleReaderCurrentTab() },
+                onApplyReaderStyle = { theme, px -> state.applyReaderStyle(theme, px) },
+                onSaveAsPdf = { state.saveCurrentPageAsPdf() },
                 onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
                 onToggleConsole = { state.toggleConsoleCurrentTab() },
                 onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
@@ -439,6 +444,49 @@ private fun TabYouBrowserContent(
                 )
             } else {
                 Spacer(modifier = Modifier.height(2.dp))
+            }
+
+            val suggestions = remember(isAddressFocused, addressText, focusedTab?.url) {
+                if (isAddressFocused && addressText.isNotBlank() && addressText != focusedTab?.url) {
+                    state.getOmniboxSuggestions(addressText)
+                } else emptyList()
+            }
+            if (suggestions.isNotEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(c.bgSidebar)
+                        .border(1.dp, c.divider, RoundedCornerShape(10.dp))
+                        .padding(vertical = 4.dp)
+                ) {
+                    suggestions.forEach { sug ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    if (sug.switchTabId != null) {
+                                        state.selectTab(sug.switchTabId)
+                                    } else if (focusedTab != null) {
+                                        state.navigateTab(focusedTab, sug.url)
+                                    } else {
+                                        state.openNewTab(sug.url, makePrimary = true)
+                                    }
+                                    focusManager.clearFocus()
+                                }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(sug.title, color = c.textPrimary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(sug.subtitle, color = c.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
             }
 
             AnimatedVisibility(visible = isFindBarOpen) {
@@ -1444,6 +1492,7 @@ private fun TopCommandBar(
     addressFocusRequester: FocusRequester,
     onAddressChange: (String) -> Unit,
     onSubmitAddress: () -> Unit,
+    onAddressFocusChanged: (Boolean) -> Unit,
     onToggleSidebar: () -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
@@ -1453,6 +1502,8 @@ private fun TopCommandBar(
     onOpenCommandPalette: () -> Unit,
     onOpenFindInPage: () -> Unit,
     onToggleReader: () -> Unit,
+    onApplyReaderStyle: (String, Int) -> Unit,
+    onSaveAsPdf: () -> Unit,
     onOpenUserScripts: () -> Unit,
     onToggleConsole: () -> Unit,
     onSelectPaneCount: (Int) -> Unit,
@@ -1610,6 +1661,7 @@ private fun TopCommandBar(
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(addressFocusRequester)
+                    .onFocusChanged { onAddressFocusChanged(it.isFocused) }
             )
             IconButton(onClick = onOpenCommandPalette, modifier = Modifier.size(24.dp)) {
                 Icon(Icons.Default.Search, contentDescription = "Command Palette", tint = c.textMuted, modifier = Modifier.size(16.dp))
@@ -1714,6 +1766,25 @@ private fun TopCommandBar(
                     onClick = {
                         moreMenuExpanded = false
                         onToggleReader()
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Reader Style:", color = c.textSecondary, fontSize = 11.sp)
+                            TextButton(onClick = { onApplyReaderStyle("dark", 18) }) { Text("Dark", fontSize = 11.sp) }
+                            TextButton(onClick = { onApplyReaderStyle("sepia", 18) }) { Text("Sepia", fontSize = 11.sp) }
+                            TextButton(onClick = { onApplyReaderStyle("light", 18) }) { Text("Light", fontSize = 11.sp) }
+                        }
+                    },
+                    onClick = {}
+                )
+                DropdownMenuItem(
+                    text = { Text("Save Page as PDF", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onSaveAsPdf()
                     }
                 )
                 DropdownMenuItem(
