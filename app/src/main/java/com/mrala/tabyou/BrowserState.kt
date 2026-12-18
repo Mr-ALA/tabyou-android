@@ -45,6 +45,17 @@ class TabGroup(
 }
 
 /**
+ * A merged multi-pane Split View unit (2-4 tabs) that behaves as a single switchable workspace item.
+ */
+class SplitUnit(
+    val id: String = UUID.randomUUID().toString(),
+    initialTabIds: List<String>
+) {
+    val tabIds = mutableStateListOf<String>().apply { addAll(initialTabIds) }
+    var splitRatio by mutableFloatStateOf(0.5f)
+}
+
+/**
  * Pure host-matching helper for Userscript / Custom CSS rules.
  */
 object UserScriptMatcher {
@@ -82,7 +93,8 @@ class TabEntry(
 }
 
 /**
- * Coordinates open tabs, 1-4 pane Split Grid, isolated workspaces, sleeping tabs, bookmarks, history, and userscripts.
+ * Coordinates open tabs, merged Split Units (2-4 panes), isolated workspaces, sleeping tabs,
+ * bookmarks, history, and userscripts.
  */
 class TabYouState(
     val runtime: GeckoRuntime,
@@ -92,24 +104,26 @@ class TabYouState(
     val downloadManager: DownloadManagerHelper? = null,
     val passwordVault: EncryptedPasswordVault? = null
 ) {
-    val workspaces = mutableStateListOf(
-        WorkspaceProfile(id = "default", name = "Default", contextId = "tabyou-default", isPrivate = false),
-        WorkspaceProfile(id = "work", name = "Work", contextId = "tabyou-work", isPrivate = false),
-        WorkspaceProfile(id = "private", name = "Private", contextId = "tabyou-private", isPrivate = true)
+    val workspaces = listOf(
+        WorkspaceProfile("default", "Default", "tabyou-default", false),
+        WorkspaceProfile("work", "Work", "tabyou-work", false),
+        WorkspaceProfile("private", "Private", "tabyou-private", true)
     )
     var activeWorkspaceId by mutableStateOf("default")
 
     val tabs = mutableStateListOf<TabEntry>()
     val groups = mutableStateListOf<TabGroup>()
+    val splitUnits = mutableStateListOf<SplitUnit>()
     val bookmarks = mutableStateListOf<BookmarkItem>()
     val history = mutableStateListOf<HistoryEntry>()
     val userScripts = mutableStateListOf<UserScriptRule>()
 
-    val paneTabIds = mutableStateListOf<String>()
-    var paneCount by mutableIntStateOf(1)
+    var activeSingleTabId by mutableStateOf<String?>(null)
         private set
 
-    var splitRatio by mutableFloatStateOf(0.5f)
+    var activeSplitUnitId by mutableStateOf<String?>(null)
+        private set
+
     var activePaneIndex by mutableIntStateOf(0)
     var isSidebarVisible by mutableStateOf(true)
     var activeSidebarPanel by mutableStateOf(SidebarPanel.TABS)
@@ -129,21 +143,46 @@ class TabYouState(
         }
     }
 
+    val activeSplitUnit: SplitUnit?
+        get() = splitUnits.firstOrNull { it.id == activeSplitUnitId }
+
+    val paneCount: Int
+        get() = activeSplitUnit?.tabIds?.size?.coerceIn(1, 4) ?: 1
+
     val isSplitViewEnabled: Boolean
         get() = paneCount > 1
+
+    var splitRatio: Float
+        get() = activeSplitUnit?.splitRatio ?: 0.5f
+        set(value) {
+            activeSplitUnit?.splitRatio = value
+        }
 
     val activeWorkspace: WorkspaceProfile
         get() = workspaces.firstOrNull { it.id == activeWorkspaceId } ?: workspaces.first()
 
     val focusedTab: TabEntry?
         get() {
-            val targetId = paneTabIds.getOrNull(activePaneIndex) ?: paneTabIds.firstOrNull()
-            return tabs.firstOrNull { it.id == targetId } ?: tabs.firstOrNull()
+            val unit = activeSplitUnit
+            if (unit != null && unit.tabIds.isNotEmpty()) {
+                val id = unit.tabIds.getOrNull(activePaneIndex) ?: unit.tabIds.first()
+                return tabs.firstOrNull { it.id == id } ?: tabs.firstOrNull()
+            }
+            return tabs.firstOrNull { it.id == activeSingleTabId } ?: tabs.firstOrNull()
         }
 
     fun getPaneTab(index: Int): TabEntry? {
-        val id = paneTabIds.getOrNull(index) ?: return null
+        val unit = activeSplitUnit
+        val id = if (unit != null) {
+            unit.tabIds.getOrNull(index)
+        } else {
+            if (index == 0) activeSingleTabId else null
+        } ?: return null
         return tabs.firstOrNull { it.id == id }
+    }
+
+    fun findSplitUnitForTab(tabId: String): SplitUnit? {
+        return splitUnits.firstOrNull { tabId in it.tabIds }
     }
 
     fun ensureInitialTab(incomingUrl: String? = null) {
@@ -171,7 +210,7 @@ class TabYouState(
     }
 
     fun persistSessionUrls() {
-        val urls = tabs.filter { !it.isPrivate }.map { it.url }
+        val urls = tabs.filter { !it.isPrivate && !it.url.startsWith("tabyou://") }.map { it.url }
         settings?.saveLastSessionUrls(urls)
     }
 
@@ -185,10 +224,6 @@ class TabYouState(
         }
     }
 
-    /**
-     * Opens an empty, un-navigated [GeckoSession] for WebExtension `TabDelegate.onNewTab`
-     * so GeckoView itself performs the extension's requested navigation without racing.
-     */
     fun openBlankSessionForExtension(initialUrl: String): GeckoSession {
         val ws = activeWorkspace
         val entry = TabEntry(
@@ -201,7 +236,9 @@ class TabYouState(
         entry.session = session
         entry.isSleeping = false
         tabs.add(entry)
-        assignTabToPane(entry.id, activePaneIndex.coerceIn(0, paneCount - 1))
+        activeSplitUnitId = null
+        activeSingleTabId = entry.id
+        activePaneIndex = 0
         return session
     }
 
@@ -222,19 +259,23 @@ class TabYouState(
         val session = createAndOpenSession(entry, ws)
         entry.session = session
         entry.isSleeping = false
-        if (url == UrlResolver.DEFAULT_HOME_URL) {
-            entry.title = if (ws.isPrivate) "Private Start" else "Start Page"
-            entry.url = url
-        } else if (url == UrlResolver.SETTINGS_URL) {
-            entry.title = "Settings"
-            entry.url = url
-        } else {
-            session.loadUri(url)
+        when (url) {
+            UrlResolver.DEFAULT_HOME_URL -> {
+                entry.title = if (ws.isPrivate) "Private Start" else "Start Page"
+                entry.url = url
+            }
+            UrlResolver.SETTINGS_URL -> {
+                entry.title = "Settings"
+                entry.url = url
+            }
+            else -> session.loadUri(url)
         }
         tabs.add(entry)
 
-        if (makePrimary || paneTabIds.isEmpty()) {
-            assignTabToPane(entry.id, activePaneIndex.coerceIn(0, paneCount - 1))
+        if (makePrimary || (activeSingleTabId == null && activeSplitUnitId == null)) {
+            activeSplitUnitId = null
+            activeSingleTabId = entry.id
+            activePaneIndex = 0
         }
         return entry
     }
@@ -264,6 +305,10 @@ class TabYouState(
                 hasUserGesture: Boolean
             ) {
                 if (url != null) {
+                    // Never let GeckoView's initial about:blank overwrite internal tabyou:// pages
+                    if (url == "about:blank" && entry.url.startsWith("tabyou://")) {
+                        return
+                    }
                     entry.url = url
                     entry.isSecure = url.startsWith("https://")
                 }
@@ -291,6 +336,7 @@ class TabYouState(
 
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
+                if (entry.url.startsWith("tabyou://") && url == "about:blank") return
                 entry.isLoading = true
                 entry.progress = 10
             }
@@ -313,6 +359,7 @@ class TabYouState(
 
         session.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onTitleChange(session: GeckoSession, title: String?) {
+                if (entry.url.startsWith("tabyou://")) return
                 if (!title.isNullOrBlank()) {
                     entry.title = title
                 }
@@ -384,58 +431,131 @@ class TabYouState(
     }
 
     fun openInSplitView(url: String) {
-        if (paneCount < 2) {
-            setSplitPaneCount(2)
-        }
+        val current = focusedTab
         val created = openNewTab(url, makePrimary = false)
-        assignTabToPane(created.id, 1)
-        activePaneIndex = 1
+        val unit = activeSplitUnit
+        if (unit != null && unit.tabIds.size < 4) {
+            unit.tabIds.add(created.id)
+            activePaneIndex = unit.tabIds.lastIndex
+        } else if (current != null && findSplitUnitForTab(current.id) == null) {
+            val newUnit = SplitUnit(initialTabIds = listOf(current.id, created.id))
+            splitUnits.add(newUnit)
+            activeSplitUnitId = newUnit.id
+            activeSingleTabId = null
+            activePaneIndex = 1
+        } else {
+            setSplitPaneCount(2)
+            activeSplitUnit?.let { u ->
+                if (u.tabIds.size >= 2) {
+                    u.tabIds[1] = created.id
+                    activePaneIndex = 1
+                }
+            }
+        }
     }
 
-    fun assignTabToPane(tabId: String, paneIndex: Int) {
-        val target = tabs.firstOrNull { it.id == tabId } ?: return
-        if (target.isSleeping || target.session == null) {
-            wakeTab(target)
+    fun addTabToActiveSplit(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        if (tab.isSleeping || tab.session == null) wakeTab(tab)
+        // Remove from any previous split unit first
+        detachTabFromSplit(tabId, activateRemoved = false)
+
+        val unit = activeSplitUnit
+        if (unit != null) {
+            if (unit.tabIds.size < 4 && tabId !in unit.tabIds) {
+                unit.tabIds.add(tabId)
+                activePaneIndex = unit.tabIds.lastIndex
+            }
+        } else {
+            val currentId = activeSingleTabId
+            if (currentId != null && currentId != tabId) {
+                val newUnit = SplitUnit(initialTabIds = listOf(currentId, tabId))
+                splitUnits.add(newUnit)
+                activeSplitUnitId = newUnit.id
+                activeSingleTabId = null
+                activePaneIndex = 1
+            }
         }
-        while (paneTabIds.size <= paneIndex) {
-            paneTabIds.add(tabId)
+    }
+
+    fun detachTabFromSplit(tabId: String, activateRemoved: Boolean = true) {
+        val unit = findSplitUnitForTab(tabId) ?: return
+        unit.tabIds.remove(tabId)
+        if (unit.tabIds.size < 2) {
+            val remainingId = unit.tabIds.firstOrNull()
+            splitUnits.remove(unit)
+            if (activeSplitUnitId == unit.id) {
+                activeSplitUnitId = null
+                activeSingleTabId = if (activateRemoved) tabId else remainingId
+                activePaneIndex = 0
+            }
+        } else if (activateRemoved) {
+            activeSplitUnitId = null
+            activeSingleTabId = tabId
+            activePaneIndex = 0
+        } else if (activeSplitUnitId == unit.id) {
+            activePaneIndex = activePaneIndex.coerceIn(0, unit.tabIds.lastIndex)
         }
-        paneTabIds[paneIndex] = tabId
-        activePaneIndex = paneIndex
+    }
+
+    fun selectSplitUnit(unitId: String, paneIndex: Int = 0) {
+        val unit = splitUnits.firstOrNull { it.id == unitId } ?: return
+        unit.tabIds.forEach { tid ->
+            tabs.firstOrNull { it.id == tid }?.let { t ->
+                if (t.isSleeping || t.session == null) wakeTab(t)
+            }
+        }
+        activeSplitUnitId = unit.id
+        activeSingleTabId = null
+        activePaneIndex = paneIndex.coerceIn(0, (unit.tabIds.size - 1).coerceAtLeast(0))
     }
 
     fun swapPanes(indexA: Int, indexB: Int) {
-        if (indexA !in 0 until paneCount || indexB !in 0 until paneCount || indexA == indexB) return
-        if (indexA >= paneTabIds.size || indexB >= paneTabIds.size) return
-        val tmp = paneTabIds[indexA]
-        paneTabIds[indexA] = paneTabIds[indexB]
-        paneTabIds[indexB] = tmp
+        val unit = activeSplitUnit ?: return
+        if (indexA !in unit.tabIds.indices || indexB !in unit.tabIds.indices || indexA == indexB) return
+        val tmp = unit.tabIds[indexA]
+        unit.tabIds[indexA] = unit.tabIds[indexB]
+        unit.tabIds[indexB] = tmp
         activePaneIndex = indexB
     }
 
     fun removePane(paneIndex: Int) {
-        if (paneCount <= 1 || paneIndex !in 0 until paneCount) return
-        if (paneIndex < paneTabIds.size) {
-            paneTabIds.removeAt(paneIndex)
-        }
-        paneCount = (paneCount - 1).coerceAtLeast(1)
-        activePaneIndex = activePaneIndex.coerceIn(0, paneCount - 1)
+        val unit = activeSplitUnit ?: return
+        val tabId = unit.tabIds.getOrNull(paneIndex) ?: return
+        detachTabFromSplit(tabId, activateRemoved = false)
     }
 
     fun setSplitPaneCount(count: Int) {
         val clamped = count.coerceIn(1, 4)
-        paneCount = clamped
-        while (paneTabIds.size < clamped) {
-            val unused = tabs.firstOrNull { t -> t.id !in paneTabIds }
+        if (clamped == 1) {
+            val keepId = focusedTab?.id
+            activeSplitUnitId = null
+            activeSingleTabId = keepId
+            activePaneIndex = 0
+            return
+        }
+
+        val unit = activeSplitUnit ?: run {
+            val baseId = activeSingleTabId ?: tabs.firstOrNull()?.id ?: openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = false).id
+            val createdUnit = SplitUnit(initialTabIds = listOf(baseId))
+            splitUnits.add(createdUnit)
+            activeSplitUnitId = createdUnit.id
+            activeSingleTabId = null
+            createdUnit
+        }
+
+        while (unit.tabIds.size < clamped) {
+            val unused = tabs.firstOrNull { t -> findSplitUnitForTab(t.id) == null }
             val nextId = unused?.id ?: openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = false).id
-            paneTabIds.add(nextId)
+            unit.tabIds.add(nextId)
         }
-        for (i in 0 until clamped) {
-            getPaneTab(i)?.let { if (it.isSleeping) wakeTab(it) }
+        while (unit.tabIds.size > clamped) {
+            unit.tabIds.removeAt(unit.tabIds.lastIndex)
         }
-        if (activePaneIndex >= clamped) {
-            activePaneIndex = clamped - 1
+        unit.tabIds.forEach { tid ->
+            tabs.firstOrNull { it.id == tid }?.let { if (it.isSleeping) wakeTab(it) }
         }
+        activePaneIndex = activePaneIndex.coerceIn(0, clamped - 1)
     }
 
     fun selectTab(tabId: String) {
@@ -445,17 +565,23 @@ class TabYouState(
         }
         activeWorkspaceId = target.workspaceId
 
-        val existingPane = paneTabIds.take(paneCount).indexOf(tabId)
-        if (existingPane >= 0) {
-            activePaneIndex = existingPane
+        val ownerUnit = findSplitUnitForTab(tabId)
+        if (ownerUnit != null) {
+            val idx = ownerUnit.tabIds.indexOf(tabId).coerceAtLeast(0)
+            selectSplitUnit(ownerUnit.id, idx)
         } else {
-            assignTabToPane(tabId, activePaneIndex.coerceIn(0, paneCount - 1))
+            activeSplitUnitId = null
+            activeSingleTabId = tabId
+            activePaneIndex = 0
         }
     }
 
     fun sleepTab(tabId: String) {
         val target = tabs.firstOrNull { it.id == tabId } ?: return
-        if (tabId in paneTabIds.take(paneCount)) return
+        if (tabId == activeSingleTabId) return
+        val unit = activeSplitUnit
+        if (unit != null && tabId in unit.tabIds) return
+
         extensionManager?.detachSessionConsole(target.id)
         target.session?.close()
         target.session = null
@@ -571,31 +697,25 @@ class TabYouState(
         val index = tabs.indexOfFirst { it.id == tabId }
         if (index < 0) return
 
+        detachTabFromSplit(tabId, activateRemoved = false)
+
         val removed = tabs.removeAt(index)
         extensionManager?.detachSessionConsole(tabId)
         removed.session?.close()
 
         if (tabs.isEmpty()) {
-            paneTabIds.clear()
-            paneCount = 1
+            activeSplitUnitId = null
+            activeSingleTabId = null
             activePaneIndex = 0
             openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
             return
         }
 
-        for (i in paneTabIds.indices) {
-            if (paneTabIds[i] == tabId) {
-                val fallback = tabs.firstOrNull { it.id !in paneTabIds }
-                    ?: tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
-                if (fallback != null) {
-                    if (fallback.isSleeping) wakeTab(fallback)
-                    paneTabIds[i] = fallback.id
-                }
+        if (activeSingleTabId == tabId && activeSplitUnitId == null) {
+            val next = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
+            if (next != null) {
+                selectTab(next.id)
             }
-        }
-        if (tabs.size < paneCount) {
-            paneCount = tabs.size.coerceAtLeast(1)
-            activePaneIndex = activePaneIndex.coerceAtMost(paneCount - 1)
         }
     }
 

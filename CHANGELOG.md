@@ -3,6 +3,13 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.17] - 2026-12-19
+### Fixed
+- **Settings & Start Page `about:blank` Bug:** Ignored GeckoView's initial `about:blank` location/title callbacks when a tab is on `tabyou://settings` or `tabyou://start` so Settings renders immediately as a real page.
+
+### Added
+- **Merged Split View Units (`SplitUnit`):** Split Views (2–4 panes) now behave as a single merged unit in the sidebar—switch away to any standalone tab and back to the Split Group without losing your panes, take a tab out (`Take out of Split` / `×` on pane), or merge any standalone tab into a Split View (`Add to Active Split`).
+
 ## [0.0.16] - 2026-12-18
 ### Added
 - **Hardware-Backed Encrypted Password Vault:** `EncryptedPasswordVault` using Android Keystore AES-256-GCM wired directly to GeckoView `Autocomplete.StorageDelegate` for autofill & saving logins.

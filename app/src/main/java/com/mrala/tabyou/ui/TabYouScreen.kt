@@ -586,13 +586,57 @@ private fun VerticalTabSidebar(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                val pinnedTabs = state.tabs.filter { it.isPinned }
-                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null }
+                val splitMemberIds = state.splitUnits.flatMap { it.tabIds }.toSet()
+                val pinnedTabs = state.tabs.filter { it.isPinned && it.id !in splitMemberIds }
+                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null && it.id !in splitMemberIds }
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    if (state.splitUnits.isNotEmpty()) {
+                        items(state.splitUnits, key = { "split-${it.id}" }) { unit ->
+                            val isUnitActive = state.activeSplitUnitId == unit.id
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isUnitActive) c.bgSurface else c.bgFrame)
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (isUnitActive) c.accent.copy(alpha = 0.7f) else c.divider,
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                    .clickable { state.selectSplitUnit(unit.id) }
+                                    .padding(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Splitscreen, contentDescription = null, tint = c.accent, modifier = Modifier.size(13.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "Split Group (${unit.tabIds.size})",
+                                            color = if (isUnitActive) c.accent else c.textSecondary,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                                unit.tabIds.forEach { tid ->
+                                    val member = state.tabs.firstOrNull { it.id == tid }
+                                    if (member != null) {
+                                        SidebarTabRow(tab = member, state = state, indented = false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     if (pinnedTabs.isNotEmpty()) {
                         item(key = "header-pinned") {
                             Text("PINNED", color = c.textMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
@@ -606,7 +650,7 @@ private fun VerticalTabSidebar(
                     }
 
                     state.groups.forEach { group ->
-                        val groupTabs = state.tabs.filter { !it.isPinned && it.groupId == group.id }
+                        val groupTabs = state.tabs.filter { !it.isPinned && it.groupId == group.id && it.id !in splitMemberIds }
                         item(key = "grp-${group.id}") {
                             Row(
                                 modifier = Modifier
@@ -859,8 +903,15 @@ private fun SidebarTabRow(
     indented: Boolean = false
 ) {
     val c = LocalTabYouColors.current
-    val activePaneIdx = state.paneTabIds.take(state.paneCount).indexOf(tab.id)
-    val active = activePaneIdx >= 0
+    val ownerUnit = state.findSplitUnitForTab(tab.id)
+    val activePaneIdx = if (ownerUnit != null && state.activeSplitUnitId == ownerUnit.id) {
+        ownerUnit.tabIds.indexOf(tab.id)
+    } else -1
+    val active = if (ownerUnit != null) {
+        state.activeSplitUnitId == ownerUnit.id && activePaneIdx >= 0
+    } else {
+        state.activeSplitUnitId == null && state.activeSingleTabId == tab.id
+    }
     var menuExpanded by remember { mutableStateOf(false) }
 
     Box {
@@ -977,17 +1028,30 @@ private fun SidebarTabRow(
                     }
                 )
             }
-            if (state.paneCount > 1) {
+            if (ownerUnit != null) {
                 HorizontalDivider(color = c.divider)
-                for (i in 0 until state.paneCount) {
-                    DropdownMenuItem(
-                        text = { Text("Send to Pane ${i + 1}", color = c.accent, fontSize = 13.sp) },
-                        onClick = {
-                            menuExpanded = false
-                            state.assignTabToPane(tab.id, i)
-                        }
-                    )
-                }
+                DropdownMenuItem(
+                    text = { Text("Take out of Split", color = c.accent, fontSize = 13.sp) },
+                    onClick = {
+                        menuExpanded = false
+                        state.detachTabFromSplit(tab.id, activateRemoved = true)
+                    }
+                )
+            } else {
+                HorizontalDivider(color = c.divider)
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = if (state.activeSplitUnit != null) "Add to Active Split" else "Merge into Split View",
+                            color = c.accent,
+                            fontSize = 13.sp
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        state.addTabToActiveSplit(tab.id)
+                    }
+                )
             }
         }
     }
