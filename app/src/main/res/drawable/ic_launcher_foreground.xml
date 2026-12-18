@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left split pane -->
+    <path
+        android:fillColor="#4C8DFF"
+        android:pathData="M24,30 h27 v48 h-27 z" />
+    <!-- Right split pane -->
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M57,30 h27 v48 h-27 z" />
+    <!-- Top browser address bar accent -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,24 h60 v4 h-60 z" />
+</vector>

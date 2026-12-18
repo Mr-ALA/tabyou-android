@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.7] - 2026-12-18
+### Fixed
+- Separated `APP_BROWSER` and `LAUNCHER` `<intent-filter>` blocks in `AndroidManifest.xml` so Android system Default Apps and launchers properly recognize TabYou as an Internet Browser.
+- Added adaptive vector launcher icon (`@mipmap/ic_launcher`).
+- Added `Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS` fallback when requesting Default Browser on OEM ROMs (HarmonyOS / EMUI).
+
 ## [0.0.6] - 2026-12-18
 ### Fixed
 - Configured dedicated release signing keystore (`signingConfigs.release`) and CI secret restoration so GitHub Releases ship a signed, installable `TabYou-v0.0.x.apk` matching `obtainium.json`.

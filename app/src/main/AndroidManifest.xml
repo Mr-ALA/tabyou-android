@@ -16,7 +16,9 @@
     <application
         android:name=".TabYouApp"
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.TabYou"
         android:usesCleartextTraffic="true">
@@ -39,14 +41,20 @@
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
 
-            <!-- Standard launcher + Android Browser category -->
+            <!-- Standard Launcher Entry -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Dedicated Android Browser App Selector Entry (must be separate from LAUNCHER) -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.APP_BROWSER" />
             </intent-filter>
 
-            <!-- Recognized by Android System as an Internet Browser (http/https) -->
+            <!-- Recognized by Android System & RoleManager.ROLE_BROWSER as an Internet Browser -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -108,8 +108,10 @@ class MainActivity : ComponentActivity() {
                     appUpdater = appUpdater,
                     isDefaultBrowser = isDefaultBrowser,
                     onRequestDefaultBrowser = {
-                        DefaultBrowserHelper.createRequestRoleIntent(this)?.let { roleIntent ->
-                            defaultBrowserLauncher.launch(roleIntent)
+                        runCatching {
+                            defaultBrowserLauncher.launch(DefaultBrowserHelper.createRequestRoleIntent(this))
+                        }.onFailure {
+                            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
                         }
                     },
                     onPickDownloadFolder = {
