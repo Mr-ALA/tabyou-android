@@ -71,6 +71,7 @@ fun TabYouStartPage(
     state: TabYouState,
     modifier: Modifier = Modifier
 ) {
+    val c = LocalTabYouColors.current
     var query by remember { mutableStateOf("") }
 
     val tiles = remember(state.bookmarks.size) {
@@ -84,7 +85,7 @@ fun TabYouStartPage(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF0F1219))
+            .background(c.bgSidebar)
             .padding(32.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -94,7 +95,7 @@ fun TabYouStartPage(
         ) {
             Text(
                 text = if (tab.isPrivate) "TabYou Private" else "TabYou",
-                color = Color.White,
+                color = c.textPrimary,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -105,7 +106,7 @@ fun TabYouStartPage(
                 } else {
                     "Type a URL, search, or bang (!yt, !gh, !amo, !w)"
                 },
-                color = Color(0xFF94A3B8),
+                color = c.textSecondary,
                 fontSize = 13.sp
             )
 
@@ -116,23 +117,23 @@ fun TabYouStartPage(
                     .fillMaxWidth()
                     .height(48.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF1A1F2C))
-                    .border(1.dp, Color(0xFF2B3142), RoundedCornerShape(14.dp))
+                    .background(c.bgSurface)
+                    .border(1.dp, c.divider, RoundedCornerShape(14.dp))
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF4C8DFF), modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Search, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(12.dp))
                 Box(modifier = Modifier.weight(1f)) {
                     if (query.isEmpty()) {
-                        Text("Search or enter address…", color = Color(0xFF64748B), fontSize = 15.sp)
+                        Text("Search or enter address…", color = c.textMuted, fontSize = 15.sp)
                     }
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
-                        cursorBrush = SolidColor(Color(0xFF4C8DFF)),
+                        textStyle = TextStyle(color = c.textPrimary, fontSize = 15.sp),
+                        cursorBrush = SolidColor(c.accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = {
                             if (query.isNotBlank()) {
@@ -157,8 +158,8 @@ fun TabYouStartPage(
                     Column(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF171B26))
-                            .border(1.dp, Color(0xFF252B3D), RoundedCornerShape(12.dp))
+                            .background(c.bgSurface)
+                            .border(1.dp, c.divider, RoundedCornerShape(12.dp))
                             .clickable { state.navigateTab(tab, tile.url) }
                             .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -170,12 +171,12 @@ fun TabYouStartPage(
                                 modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp))
                             )
                         } else {
-                            Icon(Icons.Default.Public, contentDescription = null, tint = Color(0xFF4C8DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.Public, contentDescription = null, tint = c.accent, modifier = Modifier.size(24.dp))
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = tile.title,
-                            color = Color(0xFFE2E8F0),
+                            color = c.textPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,

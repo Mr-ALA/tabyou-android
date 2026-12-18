@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.14] - 2026-12-18
+### Added
+- **Drag-and-Drop Split Pane Reordering:** Drag any pane's titlebar handle (`⋮⋮`) onto another pane in 2/3/4-pane Split View to swap them live.
+- **Full-Page Settings (`tabyou://settings`):** Settings now opens as a real browser page/tab instead of a modal popup.
+- **6 Live Color Palettes:** `Midnight Cobalt`, `Nordic Frost`, `Emerald Forest`, `Amethyst Dusk`, `Crimson Carbon`, and `Daylight Paper` (light mode) in Settings → Appearance.
+
 ## [0.0.13] - 2026-12-18
 ### Fixed
 - Fixed startup crash (`IllegalStateException: Not allowed when automatic font size adjustment is enabled`) caused by calling `setFontSizeFactor()` while `automaticFontSizeAdjustment` was `true`.

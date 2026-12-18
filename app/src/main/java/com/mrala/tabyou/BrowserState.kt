@@ -224,6 +224,9 @@ class TabYouState(
         if (url == UrlResolver.DEFAULT_HOME_URL) {
             entry.title = if (ws.isPrivate) "Private Start" else "Start Page"
             entry.url = url
+        } else if (url == UrlResolver.SETTINGS_URL) {
+            entry.title = "Settings"
+            entry.url = url
         } else {
             session.loadUri(url)
         }
@@ -357,11 +360,25 @@ class TabYouState(
         val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
         val resolved = UrlResolver.resolveInputToUrl(rawUrl, template)
         tab.url = resolved
-        if (resolved == UrlResolver.DEFAULT_HOME_URL) {
-            tab.title = if (tab.isPrivate) "Private Start" else "Start Page"
-            tab.isLoading = false
+        when (resolved) {
+            UrlResolver.DEFAULT_HOME_URL -> {
+                tab.title = if (tab.isPrivate) "Private Start" else "Start Page"
+                tab.isLoading = false
+            }
+            UrlResolver.SETTINGS_URL -> {
+                tab.title = "Settings"
+                tab.isLoading = false
+            }
+            else -> tab.session?.loadUri(resolved)
+        }
+    }
+
+    fun openSettingsTab() {
+        val existing = tabs.firstOrNull { it.url == UrlResolver.SETTINGS_URL }
+        if (existing != null) {
+            selectTab(existing.id)
         } else {
-            tab.session?.loadUri(resolved)
+            openNewTab(UrlResolver.SETTINGS_URL, makePrimary = true)
         }
     }
 
@@ -450,7 +467,7 @@ class TabYouState(
         val session = createAndOpenSession(tab, ws)
         tab.session = session
         tab.isSleeping = false
-        if (tab.url != UrlResolver.DEFAULT_HOME_URL) {
+        if (tab.url != UrlResolver.DEFAULT_HOME_URL && tab.url != UrlResolver.SETTINGS_URL) {
             session.loadUri(tab.url)
         }
     }

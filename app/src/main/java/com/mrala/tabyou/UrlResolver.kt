@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets
  */
 object UrlResolver {
     const val DEFAULT_HOME_URL = "tabyou://start"
+    const val SETTINGS_URL = "tabyou://settings"
     const val DEFAULT_SEARCH_TEMPLATE = "https://duckduckgo.com/?q=%s"
     const val AMO_EXTENSIONS_URL = "https://addons.mozilla.org/en-US/android/"
 

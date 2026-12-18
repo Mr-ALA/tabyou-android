@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -110,7 +111,8 @@ class MainActivity : ComponentActivity() {
         tabState.ensureInitialTab(incomingUrl)
 
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            val isLight = settingsState.themePalette == ThemePalette.DAYLIGHT_PAPER
+            MaterialTheme(colorScheme = if (isLight) lightColorScheme() else darkColorScheme()) {
                 TabYouBrowserScreen(
                     state = tabState,
                     vaultManager = vaultManager,

@@ -18,6 +18,15 @@ enum class AppThemeMode(val label: String) {
     SYSTEM("System")
 }
 
+enum class ThemePalette(val label: String, val swatchHex: Long) {
+    MIDNIGHT_COBALT("Midnight Cobalt", 0xFF4C8DFF),
+    NORDIC_FROST("Nordic Frost", 0xFF88C0D0),
+    EMERALD_FOREST("Emerald Forest", 0xFF34D399),
+    AMETHYST_DUSK("Amethyst Dusk", 0xFFA78BFA),
+    CRIMSON_CARBON("Crimson Carbon", 0xFFF43F5E),
+    DAYLIGHT_PAPER("Daylight Paper", 0xFF2563EB)
+}
+
 enum class StartupBehavior(val label: String) {
     START_PAGE("Open Start Page"),
     CONTINUE_SESSION("Continue where you left off"),
@@ -62,6 +71,9 @@ class BrowserSettingsState(context: Context) {
     // Appearance
     var themeMode by mutableStateOf(
         enumValueOfOrDefault(prefs.getString("theme_mode", null), AppThemeMode.DARK)
+    )
+    var themePalette by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("theme_palette", null), ThemePalette.MIDNIGHT_COBALT)
     )
     var sidebarOnRight by mutableStateOf(prefs.getBoolean("sidebar_on_right", false))
     var showHomeButton by mutableStateOf(prefs.getBoolean("show_home_button", true))
@@ -109,6 +121,7 @@ class BrowserSettingsState(context: Context) {
     fun saveAndApply(runtime: GeckoRuntime) {
         prefs.edit()
             .putString("theme_mode", themeMode.name)
+            .putString("theme_palette", themePalette.name)
             .putBoolean("sidebar_on_right", sidebarOnRight)
             .putBoolean("show_home_button", showHomeButton)
             .putFloat("font_size_factor", fontSizeFactor)
