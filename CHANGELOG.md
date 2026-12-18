@@ -3,6 +3,13 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.8] - 2026-12-18
+### Changed
+- **UI/UX Overhaul (Arc / Zen-style):**
+  - Removed single-pane viewport border; added floating `12.dp` rounded web container and edge-to-edge system bars.
+  - Decluttered top toolbar into essential navigation, wider URL bar, Split View, Extensions, and a clean `More` tools menu (`Reader Mode`, `Eruda Console`, `Userscripts`, `Command Palette`, `Settings`).
+  - Refined vertical sidebar with single icon strip (`Tabs | Marks | History | DLs`), cleaner tab rows, and an Arc-style bottom Workspace dot switcher (`Default | Work | Private`).
+
 ## [0.0.7] - 2026-12-18
 ### Fixed
 - Separated `APP_BROWSER` and `LAUNCHER` `<intent-filter>` blocks in `AndroidManifest.xml` so Android system Default Apps and launchers properly recognize TabYou as an Internet Browser.
