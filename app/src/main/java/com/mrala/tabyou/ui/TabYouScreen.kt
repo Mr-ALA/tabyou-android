@@ -1,9 +1,11 @@
 package com.mrala.tabyou.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -274,7 +276,7 @@ fun TabYouBrowserScreen(
                 focusedTab = focusedTab,
                 addressText = addressText,
                 isSidebarVisible = state.isSidebarVisible,
-                isSplitView = state.isSplitViewEnabled,
+                paneCount = state.paneCount,
                 isBookmarked = state.isCurrentPageBookmarked(),
                 isDefaultBrowser = isDefaultBrowser,
                 extensionActions = extManager?.extensionActions?.entries?.toList().orEmpty(),
@@ -302,7 +304,7 @@ fun TabYouBrowserScreen(
                 onToggleReader = { state.toggleReaderCurrentTab() },
                 onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
                 onToggleConsole = { state.toggleConsoleCurrentTab() },
-                onToggleSplit = { state.toggleSplitView() },
+                onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
                 onOpenExtensions = { state.isExtensionsDialogOpen = true },
                 onRequestDefaultBrowser = onRequestDefaultBrowser,
                 onOpenSettings = { state.isSettingsDialogOpen = true }
@@ -324,63 +326,141 @@ fun TabYouBrowserScreen(
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val totalWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-                val primary = state.primaryTab
-                val secondary = state.secondaryTab
+                val p0 = state.getPaneTab(0)
+                val p1 = state.getPaneTab(1)
+                val p2 = state.getPaneTab(2)
+                val p3 = state.getPaneTab(3)
 
-                if (state.isSplitViewEnabled && primary != null && secondary != null) {
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        GeckoPane(
-                            tab = primary,
-                            state = state,
-                            isSplitMode = true,
-                            isFocused = state.activePaneIndex == 0,
-                            onFocus = { state.activePaneIndex = 0 },
-                            modifier = Modifier
-                                .weight(state.splitRatio.coerceIn(0.2f, 0.8f))
-                                .fillMaxHeight()
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .width(8.dp)
-                                .fillMaxHeight()
-                                .pointerInput(totalWidthPx) {
-                                    detectHorizontalDragGestures { _, dragAmount ->
-                                        state.splitRatio = (state.splitRatio + dragAmount / totalWidthPx)
-                                            .coerceIn(0.2f, 0.8f)
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
+                when {
+                    state.paneCount == 2 && p0 != null && p1 != null -> {
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            GeckoPane(
+                                tab = p0,
+                                state = state,
+                                isSplitMode = true,
+                                isFocused = state.activePaneIndex == 0,
+                                onFocus = { state.activePaneIndex = 0 },
                                 modifier = Modifier
-                                    .width(3.dp)
-                                    .height(40.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(DividerSubtle)
+                                    .weight(state.splitRatio.coerceIn(0.2f, 0.8f))
+                                    .fillMaxHeight()
+                            )
+                            SplitDivider(totalWidthPx) { delta ->
+                                state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                            }
+                            GeckoPane(
+                                tab = p1,
+                                state = state,
+                                isSplitMode = true,
+                                isFocused = state.activePaneIndex == 1,
+                                onFocus = { state.activePaneIndex = 1 },
+                                modifier = Modifier
+                                    .weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f))
+                                    .fillMaxHeight()
                             )
                         }
+                    }
 
+                    state.paneCount == 3 && p0 != null && p1 != null && p2 != null -> {
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            GeckoPane(
+                                tab = p0,
+                                state = state,
+                                isSplitMode = true,
+                                isFocused = state.activePaneIndex == 0,
+                                onFocus = { state.activePaneIndex = 0 },
+                                modifier = Modifier
+                                    .weight(state.splitRatio.coerceIn(0.25f, 0.75f))
+                                    .fillMaxHeight()
+                            )
+                            SplitDivider(totalWidthPx) { delta ->
+                                state.splitRatio = (state.splitRatio + delta).coerceIn(0.25f, 0.75f)
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .weight((1f - state.splitRatio).coerceIn(0.25f, 0.75f))
+                                    .fillMaxHeight(),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                GeckoPane(
+                                    tab = p1,
+                                    state = state,
+                                    isSplitMode = true,
+                                    isFocused = state.activePaneIndex == 1,
+                                    onFocus = { state.activePaneIndex = 1 },
+                                    modifier = Modifier.weight(1f).fillMaxWidth()
+                                )
+                                GeckoPane(
+                                    tab = p2,
+                                    state = state,
+                                    isSplitMode = true,
+                                    isFocused = state.activePaneIndex == 2,
+                                    onFocus = { state.activePaneIndex = 2 },
+                                    modifier = Modifier.weight(1f).fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+
+                    state.paneCount >= 4 && p0 != null && p1 != null && p2 != null && p3 != null -> {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                GeckoPane(
+                                    tab = p0,
+                                    state = state,
+                                    isSplitMode = true,
+                                    isFocused = state.activePaneIndex == 0,
+                                    onFocus = { state.activePaneIndex = 0 },
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                                GeckoPane(
+                                    tab = p1,
+                                    state = state,
+                                    isSplitMode = true,
+                                    isFocused = state.activePaneIndex == 1,
+                                    onFocus = { state.activePaneIndex = 1 },
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                GeckoPane(
+                                    tab = p2,
+                                    state = state,
+                                    isSplitMode = true,
+                                    isFocused = state.activePaneIndex == 2,
+                                    onFocus = { state.activePaneIndex = 2 },
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                                GeckoPane(
+                                    tab = p3,
+                                    state = state,
+                                    isSplitMode = true,
+                                    isFocused = state.activePaneIndex == 3,
+                                    onFocus = { state.activePaneIndex = 3 },
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                            }
+                        }
+                    }
+
+                    p0 != null -> {
                         GeckoPane(
-                            tab = secondary,
+                            tab = p0,
                             state = state,
-                            isSplitMode = true,
-                            isFocused = state.activePaneIndex == 1,
-                            onFocus = { state.activePaneIndex = 1 },
-                            modifier = Modifier
-                                .weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f))
-                                .fillMaxHeight()
+                            isSplitMode = false,
+                            isFocused = true,
+                            onFocus = { state.activePaneIndex = 0 },
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
-                } else if (primary != null) {
-                    GeckoPane(
-                        tab = primary,
-                        state = state,
-                        isSplitMode = false,
-                        isFocused = true,
-                        onFocus = { state.activePaneIndex = 0 },
-                        modifier = Modifier.fillMaxSize()
-                    )
                 }
             }
         }
@@ -765,86 +845,139 @@ private fun SidebarIconChip(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SidebarTabRow(
     tab: TabEntry,
     state: TabYouState,
     indented: Boolean = false
 ) {
-    val isPrimary = tab.id == state.primaryTabId
-    val isSecondary = state.isSplitViewEnabled && tab.id == state.secondaryTabId
-    val active = isPrimary || isSecondary
+    val activePaneIdx = state.paneTabIds.take(state.paneCount).indexOf(tab.id)
+    val active = activePaneIdx >= 0
+    var menuExpanded by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = if (indented) 10.dp else 0.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (active) BgSurfaceHover else Color.Transparent)
-            .clickable { state.selectTab(tab.id) }
-            .padding(horizontal = 9.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
-        if (favicon != null) {
-            Image(
-                bitmap = favicon,
-                contentDescription = null,
-                modifier = Modifier.size(15.dp).clip(RoundedCornerShape(3.dp))
-            )
-        } else {
-            Icon(
-                imageVector = if (tab.isSleeping) Icons.Default.Bedtime else Icons.Default.Public,
-                contentDescription = null,
-                tint = if (active) AccentBlue else if (tab.isSleeping) TextMuted else TextSecondary,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = tab.title,
-            color = if (active) TextPrimary else if (tab.isSleeping) TextMuted else TextSecondary,
-            fontSize = 13.sp,
-            fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (active) {
-            IconButton(
-                onClick = { state.togglePinTab(tab.id) },
-                modifier = Modifier.size(20.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PushPin,
-                    contentDescription = "Pin Tab",
-                    tint = if (tab.isPinned) AccentBlue else TextMuted,
-                    modifier = Modifier.size(13.dp)
+    Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = if (indented) 10.dp else 0.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(if (active) BgSurfaceHover else Color.Transparent)
+                .combinedClickable(
+                    onClick = { state.selectTab(tab.id) },
+                    onLongClick = { menuExpanded = true }
                 )
-            }
-        } else if (!tab.isSleeping) {
-            IconButton(
-                onClick = { state.sleepTab(tab.id) },
-                modifier = Modifier.size(20.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Bedtime,
-                    contentDescription = "Sleep Tab",
-                    tint = TextMuted,
-                    modifier = Modifier.size(13.dp)
-                )
-            }
-        }
-        IconButton(
-            onClick = { state.closeTab(tab.id) },
-            modifier = Modifier.size(20.dp)
+                .padding(horizontal = 9.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = "Close Tab",
-                tint = TextMuted,
-                modifier = Modifier.size(14.dp)
+            val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
+            if (favicon != null) {
+                Image(
+                    bitmap = favicon,
+                    contentDescription = null,
+                    modifier = Modifier.size(15.dp).clip(RoundedCornerShape(3.dp))
+                )
+            } else {
+                Icon(
+                    imageVector = if (tab.isSleeping) Icons.Default.Bedtime else Icons.Default.Public,
+                    contentDescription = null,
+                    tint = if (active) AccentBlue else if (tab.isSleeping) TextMuted else TextSecondary,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = tab.title,
+                color = if (active) TextPrimary else if (tab.isSleeping) TextMuted else TextSecondary,
+                fontSize = 13.sp,
+                fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            if (state.paneCount > 1 && active) {
+                Surface(color = AccentBlue.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                    Text(
+                        text = "${activePaneIdx + 1}",
+                        color = AccentBlue,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+            if (active) {
+                IconButton(
+                    onClick = { state.togglePinTab(tab.id) },
+                    modifier = Modifier.size(20.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PushPin,
+                        contentDescription = "Pin Tab",
+                        tint = if (tab.isPinned) AccentBlue else TextMuted,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            } else if (!tab.isSleeping) {
+                IconButton(
+                    onClick = { state.sleepTab(tab.id) },
+                    modifier = Modifier.size(20.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Bedtime,
+                        contentDescription = "Sleep Tab",
+                        tint = TextMuted,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            }
+            IconButton(
+                onClick = { state.closeTab(tab.id) },
+                modifier = Modifier.size(20.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Close Tab",
+                    tint = TextMuted,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            containerColor = BgSidebar
+        ) {
+            DropdownMenuItem(
+                text = { Text(if (tab.isPinned) "Unpin Tab" else "Pin Tab", color = TextPrimary, fontSize = 13.sp) },
+                onClick = {
+                    menuExpanded = false
+                    state.togglePinTab(tab.id)
+                }
+            )
+            if (!active && !tab.isSleeping) {
+                DropdownMenuItem(
+                    text = { Text("Sleep Tab", color = TextPrimary, fontSize = 13.sp) },
+                    onClick = {
+                        menuExpanded = false
+                        state.sleepTab(tab.id)
+                    }
+                )
+            }
+            if (state.paneCount > 1) {
+                HorizontalDivider(color = DividerSubtle)
+                for (i in 0 until state.paneCount) {
+                    DropdownMenuItem(
+                        text = { Text("Send to Pane ${i + 1}", color = AccentBlue, fontSize = 13.sp) },
+                        onClick = {
+                            menuExpanded = false
+                            state.assignTabToPane(tab.id, i)
+                        }
+                    )
+                }
+            }
         }
     }
 }
@@ -854,7 +987,7 @@ private fun TopCommandBar(
     focusedTab: TabEntry?,
     addressText: String,
     isSidebarVisible: Boolean,
-    isSplitView: Boolean,
+    paneCount: Int,
     isBookmarked: Boolean,
     isDefaultBrowser: Boolean,
     extensionActions: List<Map.Entry<String, org.mozilla.geckoview.WebExtension.Action>>,
@@ -871,12 +1004,13 @@ private fun TopCommandBar(
     onToggleReader: () -> Unit,
     onOpenUserScripts: () -> Unit,
     onToggleConsole: () -> Unit,
-    onToggleSplit: () -> Unit,
+    onSelectPaneCount: (Int) -> Unit,
     onOpenExtensions: () -> Unit,
     onRequestDefaultBrowser: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     var moreMenuExpanded by remember { mutableStateOf(false) }
+    var splitMenuExpanded by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -965,13 +1099,42 @@ private fun TopCommandBar(
 
         Spacer(modifier = Modifier.width(6.dp))
 
-        IconButton(onClick = onToggleSplit, modifier = Modifier.size(36.dp)) {
-            Icon(
-                Icons.Default.Splitscreen,
-                contentDescription = "Split View",
-                tint = if (isSplitView) AccentBlue else TextSecondary,
-                modifier = Modifier.size(19.dp)
-            )
+        Box {
+            IconButton(onClick = { splitMenuExpanded = true }, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    Icons.Default.Splitscreen,
+                    contentDescription = "Split Layout",
+                    tint = if (paneCount > 1) AccentBlue else TextSecondary,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            DropdownMenu(
+                expanded = splitMenuExpanded,
+                onDismissRequest = { splitMenuExpanded = false },
+                containerColor = BgSidebar
+            ) {
+                listOf(
+                    1 to "Single Pane",
+                    2 to "2 Panes (Side-by-Side)",
+                    3 to "3 Panes (1 + 2 Grid)",
+                    4 to "4 Panes (2×2 Grid)"
+                ).forEach { (count, label) ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = label,
+                                color = if (paneCount == count) AccentBlue else TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = if (paneCount == count) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        onClick = {
+                            splitMenuExpanded = false
+                            onSelectPaneCount(count)
+                        }
+                    )
+                }
+            }
         }
         extensionActions.forEach { (extId, action) ->
             val iconBmp = extensionIcons[extId]
@@ -1053,6 +1216,32 @@ private fun TopCommandBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SplitDivider(
+    totalWidthPx: Float,
+    onDragDelta: (Float) -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .width(8.dp)
+            .fillMaxHeight()
+            .pointerInput(totalWidthPx) {
+                detectHorizontalDragGestures { _, dragAmount ->
+                    onDragDelta(dragAmount / totalWidthPx)
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(40.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(DividerSubtle)
+        )
     }
 }
 

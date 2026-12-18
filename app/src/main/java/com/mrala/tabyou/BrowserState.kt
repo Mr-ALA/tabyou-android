@@ -82,7 +82,7 @@ class TabEntry(
 }
 
 /**
- * Coordinates open tabs, isolated workspaces, sleeping tabs, split-view panes, bookmarks, history, and userscripts.
+ * Coordinates open tabs, 1-4 pane Split Grid, isolated workspaces, sleeping tabs, bookmarks, history, and userscripts.
  */
 class TabYouState(
     private val runtime: GeckoRuntime,
@@ -103,13 +103,8 @@ class TabYouState(
     val history = mutableStateListOf<HistoryEntry>()
     val userScripts = mutableStateListOf<UserScriptRule>()
 
-    var primaryTabId by mutableStateOf<String?>(null)
-        private set
-
-    var secondaryTabId by mutableStateOf<String?>(null)
-        private set
-
-    var isSplitViewEnabled by mutableStateOf(false)
+    val paneTabIds = mutableStateListOf<String>()
+    var paneCount by mutableIntStateOf(1)
         private set
 
     var splitRatio by mutableFloatStateOf(0.5f)
@@ -132,17 +127,22 @@ class TabYouState(
         }
     }
 
+    val isSplitViewEnabled: Boolean
+        get() = paneCount > 1
+
     val activeWorkspace: WorkspaceProfile
         get() = workspaces.firstOrNull { it.id == activeWorkspaceId } ?: workspaces.first()
 
-    val primaryTab: TabEntry?
-        get() = tabs.firstOrNull { it.id == primaryTabId }
-
-    val secondaryTab: TabEntry?
-        get() = tabs.firstOrNull { it.id == secondaryTabId }
-
     val focusedTab: TabEntry?
-        get() = if (isSplitViewEnabled && activePaneIndex == 1) secondaryTab ?: primaryTab else primaryTab
+        get() {
+            val targetId = paneTabIds.getOrNull(activePaneIndex) ?: paneTabIds.firstOrNull()
+            return tabs.firstOrNull { it.id == targetId } ?: tabs.firstOrNull()
+        }
+
+    fun getPaneTab(index: Int): TabEntry? {
+        val id = paneTabIds.getOrNull(index) ?: return null
+        return tabs.firstOrNull { it.id == id }
+    }
 
     fun ensureInitialTab(initialUrl: String = UrlResolver.DEFAULT_HOME_URL) {
         if (tabs.isEmpty()) {
@@ -158,6 +158,26 @@ class TabYouState(
         } else {
             openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
         }
+    }
+
+    /**
+     * Opens an empty, un-navigated [GeckoSession] for WebExtension `TabDelegate.onNewTab`
+     * so GeckoView itself performs the extension's requested navigation without racing.
+     */
+    fun openBlankSessionForExtension(initialUrl: String): GeckoSession {
+        val ws = activeWorkspace
+        val entry = TabEntry(
+            session = null,
+            initialUrl = initialUrl,
+            workspaceId = ws.id,
+            isPrivate = ws.isPrivate
+        )
+        val session = createAndOpenSession(entry, ws)
+        entry.session = session
+        entry.isSleeping = false
+        tabs.add(entry)
+        assignTabToPane(entry.id, activePaneIndex.coerceIn(0, paneCount - 1))
+        return session
     }
 
     fun openNewTab(
@@ -185,9 +205,8 @@ class TabYouState(
         }
         tabs.add(entry)
 
-        if (makePrimary || primaryTabId == null) {
-            primaryTabId = entry.id
-            activePaneIndex = 0
+        if (makePrimary || paneTabIds.isEmpty()) {
+            assignTabToPane(entry.id, activePaneIndex.coerceIn(0, paneCount - 1))
         }
         return entry
     }
@@ -315,10 +334,40 @@ class TabYouState(
     }
 
     fun openInSplitView(url: String) {
+        if (paneCount < 2) {
+            setSplitPaneCount(2)
+        }
         val created = openNewTab(url, makePrimary = false)
-        secondaryTabId = created.id
-        isSplitViewEnabled = true
+        assignTabToPane(created.id, 1)
         activePaneIndex = 1
+    }
+
+    fun assignTabToPane(tabId: String, paneIndex: Int) {
+        val target = tabs.firstOrNull { it.id == tabId } ?: return
+        if (target.isSleeping || target.session == null) {
+            wakeTab(target)
+        }
+        while (paneTabIds.size <= paneIndex) {
+            paneTabIds.add(tabId)
+        }
+        paneTabIds[paneIndex] = tabId
+        activePaneIndex = paneIndex
+    }
+
+    fun setSplitPaneCount(count: Int) {
+        val clamped = count.coerceIn(1, 4)
+        paneCount = clamped
+        while (paneTabIds.size < clamped) {
+            val unused = tabs.firstOrNull { t -> t.id !in paneTabIds }
+            val nextId = unused?.id ?: openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = false).id
+            paneTabIds.add(nextId)
+        }
+        for (i in 0 until clamped) {
+            getPaneTab(i)?.let { if (it.isSleeping) wakeTab(it) }
+        }
+        if (activePaneIndex >= clamped) {
+            activePaneIndex = clamped - 1
+        }
     }
 
     fun selectTab(tabId: String) {
@@ -328,17 +377,17 @@ class TabYouState(
         }
         activeWorkspaceId = target.workspaceId
 
-        if (isSplitViewEnabled && activePaneIndex == 1 && tabId != primaryTabId) {
-            secondaryTabId = tabId
+        val existingPane = paneTabIds.take(paneCount).indexOf(tabId)
+        if (existingPane >= 0) {
+            activePaneIndex = existingPane
         } else {
-            primaryTabId = tabId
-            activePaneIndex = 0
+            assignTabToPane(tabId, activePaneIndex.coerceIn(0, paneCount - 1))
         }
     }
 
     fun sleepTab(tabId: String) {
         val target = tabs.firstOrNull { it.id == tabId } ?: return
-        if (target.id == primaryTabId || (isSplitViewEnabled && target.id == secondaryTabId)) return
+        if (tabId in paneTabIds.take(paneCount)) return
         extensionManager?.detachSessionConsole(target.id)
         target.session?.close()
         target.session = null
@@ -432,7 +481,7 @@ class TabYouState(
     }
 
     private fun recordHistory(title: String, url: String) {
-        if (url.isBlank() || url.startsWith("about:")) return
+        if (url.isBlank() || url.startsWith("about:") || url.startsWith("tabyou://")) return
         val last = history.firstOrNull()
         if (last != null && last.url == url) return
         history.add(0, HistoryEntry(title = title.ifBlank { url }, url = url))
@@ -443,18 +492,10 @@ class TabYouState(
     }
 
     fun toggleSplitView() {
-        if (isSplitViewEnabled) {
-            isSplitViewEnabled = false
-            activePaneIndex = 0
+        if (paneCount > 1) {
+            setSplitPaneCount(1)
         } else {
-            if (tabs.size < 2) {
-                val created = openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = false)
-                secondaryTabId = created.id
-            } else if (secondaryTabId == null || secondaryTabId == primaryTabId) {
-                secondaryTabId = tabs.firstOrNull { it.id != primaryTabId }?.id
-            }
-            secondaryTab?.let { if (it.isSleeping) wakeTab(it) }
-            isSplitViewEnabled = secondaryTabId != null
+            setSplitPaneCount(2)
         }
     }
 
@@ -467,25 +508,26 @@ class TabYouState(
         removed.session?.close()
 
         if (tabs.isEmpty()) {
+            paneTabIds.clear()
+            paneCount = 1
+            activePaneIndex = 0
             openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
-            isSplitViewEnabled = false
-            secondaryTabId = null
             return
         }
 
-        if (primaryTabId == tabId) {
-            val next = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
-            if (next != null && next.isSleeping) wakeTab(next)
-            primaryTabId = next?.id
-        }
-        if (secondaryTabId == tabId) {
-            val nextSec = tabs.firstOrNull { it.id != primaryTabId }
-            if (nextSec != null && nextSec.isSleeping) wakeTab(nextSec)
-            secondaryTabId = nextSec?.id
-            if (secondaryTabId == null) {
-                isSplitViewEnabled = false
-                activePaneIndex = 0
+        for (i in paneTabIds.indices) {
+            if (paneTabIds[i] == tabId) {
+                val fallback = tabs.firstOrNull { it.id !in paneTabIds }
+                    ?: tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
+                if (fallback != null) {
+                    if (fallback.isSleeping) wakeTab(fallback)
+                    paneTabIds[i] = fallback.id
+                }
             }
+        }
+        if (tabs.size < paneCount) {
+            paneCount = tabs.size.coerceAtLeast(1)
+            activePaneIndex = activePaneIndex.coerceAtMost(paneCount - 1)
         }
     }
 

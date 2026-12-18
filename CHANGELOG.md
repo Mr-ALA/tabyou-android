@@ -3,6 +3,14 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.10] - 2026-12-18
+### Fixed
+- Fixed `WebExtension.TabDelegate.onNewTab` returning a double-loaded session (stops extension post-install pages like AdGuard from getting stuck on "Loading extension..." and re-opening on every launch).
+
+### Added
+- **1–4 Pane Split Grid:** Choose `Single`, `2 Panes (Side-by-Side)`, `3 Panes (1 + 2)`, or `4 Panes (2×2 Grid)` from the Split menu.
+- **Long-Press Tab Menu:** Long-press any sidebar tab to Pin, Sleep, or **Send to Pane 1–4**, with active pane badges on split tabs.
+
 ## [0.0.9] - 2026-12-18
 ### Added
 - **Site Favicons & Real Extension Icons:** `FaviconCache` displays live site favicons in sidebar tabs and the Start Page; extension toolbar buttons render decoded `WebExtension.Action.icon` bitmaps.
