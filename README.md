@@ -1,4 +1,4 @@
-# TabYou — Desktop-Grade Tablet Browser (`v0.0.5`)
+# TabYou — Desktop-Grade Tablet Browser (`v0.0.6`)
 
 > [!NOTE]
 > **Tablet-Only (`arm64-v8a` / Android 12+ / API 31+):** TabYou is built exclusively for Android tablets, foldables, and Desktop Mode / Samsung DeX (`smallestScreenWidthDp >= 600`). It is intentionally blocked on small/phone screens.

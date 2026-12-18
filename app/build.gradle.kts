@@ -12,16 +12,32 @@ android {
         applicationId = "com.mrala.tabyou"
         minSdk = 31
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.0.5"
+        versionCode = 6
+        versionName = "0.0.6"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("TABYOU_KEYSTORE_FILE")
+            if (!ksPath.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("TABYOU_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TABYOU_KEY_ALIAS")
+                keyPassword = System.getenv("TABYOU_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            val relSigning = signingConfigs.getByName("release")
+            if (relSigning.storeFile?.exists() == true) {
+                signingConfig = relSigning
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

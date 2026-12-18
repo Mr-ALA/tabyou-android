@@ -3,6 +3,10 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.6] - 2026-12-18
+### Fixed
+- Configured dedicated release signing keystore (`signingConfigs.release`) and CI secret restoration so GitHub Releases ship a signed, installable `TabYou-v0.0.x.apk` matching `obtainium.json`.
+
 ## [0.0.5] - 2026-12-18
 ### Added
 - Zero-knowledge **Argon2id + AES-256-GCM** encrypted local SAF backup/restore (`.tabyou.enc`).
