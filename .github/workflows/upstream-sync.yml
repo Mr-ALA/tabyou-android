@@ -1,0 +1,40 @@
+name: Upstream GeckoView Sync Check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-geckoview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Latest GeckoView Version
+        id: gv
+        run: |
+          LATEST=$(curl -fsSL "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-omni-arm64-v8a/maven-metadata.xml" \
+            | sed -n 's/.*<release>\(.*\)<\/release>.*/\1/p')
+          CURRENT=$(sed -n 's/^geckoview = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "Current: $CURRENT | Latest: $LATEST"
+
+      - name: Update libs.versions.toml if Newer
+        if: steps.gv.outputs.latest != '' && steps.gv.outputs.latest != steps.gv.outputs.current
+        run: |
+          sed -i "s/^geckoview = \".*\"/geckoview = \"${{ steps.gv.outputs.latest }}\"/" gradle/libs.versions.toml
+
+      - name: Create Pull Request
+        if: steps.gv.outputs.latest != '' && steps.gv.outputs.latest != steps.gv.outputs.current
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(deps): bump geckoview to ${{ steps.gv.outputs.latest }}"
+          title: "chore(deps): update GeckoView to ${{ steps.gv.outputs.latest }}"
+          body: "Automated weekly check detected a newer `geckoview-omni-arm64-v8a` release on Mozilla Maven."
+          branch: deps/geckoview-update

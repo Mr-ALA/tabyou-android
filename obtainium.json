@@ -1,0 +1,11 @@
+{
+  "apps": [
+    {
+      "id": "com.mrala.tabyou",
+      "url": "https://github.com/Mr-ALA/tabyou-android",
+      "author": "Mr-ALA",
+      "name": "TabYou",
+      "additionalSettings": "{\"apkFilterRegEx\":\"TabYou.*\\\\.apk\"}"
+    }
+  ]
+}

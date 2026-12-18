@@ -1,0 +1,35 @@
+package com.mrala.tabyou
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TabYouCoreTest {
+
+    @Test
+    fun tabletGuardRejectsSmallAndNormalScreens() {
+        assertFalse(TabletGuard.isTabletScreen(320))
+        assertFalse(TabletGuard.isTabletScreen(411))
+        assertFalse(TabletGuard.isTabletScreen(599))
+    }
+
+    @Test
+    fun tabletGuardAcceptsTablets() {
+        assertTrue(TabletGuard.isTabletScreen(600))
+        assertTrue(TabletGuard.isTabletScreen(800))
+        assertTrue(TabletGuard.isTabletScreen(1024))
+    }
+
+    @Test
+    fun urlResolverHandlesSchemesHostsAndSearchQueries() {
+        assertEquals(UrlResolver.DEFAULT_HOME_URL, UrlResolver.resolveInputToUrl("   "))
+        assertEquals("https://example.com", UrlResolver.resolveInputToUrl("https://example.com"))
+        assertEquals("https://example.com", UrlResolver.resolveInputToUrl("example.com"))
+        assertEquals("http://localhost:8080", UrlResolver.resolveInputToUrl("localhost:8080"))
+        assertEquals(
+            "https://duckduckgo.com/?q=geckoview+extensions",
+            UrlResolver.resolveInputToUrl("geckoview extensions")
+        )
+    }
+}
