@@ -3,6 +3,10 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.13] - 2026-12-18
+### Fixed
+- Fixed startup crash (`IllegalStateException: Not allowed when automatic font size adjustment is enabled`) caused by calling `setFontSizeFactor()` while `automaticFontSizeAdjustment` was `true`.
+
 ## [0.0.12] - 2026-12-18
 ### Added
 - **Desktop-Style Full Settings Page:** Left category rail (`Appearance`, `On Startup`, `Search Engine`, `Privacy & Security`, `Performance & DLs`, `Backup & Sync`, `Updates & About`).

@@ -14,7 +14,7 @@ class TabYouApp : Application() {
         val settings = GeckoRuntimeSettings.Builder()
             .javaScriptEnabled(true)
             .webFontsEnabled(true)
-            .automaticFontSizeAdjustment(true)
+            .automaticFontSizeAdjustment(false)
             .consoleOutput(BuildConfig.DEBUG)
             .remoteDebuggingEnabled(BuildConfig.DEBUG)
             .contentBlocking(

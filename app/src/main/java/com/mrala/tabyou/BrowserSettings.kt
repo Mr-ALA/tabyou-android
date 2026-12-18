@@ -132,50 +132,61 @@ class BrowserSettingsState(context: Context) {
     fun applyToRuntime(runtime: GeckoRuntime) {
         val s = runtime.settings
 
-        s.setPreferredColorScheme(
-            when (themeMode) {
-                AppThemeMode.DARK -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
-                AppThemeMode.LIGHT -> GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
-                AppThemeMode.SYSTEM -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
-            }
-        )
-        s.setFontSizeFactor(fontSizeFactor.coerceIn(0.7f, 1.8f))
-        s.setJavaScriptEnabled(javaScriptEnabled)
-
-        s.setAllowInsecureConnections(
-            when (httpsOnlyMode) {
-                HttpsOnlyMode.ALWAYS -> GeckoRuntimeSettings.HTTPS_ONLY
-                HttpsOnlyMode.PRIVATE_ONLY -> GeckoRuntimeSettings.HTTPS_ONLY_PRIVATE
-                HttpsOnlyMode.OFF -> GeckoRuntimeSettings.ALLOW_ALL
-            }
-        )
-
-        val dohUri = when (dohPreset) {
-            DohPreset.OFF -> ""
-            DohPreset.CUSTOM -> customDohUri.trim()
-            else -> dohPreset.uri
+        runCatching {
+            s.setPreferredColorScheme(
+                when (themeMode) {
+                    AppThemeMode.DARK -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
+                    AppThemeMode.LIGHT -> GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
+                    AppThemeMode.SYSTEM -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
+                }
+            )
         }
-        if (dohPreset == DohPreset.OFF || dohUri.isBlank()) {
-            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
-        } else {
-            s.setTrustedRecursiveResolverUri(dohUri)
-            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_FIRST)
+        runCatching {
+            s.setAutomaticFontSizeAdjustment(false)
+            s.setFontSizeFactor(fontSizeFactor.coerceIn(0.7f, 1.8f))
+        }
+        runCatching { s.setJavaScriptEnabled(javaScriptEnabled) }
+
+        runCatching {
+            s.setAllowInsecureConnections(
+                when (httpsOnlyMode) {
+                    HttpsOnlyMode.ALWAYS -> GeckoRuntimeSettings.HTTPS_ONLY
+                    HttpsOnlyMode.PRIVATE_ONLY -> GeckoRuntimeSettings.HTTPS_ONLY_PRIVATE
+                    HttpsOnlyMode.OFF -> GeckoRuntimeSettings.ALLOW_ALL
+                }
+            )
         }
 
-        s.contentBlocking.setEnhancedTrackingProtectionLevel(
-            when (trackingLevel) {
-                TrackingLevel.STRICT -> ContentBlocking.EtpLevel.STRICT
-                TrackingLevel.STANDARD -> ContentBlocking.EtpLevel.DEFAULT
-                TrackingLevel.OFF -> ContentBlocking.EtpLevel.NONE
+        runCatching {
+            val dohUri = when (dohPreset) {
+                DohPreset.OFF -> ""
+                DohPreset.CUSTOM -> customDohUri.trim()
+                else -> dohPreset.uri
             }
-        )
-        s.contentBlocking.setCookieBehavior(
-            if (isolateCrossSiteCookies) {
-                ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
+            if (dohPreset == DohPreset.OFF || dohUri.isBlank()) {
+                s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
             } else {
-                ContentBlocking.CookieBehavior.ACCEPT_NON_TRACKERS
+                s.setTrustedRecursiveResolverUri(dohUri)
+                s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_FIRST)
             }
-        )
+        }
+
+        runCatching {
+            s.contentBlocking.setEnhancedTrackingProtectionLevel(
+                when (trackingLevel) {
+                    TrackingLevel.STRICT -> ContentBlocking.EtpLevel.STRICT
+                    TrackingLevel.STANDARD -> ContentBlocking.EtpLevel.DEFAULT
+                    TrackingLevel.OFF -> ContentBlocking.EtpLevel.NONE
+                }
+            )
+            s.contentBlocking.setCookieBehavior(
+                if (isolateCrossSiteCookies) {
+                    ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
+                } else {
+                    ContentBlocking.CookieBehavior.ACCEPT_NON_TRACKERS
+                }
+            )
+        }
     }
 
     fun clearBrowsingData(
