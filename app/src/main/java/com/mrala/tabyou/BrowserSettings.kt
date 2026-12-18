@@ -57,8 +57,22 @@ enum class HttpsOnlyMode(val label: String) {
 enum class DohPreset(val label: String, val uri: String) {
     OFF("Off (System DNS)", ""),
     CLOUDFLARE("Cloudflare (1.1.1.1)", "https://mozilla.cloudflare-dns.com/dns-query"),
-    QUAD9("Quad9 (9.9.9.9)", "https://dns.quad9.net/dns-query"),
+    CLOUDFLARE_MALWARE("Cloudflare Security (1.1.1.2)", "https://security.cloudflare-dns.com/dns-query"),
+    CLOUDFLARE_FAMILY("Cloudflare Family (1.1.1.3)", "https://family.cloudflare-dns.com/dns-query"),
+    QUAD9("Quad9 Malware-Blocking (9.9.9.9)", "https://dns.quad9.net/dns-query"),
+    QUAD9_ECS("Quad9 + ECS (9.9.9.11)", "https://dns11.quad9.net/dns-query"),
+    ADGUARD("AdGuard DNS (Default)", "https://dns.adguard-dns.com/dns-query"),
+    ADGUARD_FAMILY("AdGuard Family", "https://family.adguard-dns.com/dns-query"),
+    MULLVAD("Mullvad DNS (No-Log)", "https://dns.mullvad.net/dns-query"),
+    MULLVAD_ADBLOCK("Mullvad AdBlock", "https://adblock.dns.mullvad.net/dns-query"),
+    NEXTDNS("NextDNS (Public)", "https://dns.nextdns.io"),
+    GOOGLE("Google Public DNS", "https://dns.google/dns-query"),
     CUSTOM("Custom DoH URL", "")
+}
+
+enum class SidebarCollapseMode(val label: String) {
+    HIDDEN("Fully Collapse"),
+    ICON_RAIL("Icons Only (56dp)")
 }
 
 /**
@@ -77,6 +91,10 @@ class BrowserSettingsState(context: Context) {
     )
     var sidebarOnRight by mutableStateOf(prefs.getBoolean("sidebar_on_right", false))
     var compactSidebar by mutableStateOf(prefs.getBoolean("compact_sidebar", false))
+    var autoCollapseSidebar by mutableStateOf(prefs.getBoolean("auto_collapse_sidebar", false))
+    var sidebarCollapseMode by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("sidebar_collapse_mode", null), SidebarCollapseMode.HIDDEN)
+    )
     var showHomeButton by mutableStateOf(prefs.getBoolean("show_home_button", true))
     var fontSizeFactor by mutableFloatStateOf(prefs.getFloat("font_size_factor", 1.0f))
     var webFontsEnabled by mutableStateOf(prefs.getBoolean("web_fonts_enabled", true))
@@ -138,6 +156,8 @@ class BrowserSettingsState(context: Context) {
             .putString("theme_palette", themePalette.name)
             .putBoolean("sidebar_on_right", sidebarOnRight)
             .putBoolean("compact_sidebar", compactSidebar)
+            .putBoolean("auto_collapse_sidebar", autoCollapseSidebar)
+            .putString("sidebar_collapse_mode", sidebarCollapseMode.name)
             .putBoolean("show_home_button", showHomeButton)
             .putFloat("font_size_factor", fontSizeFactor)
             .putBoolean("web_fonts_enabled", webFontsEnabled)

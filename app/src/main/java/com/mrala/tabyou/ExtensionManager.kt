@@ -152,8 +152,25 @@ class ExtensionManager(
 
     fun openOptionsPage(ext: WebExtension): Boolean {
         val optionsUrl = ext.metaData.optionsPageUrl ?: return false
-        onOpenExtensionTab(optionsUrl)
+        val session = onOpenExtensionTab(optionsUrl)
+        session.loadUri(optionsUrl)
         return true
+    }
+
+    fun triggerExtensionAction(
+        extId: String,
+        session: GeckoSession?,
+        fallbackAction: WebExtension.Action
+    ) {
+        val action = getActionForSession(extId, session) ?: fallbackAction
+        action.click()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (activePopupSession == null) {
+                installedExtensions.firstOrNull { it.id == extId }?.let { ext ->
+                    openOptionsPage(ext)
+                }
+            }
+        }, 300L)
     }
 
     fun attachSessionConsole(session: GeckoSession, tabId: String) {

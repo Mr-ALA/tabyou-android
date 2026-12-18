@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.6] - 2026-12-19
+### Added & Fixed
+- **Expanded Secure DNS (DoH) Variations:** Added Cloudflare (`1.1.1.1`, Security `1.1.1.2`, Family `1.1.1.3`), Quad9 (`9.9.9.9`, ECS `9.9.9.11`), AdGuard (`Default`, `Family`), Mullvad (`No-Log`, `AdBlock`), NextDNS, Google Public DNS, and Custom DoH URL.
+- **Custom Auto-Sleep Input:** Replaced fixed chips with a custom numeric minutes field (`0 = Never`).
+- **Extension Options & Top-Bar Click Fix:** Fixed `openOptionsPage()` loading a blank tab (now loads `optionsUrl` directly) and added a smart fallback when an extension icon on the top bar doesn't open a popup.
+- **Sidebar Auto-Collapse & Icons-Only Rail:** Added **Auto-Collapse Sidebar** toggle and **When Sidebar is Collapsed** mode (**Fully Collapse** vs **Icons Only 56dp** rail) in `tabyou://settings`.
+
 ## [0.1.5] - 2026-12-19
 ### Added
 - **Smart Auto-Sleep Timer:** Automatically sleeps inactive tabs after the configured inactivity timeout while preserving pinned tabs, active split panes, and tabs playing audio.

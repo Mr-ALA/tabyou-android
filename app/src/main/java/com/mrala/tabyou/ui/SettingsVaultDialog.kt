@@ -65,6 +65,7 @@ import com.mrala.tabyou.DohPreset
 import com.mrala.tabyou.HttpsOnlyMode
 import com.mrala.tabyou.ReleaseInfo
 import com.mrala.tabyou.SearchEnginePreset
+import com.mrala.tabyou.SidebarCollapseMode
 import com.mrala.tabyou.StartupBehavior
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.ThemePalette
@@ -267,6 +268,31 @@ fun TabYouSettingsPage(
                                 ) {
                                     settings.compactSidebar = it
                                     settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Auto-Collapse Sidebar",
+                                    subtitle = "Collapse the sidebar automatically after selecting or opening a page",
+                                    checked = settings.autoCollapseSidebar
+                                ) {
+                                    settings.autoCollapseSidebar = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text("When Sidebar is Collapsed", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    SidebarCollapseMode.entries.forEach { mode ->
+                                        SelectableChip(
+                                            label = mode.label,
+                                            selected = settings.sidebarCollapseMode == mode,
+                                            onClick = {
+                                                settings.sidebarCollapseMode = mode
+                                                settings.saveAndApply(state.runtime)
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
@@ -568,20 +594,34 @@ fun TabYouSettingsPage(
                                     settings.saveAndApply(state.runtime)
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Text("Auto-Sleep Background Tabs", color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text("Auto-Sleep Background Tabs (minutes, 0 = Never)", color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    listOf(0 to "Never", 15 to "15m", 30 to "30m", 60 to "1h").forEach { (mins, lbl) ->
-                                        SelectableChip(
-                                            label = lbl,
-                                            selected = settings.autoSleepMinutes == mins,
-                                            onClick = {
-                                                settings.autoSleepMinutes = mins
-                                                settings.saveAndApply(state.runtime)
-                                            },
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
+                                var sleepInput by remember(settings.autoSleepMinutes) {
+                                    mutableStateOf(settings.autoSleepMinutes.toString())
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = sleepInput,
+                                        onValueChange = { raw ->
+                                            val digits = raw.filter { it.isDigit() }
+                                            sleepInput = digits
+                                            val parsed = digits.toIntOrNull()?.coerceIn(0, 1440) ?: 0
+                                            settings.autoSleepMinutes = parsed
+                                            settings.saveAndApply(state.runtime)
+                                        },
+                                        label = { Text("Minutes (0 = Never)") },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = if (settings.autoSleepMinutes == 0) "Never" else "${settings.autoSleepMinutes}m",
+                                        color = c.accent,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
                                 }
                             }
                             SettingsCard("Downloads (SAF)") {

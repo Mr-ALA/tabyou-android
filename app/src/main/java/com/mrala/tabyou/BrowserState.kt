@@ -646,6 +646,9 @@ class TabYouState(
 
     fun navigateTab(tab: TabEntry, rawUrl: String) {
         tab.lastActiveAt = System.currentTimeMillis()
+        if (settings?.autoCollapseSidebar == true) {
+            isSidebarVisible = false
+        }
         val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
         val resolved = UrlResolver.resolveInputToUrl(rawUrl, template)
         tab.url = resolved
@@ -802,6 +805,9 @@ class TabYouState(
     fun selectTab(tabId: String) {
         val target = tabs.firstOrNull { it.id == tabId } ?: return
         target.lastActiveAt = System.currentTimeMillis()
+        if (settings?.autoCollapseSidebar == true) {
+            isSidebarVisible = false
+        }
         if (target.isSleeping || target.session == null) {
             wakeTab(target)
         }

@@ -124,6 +124,7 @@ import com.mrala.tabyou.AppThemeMode
 import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
 import com.mrala.tabyou.FaviconCache
+import com.mrala.tabyou.SidebarCollapseMode
 import com.mrala.tabyou.SidebarPanel
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
@@ -363,12 +364,19 @@ private fun TabYouBrowserContent(
                 }
             }
     ) {
+        val showIconRail = !state.isSidebarVisible && state.settings?.sidebarCollapseMode == SidebarCollapseMode.ICON_RAIL
         if (!sidebarOnRight) {
             AnimatedVisibility(visible = state.isSidebarVisible) {
                 VerticalTabSidebar(
                     state = state,
                     onPickDownloadFolder = onPickDownloadFolder,
                     onOpenExtensionsStore = { state.isExtensionsDialogOpen = true }
+                )
+            }
+            AnimatedVisibility(visible = showIconRail) {
+                IconRailSidebar(
+                    state = state,
+                    onExpand = { state.isSidebarVisible = true }
                 )
             }
         }
@@ -425,8 +433,7 @@ private fun TabYouBrowserContent(
                 onToggleConsole = { state.toggleConsoleCurrentTab() },
                 onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
                 onClickExtensionAction = { extId, fallbackAction ->
-                    val sessionAction = extManager?.getActionForSession(extId, focusedTab?.session) ?: fallbackAction
-                    sessionAction.click()
+                    extManager?.triggerExtensionAction(extId, focusedTab?.session, fallbackAction)
                 },
                 onOpenExtensions = { state.isExtensionsDialogOpen = true },
                 onRequestDefaultBrowser = onRequestDefaultBrowser,
@@ -669,12 +676,91 @@ private fun TabYouBrowserContent(
         }
 
         if (sidebarOnRight) {
+            AnimatedVisibility(visible = showIconRail) {
+                IconRailSidebar(
+                    state = state,
+                    onExpand = { state.isSidebarVisible = true }
+                )
+            }
             AnimatedVisibility(visible = state.isSidebarVisible) {
                 VerticalTabSidebar(
                     state = state,
                     onPickDownloadFolder = onPickDownloadFolder,
                     onOpenExtensionsStore = { state.isExtensionsDialogOpen = true }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IconRailSidebar(
+    state: TabYouState,
+    onExpand: () -> Unit
+) {
+    val c = LocalTabYouColors.current
+    Column(
+        modifier = Modifier
+            .width(56.dp)
+            .fillMaxHeight()
+            .background(c.bgSidebar)
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        IconButton(onClick = onExpand, modifier = Modifier.size(36.dp)) {
+            Icon(Icons.Default.Menu, contentDescription = "Expand Sidebar", tint = c.textPrimary, modifier = Modifier.size(18.dp))
+        }
+        IconButton(
+            onClick = { state.openNewTab() },
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(c.bgSurface)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "New Tab", tint = c.accent, modifier = Modifier.size(18.dp))
+        }
+        HorizontalDivider(color = c.divider)
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            items(state.tabs, key = { "rail-${it.id}" }) { tab ->
+                val active = state.focusedTab?.id == tab.id
+                val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (active) c.bgSurfaceHover else Color.Transparent)
+                        .border(
+                            width = if (active) 1.dp else 0.dp,
+                            color = if (active) c.accent else Color.Transparent,
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        .clickable { state.selectTab(tab.id) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (favicon != null) {
+                        Image(
+                            bitmap = favicon,
+                            contentDescription = tab.title,
+                            modifier = Modifier.size(18.dp).clip(RoundedCornerShape(4.dp))
+                        )
+                    } else {
+                        Icon(
+                            imageVector = when {
+                                tab.url == UrlResolver.SETTINGS_URL -> Icons.Default.Settings
+                                tab.isSleeping -> Icons.Default.Bedtime
+                                else -> Icons.Default.Public
+                            },
+                            contentDescription = tab.title,
+                            tint = if (active) c.accent else c.textSecondary,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                }
             }
         }
     }
