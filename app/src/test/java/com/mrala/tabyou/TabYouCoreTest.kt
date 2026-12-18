@@ -115,4 +115,20 @@ class TabYouCoreTest {
         assertEquals(null, FaviconCache.extractHost("tabyou://start"))
         assertEquals(null, FaviconCache.extractHost("about:config"))
     }
+
+    @Test
+    fun browserSettingsEnumFallbackHandlesInvalidValues() {
+        assertEquals(
+            AppThemeMode.LIGHT,
+            BrowserSettingsState.enumValueOfOrDefault("LIGHT", AppThemeMode.DARK)
+        )
+        assertEquals(
+            AppThemeMode.DARK,
+            BrowserSettingsState.enumValueOfOrDefault("INVALID", AppThemeMode.DARK)
+        )
+        assertEquals(
+            HttpsOnlyMode.PRIVATE_ONLY,
+            BrowserSettingsState.enumValueOfOrDefault(null, HttpsOnlyMode.PRIVATE_ONLY)
+        )
+    }
 }

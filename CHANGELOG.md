@@ -3,6 +3,13 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.12] - 2026-12-18
+### Added
+- **Desktop-Style Full Settings Page:** Left category rail (`Appearance`, `On Startup`, `Search Engine`, `Privacy & Security`, `Performance & DLs`, `Backup & Sync`, `Updates & About`).
+- **Appearance & Layout:** Theme mode (`Dark`/`Light`/`System`), Left/Right sidebar docking, optional Home button, and live Page Font Scale slider.
+- **Startup & Search:** `Open Start Page`, `Continue where you left off` (session restore), `Custom URL`, and Search Engine preset/custom template picker.
+- **Privacy & Performance:** Live Tracking Protection (`Strict`/`Standard`/`Off`), Total Cookie Protection, HTTPS-Only mode, Secure DNS (DoH presets + custom), JavaScript toggle, Clear Browsing Data (`Cookies`/`Cache`/`History`), Desktop/Mobile UA toggle, and Auto-Sleep timeout.
+
 ## [0.0.11] - 2026-12-18
 ### Fixed
 - **Clickable Split-View Panes:** Attached `ACTION_DOWN` touch listener directly on `GeckoView` so tapping inside any pane focuses it and updates the URL bar immediately.

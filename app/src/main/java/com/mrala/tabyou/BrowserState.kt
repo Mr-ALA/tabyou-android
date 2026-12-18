@@ -85,8 +85,9 @@ class TabEntry(
  * Coordinates open tabs, 1-4 pane Split Grid, isolated workspaces, sleeping tabs, bookmarks, history, and userscripts.
  */
 class TabYouState(
-    private val runtime: GeckoRuntime,
+    val runtime: GeckoRuntime,
     private val storage: WorkspaceStorage? = null,
+    val settings: BrowserSettingsState? = null,
     val extensionManager: ExtensionManager? = null,
     val downloadManager: DownloadManagerHelper? = null
 ) {
@@ -144,10 +145,33 @@ class TabYouState(
         return tabs.firstOrNull { it.id == id }
     }
 
-    fun ensureInitialTab(initialUrl: String = UrlResolver.DEFAULT_HOME_URL) {
-        if (tabs.isEmpty()) {
-            openNewTab(initialUrl, makePrimary = true)
+    fun ensureInitialTab(incomingUrl: String? = null) {
+        if (tabs.isNotEmpty()) return
+        if (!incomingUrl.isNullOrBlank()) {
+            openNewTab(incomingUrl, makePrimary = true)
+            return
         }
+        val s = settings
+        when (s?.startupBehavior) {
+            StartupBehavior.CONTINUE_SESSION -> {
+                val saved = s.loadLastSessionUrls()
+                if (saved.isNotEmpty()) {
+                    saved.forEachIndexed { idx, u -> openNewTab(u, makePrimary = idx == 0) }
+                } else {
+                    openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+                }
+            }
+            StartupBehavior.CUSTOM_URL -> {
+                val custom = s.startupCustomUrl.ifBlank { UrlResolver.DEFAULT_HOME_URL }
+                openNewTab(UrlResolver.resolveInputToUrl(custom, s.activeSearchTemplate), makePrimary = true)
+            }
+            else -> openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+        }
+    }
+
+    fun persistSessionUrls() {
+        val urls = tabs.filter { !it.isPrivate }.map { it.url }
+        settings?.saveLastSessionUrls(urls)
     }
 
     fun switchWorkspace(workspaceId: String) {
@@ -212,14 +236,21 @@ class TabYouState(
     }
 
     private fun createAndOpenSession(entry: TabEntry, workspace: WorkspaceProfile): GeckoSession {
-        val settings = GeckoSessionSettings.Builder()
-            .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
-            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
-            .useTrackingProtection(true)
+        val useDesktopUa = settings?.desktopUserAgent ?: true
+        val geckoSettings = GeckoSessionSettings.Builder()
+            .userAgentMode(
+                if (useDesktopUa) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+                else GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+            )
+            .viewportMode(
+                if (useDesktopUa) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
+                else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
+            )
+            .useTrackingProtection((settings?.trackingLevel ?: TrackingLevel.STRICT) != TrackingLevel.OFF)
             .usePrivateMode(workspace.isPrivate)
             .contextId(workspace.contextId)
             .build()
-        val session = GeckoSession(settings)
+        val session = GeckoSession(geckoSettings)
 
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(
@@ -323,7 +354,8 @@ class TabYouState(
     }
 
     fun navigateTab(tab: TabEntry, rawUrl: String) {
-        val resolved = UrlResolver.resolveInputToUrl(rawUrl)
+        val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
+        val resolved = UrlResolver.resolveInputToUrl(rawUrl, template)
         tab.url = resolved
         if (resolved == UrlResolver.DEFAULT_HOME_URL) {
             tab.title = if (tab.isPrivate) "Private Start" else "Start Page"

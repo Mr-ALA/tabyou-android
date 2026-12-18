@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private lateinit var tabState: TabYouState
+    private lateinit var settingsState: BrowserSettingsState
     private lateinit var downloadManager: DownloadManagerHelper
     private lateinit var vaultManager: VaultSyncManager
     private lateinit var appUpdater: AppUpdater
@@ -92,6 +93,7 @@ class MainActivity : ComponentActivity() {
 
         val runtime = (application as TabYouApp).geckoRuntime
         val storage = WorkspaceStorage(applicationContext)
+        settingsState = BrowserSettingsState(applicationContext).also { it.applyToRuntime(runtime) }
         downloadManager = DownloadManagerHelper(applicationContext, storage)
         vaultManager = VaultSyncManager(applicationContext, storage)
         appUpdater = AppUpdater(applicationContext)
@@ -100,12 +102,12 @@ class MainActivity : ComponentActivity() {
         extManager = ExtensionManager(runtime, storage) { url ->
             tabState.openBlankSessionForExtension(url)
         }
-        tabState = TabYouState(runtime, storage, extManager, downloadManager)
+        tabState = TabYouState(runtime, storage, settingsState, extManager, downloadManager)
         extManager.initialize()
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
 
         val incomingUrl = extractIncomingUrl(intent)
-        tabState.ensureInitialTab(incomingUrl ?: UrlResolver.DEFAULT_HOME_URL)
+        tabState.ensureInitialTab(incomingUrl)
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
@@ -156,6 +158,13 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (::tabState.isInitialized) {
             isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::tabState.isInitialized) {
+            tabState.persistSessionUrls()
         }
     }
 

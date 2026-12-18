@@ -1,0 +1,224 @@
+package com.mrala.tabyou
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import org.json.JSONArray
+import org.mozilla.geckoview.ContentBlocking
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoRuntimeSettings
+import org.mozilla.geckoview.StorageController
+
+enum class AppThemeMode(val label: String) {
+    DARK("Dark"),
+    LIGHT("Light"),
+    SYSTEM("System")
+}
+
+enum class StartupBehavior(val label: String) {
+    START_PAGE("Open Start Page"),
+    CONTINUE_SESSION("Continue where you left off"),
+    CUSTOM_URL("Open a specific page")
+}
+
+enum class SearchEnginePreset(val label: String, val template: String) {
+    DUCKDUCKGO("DuckDuckGo", "https://duckduckgo.com/?q=%s"),
+    GOOGLE("Google", "https://www.google.com/search?q=%s"),
+    STARTPAGE("Startpage", "https://www.startpage.com/sp/search?query=%s"),
+    BRAVE("Brave Search", "https://search.brave.com/search?q=%s"),
+    WIKIPEDIA("Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search=%s"),
+    CUSTOM("Custom URL", "https://duckduckgo.com/?q=%s")
+}
+
+enum class TrackingLevel(val label: String) {
+    STRICT("Strict"),
+    STANDARD("Standard"),
+    OFF("Off")
+}
+
+enum class HttpsOnlyMode(val label: String) {
+    ALWAYS("Always"),
+    PRIVATE_ONLY("Private Tabs Only"),
+    OFF("Off")
+}
+
+enum class DohPreset(val label: String, val uri: String) {
+    OFF("Off (System DNS)", ""),
+    CLOUDFLARE("Cloudflare (1.1.1.1)", "https://mozilla.cloudflare-dns.com/dns-query"),
+    QUAD9("Quad9 (9.9.9.9)", "https://dns.quad9.net/dns-query"),
+    CUSTOM("Custom DoH URL", "")
+}
+
+/**
+ * Reactive, persisted browser settings matching Chrome/Brave Desktop categories,
+ * applied live to [GeckoRuntimeSettings].
+ */
+class BrowserSettingsState(context: Context) {
+    private val prefs = context.getSharedPreferences("tabyou_settings", Context.MODE_PRIVATE)
+
+    // Appearance
+    var themeMode by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("theme_mode", null), AppThemeMode.DARK)
+    )
+    var sidebarOnRight by mutableStateOf(prefs.getBoolean("sidebar_on_right", false))
+    var showHomeButton by mutableStateOf(prefs.getBoolean("show_home_button", true))
+    var fontSizeFactor by mutableFloatStateOf(prefs.getFloat("font_size_factor", 1.0f))
+
+    // On Startup
+    var startupBehavior by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("startup_behavior", null), StartupBehavior.START_PAGE)
+    )
+    var startupCustomUrl by mutableStateOf(prefs.getString("startup_custom_url", "https://github.com/") ?: "https://github.com/")
+
+    // Search Engine
+    var searchEnginePreset by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("search_preset", null), SearchEnginePreset.DUCKDUCKGO)
+    )
+    var customSearchTemplate by mutableStateOf(
+        prefs.getString("custom_search_template", "https://duckduckgo.com/?q=%s") ?: "https://duckduckgo.com/?q=%s"
+    )
+
+    // Privacy & Security
+    var trackingLevel by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("tracking_level", null), TrackingLevel.STRICT)
+    )
+    var isolateCrossSiteCookies by mutableStateOf(prefs.getBoolean("isolate_cookies", true))
+    var httpsOnlyMode by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("https_only", null), HttpsOnlyMode.PRIVATE_ONLY)
+    )
+    var dohPreset by mutableStateOf(
+        enumValueOfOrDefault(prefs.getString("doh_preset", null), DohPreset.OFF)
+    )
+    var customDohUri by mutableStateOf(prefs.getString("custom_doh_uri", "") ?: "")
+    var javaScriptEnabled by mutableStateOf(prefs.getBoolean("js_enabled", true))
+
+    // Performance & Input
+    var desktopUserAgent by mutableStateOf(prefs.getBoolean("desktop_ua", true))
+    var autoSleepMinutes by mutableIntStateOf(prefs.getInt("auto_sleep_minutes", 30))
+
+    val activeSearchTemplate: String
+        get() = if (searchEnginePreset == SearchEnginePreset.CUSTOM) {
+            customSearchTemplate.ifBlank { UrlResolver.DEFAULT_SEARCH_TEMPLATE }
+        } else {
+            searchEnginePreset.template
+        }
+
+    fun saveAndApply(runtime: GeckoRuntime) {
+        prefs.edit()
+            .putString("theme_mode", themeMode.name)
+            .putBoolean("sidebar_on_right", sidebarOnRight)
+            .putBoolean("show_home_button", showHomeButton)
+            .putFloat("font_size_factor", fontSizeFactor)
+            .putString("startup_behavior", startupBehavior.name)
+            .putString("startup_custom_url", startupCustomUrl)
+            .putString("search_preset", searchEnginePreset.name)
+            .putString("custom_search_template", customSearchTemplate)
+            .putString("tracking_level", trackingLevel.name)
+            .putBoolean("isolate_cookies", isolateCrossSiteCookies)
+            .putString("https_only", httpsOnlyMode.name)
+            .putString("doh_preset", dohPreset.name)
+            .putString("custom_doh_uri", customDohUri)
+            .putBoolean("js_enabled", javaScriptEnabled)
+            .putBoolean("desktop_ua", desktopUserAgent)
+            .putInt("auto_sleep_minutes", autoSleepMinutes)
+            .apply()
+
+        applyToRuntime(runtime)
+    }
+
+    fun applyToRuntime(runtime: GeckoRuntime) {
+        val s = runtime.settings
+
+        s.setPreferredColorScheme(
+            when (themeMode) {
+                AppThemeMode.DARK -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
+                AppThemeMode.LIGHT -> GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
+                AppThemeMode.SYSTEM -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
+            }
+        )
+        s.setFontSizeFactor(fontSizeFactor.coerceIn(0.7f, 1.8f))
+        s.setJavaScriptEnabled(javaScriptEnabled)
+
+        s.setAllowInsecureConnections(
+            when (httpsOnlyMode) {
+                HttpsOnlyMode.ALWAYS -> GeckoRuntimeSettings.HTTPS_ONLY
+                HttpsOnlyMode.PRIVATE_ONLY -> GeckoRuntimeSettings.HTTPS_ONLY_PRIVATE
+                HttpsOnlyMode.OFF -> GeckoRuntimeSettings.ALLOW_ALL
+            }
+        )
+
+        val dohUri = when (dohPreset) {
+            DohPreset.OFF -> ""
+            DohPreset.CUSTOM -> customDohUri.trim()
+            else -> dohPreset.uri
+        }
+        if (dohPreset == DohPreset.OFF || dohUri.isBlank()) {
+            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
+        } else {
+            s.setTrustedRecursiveResolverUri(dohUri)
+            s.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_FIRST)
+        }
+
+        s.contentBlocking.setEnhancedTrackingProtectionLevel(
+            when (trackingLevel) {
+                TrackingLevel.STRICT -> ContentBlocking.EtpLevel.STRICT
+                TrackingLevel.STANDARD -> ContentBlocking.EtpLevel.DEFAULT
+                TrackingLevel.OFF -> ContentBlocking.EtpLevel.NONE
+            }
+        )
+        s.contentBlocking.setCookieBehavior(
+            if (isolateCrossSiteCookies) {
+                ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
+            } else {
+                ContentBlocking.CookieBehavior.ACCEPT_NON_TRACKERS
+            }
+        )
+    }
+
+    fun clearBrowsingData(
+        runtime: GeckoRuntime,
+        clearCookies: Boolean,
+        clearCache: Boolean,
+        clearSiteData: Boolean,
+        onComplete: () -> Unit
+    ) {
+        var flags = 0L
+        if (clearCookies) flags = flags or StorageController.ClearFlags.COOKIES
+        if (clearCache) flags = flags or StorageController.ClearFlags.ALL_CACHES
+        if (clearSiteData) flags = flags or StorageController.ClearFlags.SITE_DATA
+        if (flags == 0L) {
+            onComplete()
+            return
+        }
+        runtime.storageController.clearData(flags).accept({ onComplete() }, { onComplete() })
+    }
+
+    fun saveLastSessionUrls(urls: List<String>) {
+        val arr = JSONArray()
+        urls.filter { it.isNotBlank() }.take(20).forEach { arr.put(it) }
+        prefs.edit().putString("last_session_urls", arr.toString()).apply()
+    }
+
+    fun loadLastSessionUrls(): List<String> {
+        val raw = prefs.getString("last_session_urls", null) ?: return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val u = arr.optString(i, "")
+                    if (u.isNotBlank()) add(u)
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    companion object {
+        inline fun <reified T : Enum<T>> enumValueOfOrDefault(name: String?, default: T): T {
+            if (name.isNullOrBlank()) return default
+            return runCatching { enumValueOf<T>(name) }.getOrDefault(default)
+        }
+    }
+}

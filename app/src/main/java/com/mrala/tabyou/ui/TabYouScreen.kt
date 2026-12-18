@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
@@ -198,6 +199,7 @@ fun TabYouBrowserScreen(
             appUpdater = appUpdater,
             onExportSaf = onExportVaultSaf,
             onImportSaf = onImportVaultSaf,
+            onPickDownloadFolder = onPickDownloadFolder,
             onDismiss = { state.isSettingsDialogOpen = false }
         )
     }
@@ -211,6 +213,9 @@ fun TabYouBrowserScreen(
             onDismiss = { state.pendingContextMenu = null }
         )
     }
+
+    val sidebarOnRight = state.settings?.sidebarOnRight == true
+    val showHomeButton = state.settings?.showHomeButton != false
 
     Row(
         modifier = modifier
@@ -259,12 +264,14 @@ fun TabYouBrowserScreen(
                 }
             }
     ) {
-        AnimatedVisibility(visible = state.isSidebarVisible) {
-            VerticalTabSidebar(
-                state = state,
-                onPickDownloadFolder = onPickDownloadFolder,
-                onOpenExtensionsStore = { state.isExtensionsDialogOpen = true }
-            )
+        if (!sidebarOnRight) {
+            AnimatedVisibility(visible = state.isSidebarVisible) {
+                VerticalTabSidebar(
+                    state = state,
+                    onPickDownloadFolder = onPickDownloadFolder,
+                    onOpenExtensionsStore = { state.isExtensionsDialogOpen = true }
+                )
+            }
         }
 
         Column(
@@ -272,8 +279,8 @@ fun TabYouBrowserScreen(
                 .weight(1f)
                 .fillMaxHeight()
                 .padding(
-                    start = if (state.isSidebarVisible) 4.dp else 8.dp,
-                    end = 8.dp,
+                    start = if (!sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
+                    end = if (sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
                     bottom = 8.dp
                 )
         ) {
@@ -281,6 +288,7 @@ fun TabYouBrowserScreen(
                 focusedTab = focusedTab,
                 addressText = addressText,
                 isSidebarVisible = state.isSidebarVisible,
+                showHomeButton = showHomeButton,
                 paneCount = state.paneCount,
                 isBookmarked = state.isCurrentPageBookmarked(),
                 isDefaultBrowser = isDefaultBrowser,
@@ -303,6 +311,9 @@ fun TabYouBrowserScreen(
                     } else {
                         focusedTab?.session?.reload()
                     }
+                },
+                onHome = {
+                    focusedTab?.let { state.navigateTab(it, UrlResolver.DEFAULT_HOME_URL) }
                 },
                 onToggleBookmark = { state.toggleBookmarkCurrent() },
                 onOpenCommandPalette = { state.isCommandPaletteOpen = true },
@@ -477,6 +488,16 @@ fun TabYouBrowserScreen(
                         )
                     }
                 }
+            }
+        }
+
+        if (sidebarOnRight) {
+            AnimatedVisibility(visible = state.isSidebarVisible) {
+                VerticalTabSidebar(
+                    state = state,
+                    onPickDownloadFolder = onPickDownloadFolder,
+                    onOpenExtensionsStore = { state.isExtensionsDialogOpen = true }
+                )
             }
         }
     }
@@ -1002,6 +1023,7 @@ private fun TopCommandBar(
     focusedTab: TabEntry?,
     addressText: String,
     isSidebarVisible: Boolean,
+    showHomeButton: Boolean,
     paneCount: Int,
     isBookmarked: Boolean,
     isDefaultBrowser: Boolean,
@@ -1014,6 +1036,7 @@ private fun TopCommandBar(
     onBack: () -> Unit,
     onForward: () -> Unit,
     onReloadOrStop: () -> Unit,
+    onHome: () -> Unit,
     onToggleBookmark: () -> Unit,
     onOpenCommandPalette: () -> Unit,
     onToggleReader: () -> Unit,
@@ -1065,6 +1088,16 @@ private fun TopCommandBar(
                 tint = TextSecondary,
                 modifier = Modifier.size(19.dp)
             )
+        }
+        if (showHomeButton) {
+            IconButton(onClick = onHome, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = "Home",
+                    tint = TextSecondary,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(6.dp))
