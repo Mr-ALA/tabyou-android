@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.7] - 2026-12-19
+### Fixed
+- **Collapsed Icon Rail:** Removed the duplicated hamburger icon from `IconRailSidebar` (since the top bar already provides the sidebar toggle).
+
 ## [0.1.6] - 2026-12-19
 ### Added & Fixed
 - **Expanded Secure DNS (DoH) Variations:** Added Cloudflare (`1.1.1.1`, Security `1.1.1.2`, Family `1.1.1.3`), Quad9 (`9.9.9.9`, ECS `9.9.9.11`), AdGuard (`Default`, `Family`), Mullvad (`No-Log`, `AdBlock`), NextDNS, Google Public DNS, and Custom DoH URL.

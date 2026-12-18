@@ -374,10 +374,7 @@ private fun TabYouBrowserContent(
                 )
             }
             AnimatedVisibility(visible = showIconRail) {
-                IconRailSidebar(
-                    state = state,
-                    onExpand = { state.isSidebarVisible = true }
-                )
+                IconRailSidebar(state = state)
             }
         }
 
@@ -677,10 +674,7 @@ private fun TabYouBrowserContent(
 
         if (sidebarOnRight) {
             AnimatedVisibility(visible = showIconRail) {
-                IconRailSidebar(
-                    state = state,
-                    onExpand = { state.isSidebarVisible = true }
-                )
+                IconRailSidebar(state = state)
             }
             AnimatedVisibility(visible = state.isSidebarVisible) {
                 VerticalTabSidebar(
@@ -695,8 +689,7 @@ private fun TabYouBrowserContent(
 
 @Composable
 private fun IconRailSidebar(
-    state: TabYouState,
-    onExpand: () -> Unit
+    state: TabYouState
 ) {
     val c = LocalTabYouColors.current
     Column(
@@ -708,9 +701,6 @@ private fun IconRailSidebar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        IconButton(onClick = onExpand, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Default.Menu, contentDescription = "Expand Sidebar", tint = c.textPrimary, modifier = Modifier.size(18.dp))
-        }
         IconButton(
             onClick = { state.openNewTab() },
             modifier = Modifier
