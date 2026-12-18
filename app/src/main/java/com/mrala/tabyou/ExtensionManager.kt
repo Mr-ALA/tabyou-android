@@ -50,6 +50,7 @@ class ExtensionManager(
 
     val installedExtensions = mutableStateListOf<WebExtension>()
     val extensionActions = mutableStateMapOf<String, WebExtension.Action>()
+    val sessionActions = mutableStateMapOf<GeckoSession, Map<String, WebExtension.Action>>()
     val extensionIcons = mutableStateMapOf<String, ImageBitmap>()
 
     var consoleExtension by mutableStateOf<WebExtension?>(null)
@@ -57,9 +58,11 @@ class ExtensionManager(
 
     var pendingInstallPrompt by mutableStateOf<PendingExtensionInstall?>(null)
     var activePopupSession by mutableStateOf<GeckoSession?>(null)
+    var activePopupTitle by mutableStateOf("Extension")
     var statusMessage by mutableStateOf<String?>(null)
 
     private val consolePorts = mutableMapOf<String, WebExtension.Port>()
+    private val activeSessions = mutableMapOf<String, GeckoSession>()
 
     fun initialize() {
         val controller = runtime.webExtensionController
@@ -96,6 +99,9 @@ class ExtensionManager(
             list?.filter { it.id != CONSOLE_EXT_ID }?.forEach { ext ->
                 attachDelegates(ext)
                 installedExtensions.add(ext)
+            }
+            activeSessions.values.forEach { session ->
+                attachExtensionsToSession(session)
             }
         }, {})
     }
@@ -140,7 +146,19 @@ class ExtensionManager(
         activePopupSession = null
     }
 
+    fun getActionForSession(extId: String, session: GeckoSession?): WebExtension.Action? {
+        return session?.let { sessionActions[it]?.get(extId) } ?: extensionActions[extId]
+    }
+
+    fun openOptionsPage(ext: WebExtension): Boolean {
+        val optionsUrl = ext.metaData.optionsPageUrl ?: return false
+        onOpenExtensionTab(optionsUrl)
+        return true
+    }
+
     fun attachSessionConsole(session: GeckoSession, tabId: String) {
+        activeSessions[tabId] = session
+        attachExtensionsToSession(session)
         val ext = consoleExtension ?: return
         session.webExtensionController.setMessageDelegate(
             ext,
@@ -162,6 +180,16 @@ class ExtensionManager(
 
     fun detachSessionConsole(tabId: String) {
         consolePorts.remove(tabId)
+        val removed = activeSessions.remove(tabId)
+        if (removed != null) {
+            sessionActions.remove(removed)
+        }
+    }
+
+    private fun attachExtensionsToSession(session: GeckoSession) {
+        installedExtensions.forEach { ext ->
+            session.webExtensionController.setActionDelegate(ext, makeActionDelegate(session))
+        }
     }
 
     fun toggleConsoleForTab(tabId: String): Boolean {
@@ -188,13 +216,18 @@ class ExtensionManager(
         return true
     }
 
-    private fun attachDelegates(ext: WebExtension) {
-        ext.setActionDelegate(object : WebExtension.ActionDelegate {
+    private fun makeActionDelegate(targetSession: GeckoSession?): WebExtension.ActionDelegate {
+        return object : WebExtension.ActionDelegate {
             override fun onBrowserAction(
                 extension: WebExtension,
                 session: GeckoSession?,
                 action: WebExtension.Action
             ) {
+                if (targetSession != null) {
+                    val map = sessionActions[targetSession]?.toMutableMap() ?: mutableMapOf()
+                    map[extension.id] = action
+                    sessionActions[targetSession] = map
+                }
                 extensionActions[extension.id] = action
                 action.icon?.getBitmap(48)?.accept({ bmp ->
                     if (bmp != null) extensionIcons[extension.id] = bmp.asImageBitmap()
@@ -206,6 +239,11 @@ class ExtensionManager(
                 session: GeckoSession?,
                 action: WebExtension.Action
             ) {
+                if (targetSession != null) {
+                    val map = sessionActions[targetSession]?.toMutableMap() ?: mutableMapOf()
+                    map[extension.id] = action
+                    sessionActions[targetSession] = map
+                }
                 extensionActions[extension.id] = action
                 action.icon?.getBitmap(48)?.accept({ bmp ->
                     if (bmp != null) extensionIcons[extension.id] = bmp.asImageBitmap()
@@ -216,16 +254,20 @@ class ExtensionManager(
                 extension: WebExtension,
                 action: WebExtension.Action
             ): GeckoResult<GeckoSession> {
-                return openPopupSession()
+                return openPopupSession(extension.metaData.name ?: "Extension")
             }
 
             override fun onOpenPopup(
                 extension: WebExtension,
                 action: WebExtension.Action
             ): GeckoResult<GeckoSession> {
-                return openPopupSession()
+                return openPopupSession(extension.metaData.name ?: "Extension")
             }
-        })
+        }
+    }
+
+    private fun attachDelegates(ext: WebExtension) {
+        ext.setActionDelegate(makeActionDelegate(null))
 
         ext.setTabDelegate(object : WebExtension.TabDelegate {
             override fun onNewTab(
@@ -246,9 +288,16 @@ class ExtensionManager(
         })
     }
 
-    private fun openPopupSession(): GeckoResult<GeckoSession> {
+    private fun openPopupSession(title: String = "Extension"): GeckoResult<GeckoSession> {
         activePopupSession?.close()
+        activePopupTitle = title
         val popupSession = GeckoSession()
+        popupSession.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession> {
+                closePopup()
+                return GeckoResult.fromValue(onOpenExtensionTab(uri))
+            }
+        }
         popupSession.open(runtime)
         activePopupSession = popupSession
         return GeckoResult.fromValue(popupSession)

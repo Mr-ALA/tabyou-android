@@ -624,6 +624,33 @@ class TabYouState(
         }
     }
 
+    fun renameGroup(groupId: String, newName: String) {
+        val trimmed = newName.trim()
+        if (trimmed.isEmpty()) return
+        groups.firstOrNull { it.id == groupId }?.let {
+            it.name = trimmed
+        }
+    }
+
+    fun ungroupTabs(groupId: String) {
+        tabs.filter { it.groupId == groupId }.forEach { it.groupId = null }
+        groups.removeAll { it.id == groupId }
+    }
+
+    fun deleteGroup(groupId: String) {
+        val groupTabs = tabs.filter { it.groupId == groupId }.toList()
+        groupTabs.forEach { closeTab(it.id) }
+        groups.removeAll { it.id == groupId }
+    }
+
+    fun moveTabToGroup(tabId: String, groupId: String?) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        if (tab.isPinned && groupId != null) {
+            tab.isPinned = false
+        }
+        tab.groupId = groupId
+    }
+
     fun isCurrentPageBookmarked(): Boolean {
         val currentUrl = focusedTab?.url ?: return false
         return bookmarks.any { it.url == currentUrl }

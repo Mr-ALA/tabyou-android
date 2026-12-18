@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -101,6 +102,7 @@ fun InstallExtensionDialog(
 @Composable
 fun ExtensionPopupDialog(
     session: GeckoSession,
+    title: String = "Extension",
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
@@ -109,17 +111,41 @@ fun ExtensionPopupDialog(
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .width(420.dp)
-                .height(520.dp)
+                .height(540.dp)
                 .border(1.dp, Color(0xFF2B3142), RoundedCornerShape(14.dp))
         ) {
-            AndroidView(
-                factory = { context ->
-                    GeckoView(context).apply { setSession(session) }
-                },
-                update = { view ->
-                    if (view.session !== session) view.setSession(session)
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF1E2230))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onDismiss) {
+                        Text("Close", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                    }
                 }
-            )
+                AndroidView(
+                    factory = { context ->
+                        GeckoView(context).apply { setSession(session) }
+                    },
+                    update = { view ->
+                        if (view.session !== session) view.setSession(session)
+                    },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                )
+            }
         }
     }
 }
@@ -203,13 +229,22 @@ fun ExtensionsManagerDialog(
                                         fontSize = 11.sp
                                     )
                                 }
+                                if (ext.metaData.optionsPageUrl != null) {
+                                    TextButton(onClick = {
+                                        if (extensionManager.openOptionsPage(ext)) {
+                                            onDismiss()
+                                        }
+                                    }) {
+                                        Text("Options", color = Color(0xFF60A5FA), fontSize = 12.sp)
+                                    }
+                                }
                                 Switch(
                                     checked = ext.metaData.enabled,
                                     onCheckedChange = { enabled ->
                                         extensionManager.setExtensionEnabled(ext, enabled)
                                     }
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
                                 TextButton(onClick = { extensionManager.uninstallExtension(ext) }) {
                                     Text("Remove", color = Color(0xFFF87171), fontSize = 12.sp)
                                 }

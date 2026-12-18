@@ -67,6 +67,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Splitscreen
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -74,8 +75,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -188,8 +191,26 @@ private fun TabYouBrowserContent(
     val focusedTab = state.focusedTab
     val focusManager = LocalFocusManager.current
     val addressFocusRequester = remember { FocusRequester() }
+    val findFocusRequester = remember { FocusRequester() }
     var addressText by remember(focusedTab?.id, focusedTab?.url) {
         mutableStateOf(focusedTab?.url.orEmpty())
+    }
+    var isFindBarOpen by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var findStatus by remember { mutableStateOf("") }
+
+    fun runFind(query: String, flags: Int) {
+        val session = focusedTab?.session ?: return
+        if (query.isBlank()) {
+            session.finder.clear()
+            findStatus = ""
+            return
+        }
+        session.finder.find(query, flags).accept({ res ->
+            if (res != null) {
+                findStatus = if (res.total > 0) "${res.current}/${res.total}" else "0/0"
+            }
+        }, {})
     }
 
     val paneBounds = remember { mutableStateMapOf<Int, Rect>() }
@@ -225,6 +246,7 @@ private fun TabYouBrowserContent(
     extManager?.activePopupSession?.let { popupSession ->
         ExtensionPopupDialog(
             session = popupSession,
+            title = extManager.activePopupTitle,
             onDismiss = { extManager.closePopup() }
         )
     }
@@ -298,8 +320,25 @@ private fun TabYouBrowserContent(
                             state.toggleBookmarkCurrent()
                             true
                         }
+                        event.key == Key.F -> {
+                            isFindBarOpen = true
+                            true
+                        }
+                        event.key == Key.R -> {
+                            state.focusedTab?.session?.reload()
+                            true
+                        }
+                        event.key == Key.Comma -> {
+                            state.openSettingsTab()
+                            true
+                        }
                         else -> false
                     }
+                } else if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && isFindBarOpen) {
+                    focusedTab?.session?.finder?.clear()
+                    isFindBarOpen = false
+                    findStatus = ""
+                    true
                 } else {
                     false
                 }
@@ -358,10 +397,15 @@ private fun TabYouBrowserContent(
                 },
                 onToggleBookmark = { state.toggleBookmarkCurrent() },
                 onOpenCommandPalette = { state.isCommandPaletteOpen = true },
+                onOpenFindInPage = { isFindBarOpen = !isFindBarOpen },
                 onToggleReader = { state.toggleReaderCurrentTab() },
                 onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
                 onToggleConsole = { state.toggleConsoleCurrentTab() },
                 onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
+                onClickExtensionAction = { extId, fallbackAction ->
+                    val sessionAction = extManager?.getActionForSession(extId, focusedTab?.session) ?: fallbackAction
+                    sessionAction.click()
+                },
                 onOpenExtensions = { state.isExtensionsDialogOpen = true },
                 onRequestDefaultBrowser = onRequestDefaultBrowser,
                 onOpenSettings = { state.openSettingsTab() }
@@ -379,6 +423,61 @@ private fun TabYouBrowserContent(
                 )
             } else {
                 Spacer(modifier = Modifier.height(2.dp))
+            }
+
+            AnimatedVisibility(visible = isFindBarOpen) {
+                LaunchedEffect(isFindBarOpen) {
+                    if (isFindBarOpen) {
+                        runCatching { findFocusRequester.requestFocus() }
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(c.bgSidebar)
+                        .border(1.dp, c.divider, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Search, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    BasicTextField(
+                        value = findQuery,
+                        onValueChange = {
+                            findQuery = it
+                            runFind(it, 0)
+                        },
+                        singleLine = true,
+                        textStyle = TextStyle(color = c.textPrimary, fontSize = 13.sp),
+                        cursorBrush = SolidColor(c.accent),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { runFind(findQuery, 0) }),
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(findFocusRequester)
+                    )
+                    if (findStatus.isNotEmpty()) {
+                        Text(findStatus, color = c.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 8.dp))
+                    }
+                    TextButton(onClick = { runFind(findQuery, org.mozilla.geckoview.GeckoSession.FINDER_FIND_BACKWARDS) }) {
+                        Text("Prev", color = c.textPrimary, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = { runFind(findQuery, 0) }) {
+                        Text("Next", color = c.accent, fontSize = 12.sp)
+                    }
+                    IconButton(
+                        onClick = {
+                            focusedTab?.session?.finder?.clear()
+                            isFindBarOpen = false
+                            findStatus = ""
+                        },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "Close Find", tint = c.textMuted, modifier = Modifier.size(16.dp))
+                    }
+                }
             }
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -507,6 +606,7 @@ private fun TabYouBrowserContent(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun VerticalTabSidebar(
     state: TabYouState,
@@ -662,27 +762,113 @@ private fun VerticalTabSidebar(
                     state.groups.forEach { group ->
                         val groupTabs = state.tabs.filter { !it.isPinned && it.groupId == group.id && it.id !in splitMemberIds }
                         item(key = "grp-${group.id}") {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .clickable { state.toggleGroupCollapse(group.id) }
-                                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = if (group.isCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
-                                    contentDescription = null,
-                                    tint = c.textMuted,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "${group.name} (${groupTabs.size})",
-                                    color = c.textSecondary,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.weight(1f)
+                            var groupMenuExpanded by remember { mutableStateOf(false) }
+                            var renameDialogOpen by remember { mutableStateOf(false) }
+                            var renameInput by remember(group.name) { mutableStateOf(group.name) }
+
+                            Box {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .combinedClickable(
+                                            onClick = { state.toggleGroupCollapse(group.id) },
+                                            onLongClick = { groupMenuExpanded = true }
+                                        )
+                                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = if (group.isCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
+                                        contentDescription = null,
+                                        tint = c.textMuted,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "${group.name} (${groupTabs.size})",
+                                        color = c.textSecondary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    IconButton(
+                                        onClick = { groupMenuExpanded = true },
+                                        modifier = Modifier.size(20.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.MoreVert,
+                                            contentDescription = "Group options",
+                                            tint = c.textMuted,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
+                                }
+                                DropdownMenu(
+                                    expanded = groupMenuExpanded,
+                                    onDismissRequest = { groupMenuExpanded = false },
+                                    containerColor = c.bgSidebar
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Rename Group", color = c.textPrimary, fontSize = 13.sp) },
+                                        onClick = {
+                                            groupMenuExpanded = false
+                                            renameInput = group.name
+                                            renameDialogOpen = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("New Tab in Group", color = c.textPrimary, fontSize = 13.sp) },
+                                        onClick = {
+                                            groupMenuExpanded = false
+                                            state.openNewTab(groupId = group.id, makePrimary = true)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Ungroup Tabs", color = c.textSecondary, fontSize = 13.sp) },
+                                        onClick = {
+                                            groupMenuExpanded = false
+                                            state.ungroupTabs(group.id)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Delete Group (Close Tabs)", color = Color(0xFFF87171), fontSize = 13.sp) },
+                                        onClick = {
+                                            groupMenuExpanded = false
+                                            state.deleteGroup(group.id)
+                                        }
+                                    )
+                                }
+                            }
+
+                            if (renameDialogOpen) {
+                                AlertDialog(
+                                    onDismissRequest = { renameDialogOpen = false },
+                                    containerColor = c.bgSidebar,
+                                    title = { Text("Rename Group", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                                    text = {
+                                        OutlinedTextField(
+                                            value = renameInput,
+                                            onValueChange = { renameInput = it },
+                                            singleLine = true,
+                                            label = { Text("Group name") }
+                                        )
+                                    },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            state.renameGroup(group.id, renameInput)
+                                            renameDialogOpen = false
+                                        }) {
+                                            Text("Save", color = c.accent)
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { renameDialogOpen = false }) {
+                                            Text("Cancel", color = c.textSecondary)
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -789,16 +975,30 @@ private fun VerticalTabSidebar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Downloads", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .clickable(onClick = onPickDownloadFolder)
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.FolderOpen, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("SAF Folder", color = c.accent, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.downloadManager?.downloads?.isNotEmpty() == true) {
+                            Text(
+                                text = "Clear",
+                                color = c.textMuted,
+                                fontSize = 11.sp,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { state.downloadManager.clearCompleted() }
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .clickable(onClick = onPickDownloadFolder)
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("SAF Folder", color = c.accent, fontSize = 11.sp)
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -813,19 +1013,28 @@ private fun VerticalTabSidebar(
                         }
                     } else {
                         items(downloads, key = { it.id }) { dl ->
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(c.bgSurface)
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
                             ) {
-                                Icon(Icons.Default.Download, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(dl.fileName, color = c.textPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("${dl.destinationLabel} · ${dl.status}", color = c.textSecondary, fontSize = 10.sp, maxLines = 1)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Download, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(dl.fileName, color = c.textPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("${dl.destinationLabel} · ${dl.status}", color = c.textSecondary, fontSize = 10.sp, maxLines = 1)
+                                    }
+                                }
+                                if (dl.status.startsWith("Downloading")) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    LinearProgressIndicator(
+                                        modifier = Modifier.fillMaxWidth().height(2.dp),
+                                        color = c.accent,
+                                        trackColor = c.bgFrame
+                                    )
                                 }
                             }
                         }
@@ -1063,6 +1272,27 @@ private fun SidebarTabRow(
                     }
                 )
             }
+            if (!tab.isPinned && (state.groups.isNotEmpty() || tab.groupId != null)) {
+                HorizontalDivider(color = c.divider)
+                if (tab.groupId != null) {
+                    DropdownMenuItem(
+                        text = { Text("Remove from Group", color = c.textSecondary, fontSize = 13.sp) },
+                        onClick = {
+                            menuExpanded = false
+                            state.moveTabToGroup(tab.id, null)
+                        }
+                    )
+                }
+                state.groups.filter { it.id != tab.groupId }.forEach { grp ->
+                    DropdownMenuItem(
+                        text = { Text("Move to \"${grp.name}\"", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = {
+                            menuExpanded = false
+                            state.moveTabToGroup(tab.id, grp.id)
+                        }
+                    )
+                }
+            }
         }
     }
 }
@@ -1088,10 +1318,12 @@ private fun TopCommandBar(
     onHome: () -> Unit,
     onToggleBookmark: () -> Unit,
     onOpenCommandPalette: () -> Unit,
+    onOpenFindInPage: () -> Unit,
     onToggleReader: () -> Unit,
     onOpenUserScripts: () -> Unit,
     onToggleConsole: () -> Unit,
     onSelectPaneCount: (Int) -> Unit,
+    onClickExtensionAction: (String, org.mozilla.geckoview.WebExtension.Action) -> Unit,
     onOpenExtensions: () -> Unit,
     onRequestDefaultBrowser: () -> Unit,
     onOpenSettings: () -> Unit
@@ -1236,7 +1468,7 @@ private fun TopCommandBar(
 
         extensionActions.forEach { (extId, action) ->
             val iconBmp = extensionIcons[extId]
-            IconButton(onClick = { action.click() }, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = { onClickExtensionAction(extId, action) }, modifier = Modifier.size(36.dp)) {
                 if (iconBmp != null) {
                     Image(
                         bitmap = iconBmp,
@@ -1267,6 +1499,14 @@ private fun TopCommandBar(
                     onClick = {
                         moreMenuExpanded = false
                         onOpenCommandPalette()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Find in Page (Ctrl+F)", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.textSecondary) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onOpenFindInPage()
                     }
                 )
                 DropdownMenuItem(

@@ -83,6 +83,10 @@ class DownloadManagerHelper(
         }
     }
 
+    fun clearCompleted() {
+        downloads.removeAll { !it.status.startsWith("Downloading") }
+    }
+
     companion object {
         fun extractFileName(url: String, contentDisposition: String?): String {
             if (!contentDisposition.isNullOrBlank()) {

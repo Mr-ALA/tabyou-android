@@ -3,6 +3,12 @@
 All notable changes to **TabYou** are documented in this file.
 TabYou stays in **`v0.0.x`** throughout the initial build phases.
 
+## [0.0.19] - 2026-12-19
+### Added & Fixed
+- **Clickable Extension Popups & Options:** Bound per-session `WebExtension.ActionDelegate` to every active `GeckoSession` so top-bar extension icons (AdGuard, uBlock Origin, Dark Reader, etc.) reliably open their popups, added a title/close header to `ExtensionPopupDialog`, and added an **Options** button in `ExtensionsManagerDialog` when an extension provides an options page.
+- **Full Sidebar Tab Group Management:** Added **Rename Group**, **New Tab in Group**, **Ungroup Tabs**, and **Delete Group (Close Tabs)** to group headers (`⋮` or long-press), plus **Move to Group** / **Remove from Group** in the tab long-press menu.
+- **Find-in-Page, Downloads & Shortcuts:** Added a live **Find in Page (`Ctrl+F`)** bar with match counts (`Prev`/`Next`/`Esc`), added `Ctrl+R` (Reload) and `Ctrl+,` (Settings), and added a **Clear** action plus active progress indicator to the Downloads panel.
+
 ## [0.0.18] - 2026-12-19
 ### Fixed
 - **Light / Dark / System Theme Switching:** All 6 color palettes (`Midnight Cobalt`, `Nordic Frost`, `Emerald Forest`, `Amethyst Dusk`, `Crimson Carbon`, `Daylight Paper`) now have dedicated Light and Dark variants controlled by `Theme Mode (UI & Web)` (`Dark`, `Light`, `System`).
