@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.4] - 2026-12-19
+### Added
+- **Tree-Style Tab Nesting:** Tabs opened from a parent tab automatically nest and indent underneath their parent in the sidebar (toggleable in **Settings → Performance**).
+- **"Never Sleep" Domain Allowlist:** Comma-separated domain list in **Settings → Performance** so chat, music, or dashboard tabs never get suspended by Auto-Sleep.
+- **Tab Audio & 1-Tap Mute Controls:** Background tabs playing audio show a live speaker/mute icon right in the sidebar.
+
 ## [0.3.3] - 2026-12-19
 ### Added
 - **Shield Network Inspector:** Tap the Shield icon → **Blocked Requests** to inspect all blocked tracker and third-party request URLs on the active tab.

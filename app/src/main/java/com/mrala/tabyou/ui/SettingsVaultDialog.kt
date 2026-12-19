@@ -641,6 +641,26 @@ fun TabYouSettingsPage(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                OutlinedTextField(
+                                    value = settings.neverSleepDomains,
+                                    onValueChange = {
+                                        settings.neverSleepDomains = it
+                                        settings.saveAndApply(state.runtime)
+                                    },
+                                    label = { Text("Never Sleep Domains (comma-separated)") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                ToggleRow(
+                                    title = "Tree-Style Tab Nesting",
+                                    subtitle = "Indent child tabs opened from a parent tab in the sidebar",
+                                    checked = settings.treeStyleTabsEnabled
+                                ) {
+                                    settings.treeStyleTabsEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
                             }
                             SettingsCard("Downloads (SAF)") {
                                 val folder = state.downloadManager?.downloadFolderUri ?: "App-private Downloads (default)"

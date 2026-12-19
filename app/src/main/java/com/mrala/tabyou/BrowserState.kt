@@ -124,6 +124,19 @@ object UserScriptMetadataParser {
     }
 }
 
+object NeverSleepMatcher {
+    fun isNeverSleepUrl(url: String, domainsCsv: String): Boolean {
+        if (domainsCsv.isBlank()) return false
+        val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull().orEmpty()
+            .removePrefix("www.")
+        if (host.isBlank()) return false
+        return domainsCsv.split(',', ';', '\n')
+            .map { it.trim().lowercase().removePrefix("www.") }
+            .filter { it.isNotBlank() }
+            .any { d -> host == d || host.endsWith(".$d") }
+    }
+}
+
 /**
  * Pure host-matching helper for Userscript / Custom CSS rules.
  */
@@ -159,6 +172,7 @@ class TabEntry(
     var isPinned by mutableStateOf(false)
     var isSleeping by mutableStateOf(session == null)
     var groupId by mutableStateOf<String?>(null)
+    var parentTabId by mutableStateOf<String?>(null)
     var isDesktopMode by mutableStateOf(true)
     var isAudioPlaying by mutableStateOf(false)
     var isMuted by mutableStateOf(false)
@@ -441,7 +455,8 @@ class TabYouState(
     fun openNewTab(
         url: String = UrlResolver.DEFAULT_HOME_URL,
         makePrimary: Boolean = true,
-        groupId: String? = null
+        groupId: String? = null,
+        parentTabId: String? = null
     ): TabEntry {
         val ws = activeWorkspace
         val entry = TabEntry(
@@ -451,6 +466,7 @@ class TabYouState(
             isPrivate = ws.isPrivate
         ).apply {
             this.groupId = groupId
+            this.parentTabId = parentTabId
         }
         val session = createAndOpenSession(entry, ws)
         entry.session = session
@@ -466,7 +482,20 @@ class TabYouState(
             }
             else -> session.loadUri(url)
         }
-        tabs.add(entry)
+        if (parentTabId != null && settings?.treeStyleTabsEnabled != false) {
+            val parentIdx = tabs.indexOfFirst { it.id == parentTabId }
+            if (parentIdx >= 0) {
+                var insertIdx = parentIdx + 1
+                while (insertIdx < tabs.size && tabs[insertIdx].parentTabId == parentTabId) {
+                    insertIdx++
+                }
+                tabs.add(insertIdx, entry)
+            } else {
+                tabs.add(entry)
+            }
+        } else {
+            tabs.add(entry)
+        }
 
         if (makePrimary || (activeSingleTabId == null && activeSplitUnitId == null)) {
             activeSplitUnitId = null
@@ -1551,11 +1580,13 @@ class TabYouState(
             activeSingleTabId?.let { add(it) }
             activeSplitUnit?.tabIds?.forEach { add(it) }
         }
+        val neverSleepCsv = settings?.neverSleepDomains.orEmpty()
         tabs.filter { t ->
             !t.isPinned &&
                 !t.isSleeping &&
                 !t.isAudioPlaying &&
                 !t.url.startsWith("tabyou://") &&
+                !NeverSleepMatcher.isNeverSleepUrl(t.url, neverSleepCsv) &&
                 t.id !in activeIds &&
                 t.lastActiveAt < cutoff
         }.forEach { sleepTab(it.id) }

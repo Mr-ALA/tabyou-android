@@ -44,6 +44,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bookmark
@@ -1831,10 +1833,11 @@ private fun SidebarTabRow(
     var rowBounds by remember { mutableStateOf(Rect.Zero) }
 
     Box {
+        val isTreeChild = indented || (tab.parentTabId != null && state.settings?.treeStyleTabsEnabled != false)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = if (indented) 10.dp else 0.dp)
+                .padding(start = if (isTreeChild) 14.dp else 0.dp)
                 .onGloballyPositioned { coords ->
                     val rect = coords.boundsInRoot()
                     rowBounds = rect
@@ -1908,6 +1911,19 @@ private fun SidebarTabRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
+            if (tab.isAudioPlaying) {
+                IconButton(
+                    onClick = { state.toggleMuteTab(tab.id) },
+                    modifier = Modifier.size(20.dp)
+                ) {
+                    Icon(
+                        imageVector = if (tab.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = if (tab.isMuted) "Unmute Tab" else "Mute Tab",
+                        tint = if (tab.isMuted) Color(0xFFF87171) else c.accent,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            }
             if (state.paneCount > 1 && active) {
                 Surface(color = c.accent.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
                     Text(
