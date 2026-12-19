@@ -346,6 +346,19 @@ internal fun GeckoPane(
                         )
                 )
             }
+            UrlResolver.BOOKMARKS_URL -> {
+                BookmarksManagerPage(state = state, modifier = Modifier.fillMaxSize())
+            }
+            UrlResolver.HISTORY_URL -> {
+                HistoryManagerPage(state = state, modifier = Modifier.fillMaxSize())
+            }
+            UrlResolver.DOWNLOADS_URL -> {
+                DownloadsManagerPage(
+                    state = state,
+                    onPickDownloadFolder = onPickDownloadFolder,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             else -> if (session != null) {
                 AndroidView(
                     factory = { context ->

@@ -202,6 +202,18 @@ fun CommandPaletteDialog(
                     state.toggleBookmarkCurrent()
                     onDismiss()
                 },
+                PaletteEntry("act-bm-mgr", "Open Bookmarks Manager", "Full-page bookmarks manager (tabyou://bookmarks)", "Action", Icons.Default.Bookmark) {
+                    state.openBookmarksTab()
+                    onDismiss()
+                },
+                PaletteEntry("act-hist-mgr", "Open History Manager", "Full-page history grouped by date (tabyou://history)", "Action", Icons.Default.History) {
+                    state.openHistoryTab()
+                    onDismiss()
+                },
+                PaletteEntry("act-dl-mgr", "Open Downloads Manager", "Full-page downloads manager (tabyou://downloads)", "Action", Icons.Default.Public) {
+                    state.openDownloadsTab()
+                    onDismiss()
+                },
                 PaletteEntry("act-amo", "Open Extensions Store (AMO)", "Browse Firefox .xpi extensions", "Action", Icons.Default.Extension) {
                     state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true)
                     onDismiss()

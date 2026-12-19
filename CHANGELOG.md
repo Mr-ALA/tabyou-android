@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.0] - 2026-12-19
+### Added
+- **Native Full-Page Bookmarks Manager (`tabyou://bookmarks`):** Searchable full-page manager with add, delete, and **Export `bookmarks.html`**.
+- **Native Full-Page History Manager (`tabyou://history`):** Grouped by **Today / Yesterday / Earlier** with live search, per-item delete, and time-range clear (**Last Hour / Last 24h / All**).
+- **Native Full-Page Downloads Manager (`tabyou://downloads`):** Filter chips (`All`, `Active`, `Completed`, `Failed`), **Open**, **Share** (`FileProvider`), **Retry**, **Delete file**, and **SAF Folder** button.
+- Accessible via **Full Page ↗** links in the sidebar panels and **Command Palette (`Ctrl+K`)**.
+
 ## [0.3.14] - 2026-12-19
 ### Changed
 - **Complete UI Modularization:** Extracted `IconRailSidebar` / `VerticalTabSidebar` / `SidebarTabRow` into [SidebarPanel.kt](app/src/main/java/com/mrala/tabyou/ui/SidebarPanel.kt), `TopCommandBar` into [TopCommandBar.kt](app/src/main/java/com/mrala/tabyou/ui/TopCommandBar.kt), and `GeckoPane` into [GeckoPane.kt](app/src/main/java/com/mrala/tabyou/ui/GeckoPane.kt). `TabYouScreen.kt` is now ~1,080 lines (down from ~3,564).

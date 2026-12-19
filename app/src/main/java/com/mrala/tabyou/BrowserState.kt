@@ -484,6 +484,18 @@ class TabYouState(
                 entry.title = "Settings"
                 entry.url = url
             }
+            UrlResolver.BOOKMARKS_URL -> {
+                entry.title = "Bookmarks"
+                entry.url = url
+            }
+            UrlResolver.HISTORY_URL -> {
+                entry.title = "History"
+                entry.url = url
+            }
+            UrlResolver.DOWNLOADS_URL -> {
+                entry.title = "Downloads"
+                entry.url = url
+            }
             else -> session.loadUri(url)
         }
         if (parentTabId != null && settings?.treeStyleTabsEnabled != false) {
@@ -849,11 +861,27 @@ class TabYouState(
     }
 
     fun openSettingsTab() {
-        val existing = tabs.firstOrNull { it.url == UrlResolver.SETTINGS_URL }
+        openInternalPageTab(UrlResolver.SETTINGS_URL)
+    }
+
+    fun openBookmarksTab() {
+        openInternalPageTab(UrlResolver.BOOKMARKS_URL)
+    }
+
+    fun openHistoryTab() {
+        openInternalPageTab(UrlResolver.HISTORY_URL)
+    }
+
+    fun openDownloadsTab() {
+        openInternalPageTab(UrlResolver.DOWNLOADS_URL)
+    }
+
+    private fun openInternalPageTab(url: String) {
+        val existing = tabs.firstOrNull { it.url == url }
         if (existing != null) {
             selectTab(existing.id)
         } else {
-            openNewTab(UrlResolver.SETTINGS_URL, makePrimary = true)
+            openNewTab(url, makePrimary = true)
         }
     }
 
@@ -1106,6 +1134,34 @@ class TabYouState(
     fun clearHistory() {
         history.clear()
         storage?.saveHistory(history)
+    }
+
+    fun removeHistoryEntry(id: String) {
+        if (history.removeAll { it.id == id }) {
+            storage?.saveHistory(history)
+        }
+    }
+
+    fun clearHistorySince(cutoffMillis: Long) {
+        if (history.removeAll { it.visitedAt >= cutoffMillis }) {
+            storage?.saveHistory(history)
+        }
+    }
+
+    fun exportBookmarksHtml(): String {
+        val sb = StringBuilder()
+        sb.appendLine("<!DOCTYPE NETSCAPE-Bookmark-file-1>")
+        sb.appendLine("<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">")
+        sb.appendLine("<TITLE>TabYou Bookmarks</TITLE>")
+        sb.appendLine("<H1>Bookmarks</H1>")
+        sb.appendLine("<DL><p>")
+        bookmarks.forEach { bm ->
+            val safeTitle = bm.title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            val safeUrl = bm.url.replace("\"", "&quot;")
+            sb.appendLine("    <DT><A HREF=\"$safeUrl\">$safeTitle</A>")
+        }
+        sb.appendLine("</DL><p>")
+        return sb.toString()
     }
 
     private fun fetchAndPromptUserScript(url: String) {

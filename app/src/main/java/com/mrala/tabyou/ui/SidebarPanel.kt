@@ -631,6 +631,19 @@ internal fun VerticalTabSidebar(
 
             SidebarPanel.BOOKMARKS -> {
                 var showReadingList by remember { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Bookmarks", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = "Full Page ↗",
+                        color = c.accent,
+                        fontSize = 11.sp,
+                        modifier = Modifier.clickable { state.openBookmarksTab() }
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     Box(
                         modifier = Modifier
@@ -725,13 +738,21 @@ internal fun VerticalTabSidebar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("History", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    if (state.history.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Clear",
+                            "Full ↗",
                             color = c.accent,
-                            fontSize = 12.sp,
-                            modifier = Modifier.clickable { state.clearHistory() }
+                            fontSize = 11.sp,
+                            modifier = Modifier.clickable { state.openHistoryTab() }
                         )
+                        if (state.history.isNotEmpty()) {
+                            Text(
+                                "Clear",
+                                color = c.textMuted,
+                                fontSize = 11.sp,
+                                modifier = Modifier.clickable { state.clearHistory() }
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -774,6 +795,15 @@ internal fun VerticalTabSidebar(
                 ) {
                     Text("Downloads", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Full ↗",
+                            color = c.accent,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .clickable { state.openDownloadsTab() }
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
                         if (state.downloadManager?.downloads?.isNotEmpty() == true) {
                             Text(
                                 text = "Clear",

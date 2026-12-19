@@ -122,6 +122,33 @@ class DownloadManagerHelper(
         }.getOrDefault(false)
     }
 
+    fun shareDownload(entry: DownloadEntry): Boolean {
+        val uriStr = entry.localUri ?: return false
+        return runCatching {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = entry.mimeType.ifBlank { "*/*" }
+                putExtra(Intent.EXTRA_STREAM, Uri.parse(uriStr))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(shareIntent, "Share ${entry.fileName}").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
+            true
+        }.getOrDefault(false)
+    }
+
+    fun deleteDownload(entry: DownloadEntry, deleteFile: Boolean = true) {
+        downloads.removeAll { it.id == entry.id }
+        if (deleteFile) {
+            runCatching {
+                val dir = File(context.getExternalFilesDir(null), "Downloads")
+                val f = File(dir, entry.fileName)
+                if (f.exists()) f.delete()
+            }
+        }
+    }
+
     fun clearCompleted() {
         downloads.removeAll { !it.status.startsWith("Downloading") }
     }
