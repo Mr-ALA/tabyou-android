@@ -240,6 +240,7 @@ class TabYouState(
     var isFullscreenVideo by mutableStateOf(false)
     var isFocusMode by mutableStateOf(false)
     var isCompareScrollSync by mutableStateOf(false)
+    var isCompactViewport by mutableStateOf(false)
     var maximizedSplitPaneIndex by mutableStateOf<Int?>(null)
     var quickPeekUrl by mutableStateOf<String?>(null)
     var quickPeekSession by mutableStateOf<GeckoSession?>(null)
@@ -509,7 +510,7 @@ class TabYouState(
     }
 
     private fun createAndOpenSession(entry: TabEntry, workspace: WorkspaceProfile): GeckoSession {
-        val useDesktopUa = settings?.desktopUserAgent ?: true
+        val useDesktopUa = if (isCompactViewport) false else (settings?.desktopUserAgent ?: true)
         val geckoSettings = GeckoSessionSettings.Builder()
             .userAgentMode(
                 if (useDesktopUa) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP

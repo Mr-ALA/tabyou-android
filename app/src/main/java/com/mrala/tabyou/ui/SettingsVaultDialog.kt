@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -121,63 +123,121 @@ fun TabYouSettingsPage(
     var latestRelease by remember { mutableStateOf<ReleaseInfo?>(null) }
     val scope = rememberCoroutineScope()
 
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(c.bgSidebar)
     ) {
-        // Left Category Rail
-        Column(
-            modifier = Modifier
-                .width(220.dp)
-                .fillMaxHeight()
-                .background(c.bgFrame)
-                .padding(16.dp)
-        ) {
-            Text(
-                text = "Settings",
-                color = c.textPrimary,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        val isCompact = maxWidth < 600.dp
 
-            SettingsCategory.entries.forEach { cat ->
-                val active = selectedCategory == cat
+        @Composable
+        fun CategoryListHorizontal() {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(c.bgFrame)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = "Settings",
+                    color = c.textPrimary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 2.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (active) c.bgSurface else Color.Transparent)
-                        .clickable { selectedCategory = cat }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = cat.icon,
-                        contentDescription = null,
-                        tint = if (active) c.accent else c.textSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = cat.label,
-                        color = if (active) c.textPrimary else c.textSecondary,
-                        fontSize = 13.sp,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
-                    )
+                    SettingsCategory.entries.forEach { cat ->
+                        val active = selectedCategory == cat
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) c.accent.copy(alpha = 0.2f) else c.bgSurface)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (active) c.accent else c.divider,
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable { selectedCategory = cat }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = cat.icon,
+                                contentDescription = null,
+                                tint = if (active) c.accent else c.textSecondary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = cat.label,
+                                color = if (active) c.textPrimary else c.textSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // Right Content Area
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(24.dp)
-        ) {
+        @Composable
+        fun CategoryRailVertical() {
+            Column(
+                modifier = Modifier
+                    .width(220.dp)
+                    .fillMaxHeight()
+                    .background(c.bgFrame)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "Settings",
+                    color = c.textPrimary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                SettingsCategory.entries.forEach { cat ->
+                    val active = selectedCategory == cat
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 2.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (active) c.bgSurface else Color.Transparent)
+                            .clickable { selectedCategory = cat }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = cat.icon,
+                            contentDescription = null,
+                            tint = if (active) c.accent else c.textSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = cat.label,
+                            color = if (active) c.textPrimary else c.textSecondary,
+                            fontSize = 13.sp,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                    }
+                }
+            }
+        }
+
+        @Composable
+        fun SettingsContentPane(contentModifier: Modifier) {
+            Column(
+                modifier = contentModifier.padding(if (isCompact) 14.dp else 24.dp)
+            ) {
             Text(
                 text = selectedCategory.label,
                 color = c.textPrimary,
@@ -1425,6 +1485,19 @@ fun TabYouSettingsPage(
                 HorizontalDivider(color = c.divider)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(msg, color = Color(0xFF34D399), fontSize = 13.sp)
+            }
+        }
+        }
+
+        if (isCompact) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                CategoryListHorizontal()
+                SettingsContentPane(Modifier.weight(1f).fillMaxWidth())
+            }
+        } else {
+            Row(modifier = Modifier.fillMaxSize()) {
+                CategoryRailVertical()
+                SettingsContentPane(Modifier.weight(1f).fillMaxHeight())
             }
         }
     }

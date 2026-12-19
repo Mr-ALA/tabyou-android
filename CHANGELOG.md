@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.10] - 2026-12-19
+### Fixed
+- **Phone Layout Cleanup:** Removed the redundant bottom bar on compact screens (`< 600dp`), streamlined the top bar so the address bar gets full width, and placed `Back`, `Forward`, `Reload`, and `Home` inside the `⋮` menu (while keeping them directly on the top bar on tablets/unfolded foldables).
+- **Responsive Settings & Start Page:** On `< 600dp`, **Settings** now uses a horizontal scrollable category bar above full-width content (instead of the narrow 1-char-wide column), and the **Start Page** Speed Dial grid adapts cleanly (`GridCells.Adaptive(96.dp)`) so shortcut labels don't truncate.
+- **Mobile Viewport on Phone Screens (AMO Store Fix):** New tabs on compact screens (`< 600dp`) now default to `USER_AGENT_MODE_MOBILE` + `VIEWPORT_MODE_MOBILE` so AMO Store and websites load properly zoomed instead of zoomed-out desktop layout.
+
 ## [0.3.9] - 2026-12-19
 ### Added
 - **Adaptive Phone, Foldable & Tablet Mode (Zero Features Stripped):**

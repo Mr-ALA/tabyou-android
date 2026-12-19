@@ -540,6 +540,7 @@ private fun TabYouBrowserContent(
     ) {
         val isCompact = maxWidth < 600.dp
         LaunchedEffect(isCompact) {
+            state.isCompactViewport = isCompact
             if (isCompact) state.isSidebarVisible = false
         }
 
@@ -661,6 +662,7 @@ private fun TabYouBrowserContent(
         ) {
             val commandBarContent: @Composable () -> Unit = {
                 TopCommandBar(
+                    isCompact = isCompact,
                     focusedTab = focusedTab,
                     addressText = addressText,
                     isSidebarVisible = state.isSidebarVisible,
@@ -1020,69 +1022,6 @@ private fun TabYouBrowserContent(
 
             if (!state.isFocusMode && bottomAddressBar) {
                 commandBarContent()
-            }
-            if (isCompact && !state.isFocusMode) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp)
-                        .background(c.bgSidebar)
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    IconButton(
-                        onClick = { focusedTab?.session?.goBack() },
-                        enabled = focusedTab?.canGoBack == true,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = { focusedTab?.session?.goForward() },
-                        enabled = focusedTab?.canGoForward == true,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Forward",
-                            tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = { state.openNewTab() },
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "New Tab", tint = c.accent, modifier = Modifier.size(22.dp))
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .border(1.5.dp, c.textPrimary, RoundedCornerShape(6.dp))
-                            .clickable { state.isSidebarVisible = !state.isSidebarVisible },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "${state.tabs.size}",
-                            color = c.textPrimary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    IconButton(
-                        onClick = { state.openSettingsTab() },
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings", tint = c.textSecondary, modifier = Modifier.size(20.dp))
-                    }
-                }
             }
         }
 
@@ -2395,6 +2334,7 @@ private fun SidebarTabRow(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TopCommandBar(
+    isCompact: Boolean = false,
     focusedTab: TabEntry?,
     addressText: String,
     isSidebarVisible: Boolean,
@@ -2473,38 +2413,40 @@ private fun TopCommandBar(
                 modifier = Modifier.size(20.dp)
             )
         }
-        IconButton(onClick = onBack, enabled = focusedTab?.canGoBack == true, modifier = Modifier.size(36.dp)) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
-                tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
-                modifier = Modifier.size(19.dp)
-            )
-        }
-        IconButton(onClick = onForward, enabled = focusedTab?.canGoForward == true, modifier = Modifier.size(36.dp)) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = "Forward",
-                tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
-                modifier = Modifier.size(19.dp)
-            )
-        }
-        IconButton(onClick = onReloadOrStop, modifier = Modifier.size(36.dp)) {
-            Icon(
-                imageVector = if (focusedTab?.isLoading == true) Icons.Default.Close else Icons.Default.Refresh,
-                contentDescription = "Reload",
-                tint = c.textSecondary,
-                modifier = Modifier.size(19.dp)
-            )
-        }
-        if (showHomeButton) {
-            IconButton(onClick = onHome, modifier = Modifier.size(36.dp)) {
+        if (!isCompact) {
+            IconButton(onClick = onBack, enabled = focusedTab?.canGoBack == true, modifier = Modifier.size(36.dp)) {
                 Icon(
-                    imageVector = Icons.Default.Home,
-                    contentDescription = "Home",
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            IconButton(onClick = onForward, enabled = focusedTab?.canGoForward == true, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Forward",
+                    tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            IconButton(onClick = onReloadOrStop, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    imageVector = if (focusedTab?.isLoading == true) Icons.Default.Close else Icons.Default.Refresh,
+                    contentDescription = "Reload",
                     tint = c.textSecondary,
                     modifier = Modifier.size(19.dp)
                 )
+            }
+            if (showHomeButton) {
+                IconButton(onClick = onHome, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Home,
+                        contentDescription = "Home",
+                        tint = c.textSecondary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
             }
         }
 
@@ -2791,6 +2733,25 @@ private fun TopCommandBar(
                 onDismissRequest = { moreMenuExpanded = false },
                 containerColor = c.bgSidebar
             ) {
+                if (isCompact) {
+                    DropdownMenuItem(
+                        text = { Text("Back", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = { moreMenuExpanded = false; onBack() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Forward", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = { moreMenuExpanded = false; onForward() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(if (focusedTab?.isLoading == true) "Stop" else "Reload", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = { moreMenuExpanded = false; onReloadOrStop() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Home", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = { moreMenuExpanded = false; onHome() }
+                    )
+                    HorizontalDivider(color = c.divider)
+                }
                 DropdownMenuItem(
                     text = { Text("Command Palette (Ctrl+K)", color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.accent) },
