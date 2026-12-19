@@ -1767,6 +1767,39 @@ private fun VerticalTabSidebar(
         var newWsColor by remember { mutableStateOf(0xFF4C8DFFL) }
         var newWsPrivate by remember { mutableStateOf(false) }
 
+        val pm = state.profileManager
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        var profileActionTarget by remember { mutableStateOf<com.mrala.tabyou.BrowserProfile?>(null) }
+        var profileConfirmDelete by remember { mutableStateOf<com.mrala.tabyou.BrowserProfile?>(null) }
+
+        fun switchProfileWithOptionalLock(prof: com.mrala.tabyou.BrowserProfile) {
+            if (pm == null || prof.id == pm.activeProfileId) return
+            val act = ctx as? androidx.fragment.app.FragmentActivity
+            if (!prof.requireBiometric || act == null) {
+                state.switchProfile(prof.id)
+                return
+            }
+            val executor = androidx.core.content.ContextCompat.getMainExecutor(ctx)
+            val prompt = androidx.biometric.BiometricPrompt(
+                act,
+                executor,
+                object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) {
+                        state.switchProfile(prof.id)
+                    }
+                }
+            )
+            val info = androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Unlock Profile: ${prof.name}")
+                .setSubtitle("Verify your identity to switch to this profile")
+                .setAllowedAuthenticators(
+                    androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                        androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                )
+                .build()
+            prompt.authenticate(info)
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1777,16 +1810,16 @@ private fun VerticalTabSidebar(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                state.workspaces.forEach { ws ->
-                    val selected = state.activeWorkspaceId == ws.id
-                    val dotColor = Color(ws.colorHex)
+                pm?.profiles?.forEach { prof ->
+                    val selected = pm.activeProfileId == prof.id
+                    val dotColor = Color(prof.colorHex)
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (selected) c.bgSurfaceHover else Color.Transparent)
                             .combinedClickable(
-                                onClick = { state.switchWorkspace(ws.id) },
-                                onLongClick = { state.deleteWorkspace(ws.id) }
+                                onClick = { switchProfileWithOptionalLock(prof) },
+                                onLongClick = { profileActionTarget = prof }
                             )
                             .padding(horizontal = 7.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -1799,12 +1832,12 @@ private fun VerticalTabSidebar(
                         )
                         if (selected) {
                             Spacer(modifier = Modifier.width(5.dp))
-                            Text(ws.name, color = c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(prof.name, color = c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
                 }
-                IconButton(onClick = { showNewWorkspaceDialog = true }, modifier = Modifier.size(26.dp)) {
-                    Icon(Icons.Default.Add, contentDescription = "New Workspace", tint = c.textMuted, modifier = Modifier.size(15.dp))
+                IconButton(onClick = { state.isProfilesDialogOpen = true }, modifier = Modifier.size(26.dp)) {
+                    Icon(Icons.Default.Add, contentDescription = "Manage Profiles", tint = c.textMuted, modifier = Modifier.size(15.dp))
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1815,6 +1848,99 @@ private fun VerticalTabSidebar(
                     Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = c.textSecondary, modifier = Modifier.size(16.dp))
                 }
             }
+        }
+
+        profileActionTarget?.let { target ->
+            var editName by remember(target.id) { mutableStateOf(target.name) }
+            var editColor by remember(target.id) { mutableStateOf(target.colorHex) }
+            var editBio by remember(target.id) { mutableStateOf(target.requireBiometric) }
+            AlertDialog(
+                onDismissRequest = { profileActionTarget = null },
+                containerColor = c.bgSidebar,
+                title = { Text("Edit Profile: ${target.name}", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = editName,
+                            onValueChange = { editName = it },
+                            label = { Text("Profile Name") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            listOf(0xFF4C8DFFL, 0xFF34D399L, 0xFFA78BFAL, 0xFFF43F5EL, 0xFFF59E0BL).forEach { hex ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(hex))
+                                        .border(2.dp, if (editColor == hex) Color.White else Color.Transparent, CircleShape)
+                                        .clickable { editColor = hex }
+                                )
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Switch(
+                                checked = editBio,
+                                onCheckedChange = { editBio = it }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Require Biometric / PIN Lock", color = c.textSecondary, fontSize = 12.sp)
+                        }
+                        if (target.id != "default") {
+                            TextButton(onClick = {
+                                profileActionTarget = null
+                                profileConfirmDelete = target
+                            }) {
+                                Text("Delete Profile…", color = Color(0xFFF87171), fontSize = 12.sp)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pm?.updateProfile(target.id, editName, editColor, editBio)
+                        profileActionTarget = null
+                    }) {
+                        Text("Save", color = c.accent, fontWeight = FontWeight.SemiBold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { profileActionTarget = null }) {
+                        Text("Cancel", color = c.textSecondary)
+                    }
+                }
+            )
+        }
+
+        profileConfirmDelete?.let { target ->
+            AlertDialog(
+                onDismissRequest = { profileConfirmDelete = null },
+                containerColor = c.bgSidebar,
+                title = { Text("Delete Profile \"${target.name}\"?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                text = {
+                    Text(
+                        "This will permanently delete this profile's tabs, bookmarks, history, settings, and Keystore vault logins.",
+                        color = c.textSecondary,
+                        fontSize = 12.sp
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val wasActive = pm?.activeProfileId == target.id
+                        pm?.deleteProfile(target.id)
+                        profileConfirmDelete = null
+                        if (wasActive) state.onRequestProfileSwitch?.invoke("default")
+                    }) {
+                        Text("Delete", color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { profileConfirmDelete = null }) {
+                        Text("Cancel", color = c.textSecondary)
+                    }
+                }
+            )
         }
 
         if (showNewWorkspaceDialog) {

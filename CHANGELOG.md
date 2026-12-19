@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.8] - 2026-12-19
+### Fixed
+- **Bottom Sidebar Now Drives Full Profiles:** The profile pills at the bottom of the sidebar now switch **true isolated Profiles** (`ProfileManager`: separate cookies/cache, tabs, bookmarks, history, settings, theme, and Keystore password vault) instead of lightweight Workspaces that just opened Start Pages.
+- **No More Instant-Delete on Long Press:** Long-pressing a **Profile pill** or **Speed Dial tile** now opens an **Edit / Rename / Delete…** options dialog with a confirmation step instead of immediately deleting it.
+
 ## [0.3.7] - 2026-12-19
 ### Added
 - **Encrypted Sync v2 (`schema = 2`):** `.tyvault` encrypted backup/restore and WebDAV/Git sync now include Reading List entries, Profiles registry, and Keystore vault logins + TOTP secrets inside the zero-knowledge AES-256-GCM encrypted payload.

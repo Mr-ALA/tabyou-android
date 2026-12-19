@@ -82,6 +82,20 @@ class ProfileManager(private val context: Context) {
         }
     }
 
+    fun updateProfile(id: String, newName: String, newColorHex: Long, requireBiometric: Boolean) {
+        val clean = newName.trim()
+        val idx = profiles.indexOfFirst { it.id == id }
+        if (idx >= 0) {
+            val prev = profiles[idx]
+            profiles[idx] = prev.copy(
+                name = if (clean.isNotBlank()) clean else prev.name,
+                colorHex = newColorHex,
+                requireBiometric = requireBiometric
+            )
+            saveProfiles()
+        }
+    }
+
     fun deleteProfile(id: String): Boolean {
         if (id == "default") return false
         val removed = profiles.removeAll { it.id == id }

@@ -95,6 +95,8 @@ fun TabYouStartPage(
     var showAddTileDialog by remember { mutableStateOf(false) }
     var newTileTitle by remember { mutableStateOf("") }
     var newTileUrl by remember { mutableStateOf("") }
+    var speedDialMenuTile by remember { mutableStateOf<com.mrala.tabyou.SpeedDialTile?>(null) }
+    var confirmDeleteTile by remember { mutableStateOf<com.mrala.tabyou.SpeedDialTile?>(null) }
 
     val tiles = state.speedDialTiles
 
@@ -178,7 +180,7 @@ fun TabYouStartPage(
                             .border(1.dp, c.divider, RoundedCornerShape(12.dp))
                             .combinedClickable(
                                 onClick = { state.navigateTab(tab, tile.url) },
-                                onLongClick = { state.removeSpeedDialTile(tile.id) }
+                                onLongClick = { speedDialMenuTile = tile }
                             )
                             .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -263,6 +265,83 @@ fun TabYouStartPage(
             },
             dismissButton = {
                 TextButton(onClick = { showAddTileDialog = false }) {
+                    Text("Cancel", color = c.textSecondary)
+                }
+            }
+        )
+    }
+
+    speedDialMenuTile?.let { tile ->
+        var editTitle by remember(tile.id) { mutableStateOf(tile.title) }
+        var editUrl by remember(tile.id) { mutableStateOf(tile.url) }
+        AlertDialog(
+            onDismissRequest = { speedDialMenuTile = null },
+            containerColor = c.bgSidebar,
+            title = { Text("Edit Shortcut", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editTitle,
+                        onValueChange = { editTitle = it },
+                        label = { Text("Title") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = editUrl,
+                        onValueChange = { editUrl = it },
+                        label = { Text("URL") },
+                        singleLine = true
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            speedDialMenuTile = null
+                            state.openNewTab(tile.url, makePrimary = true)
+                        }) {
+                            Text("Open in New Tab", color = c.accent, fontSize = 12.sp)
+                        }
+                        TextButton(onClick = {
+                            speedDialMenuTile = null
+                            confirmDeleteTile = tile
+                        }) {
+                            Text("Delete…", color = Color(0xFFF87171), fontSize = 12.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (editUrl.isNotBlank()) {
+                        state.updateSpeedDialTile(tile.id, editTitle, editUrl)
+                    }
+                    speedDialMenuTile = null
+                }) {
+                    Text("Save", color = c.accent, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { speedDialMenuTile = null }) {
+                    Text("Cancel", color = c.textSecondary)
+                }
+            }
+        )
+    }
+
+    confirmDeleteTile?.let { tile ->
+        AlertDialog(
+            onDismissRequest = { confirmDeleteTile = null },
+            containerColor = c.bgSidebar,
+            title = { Text("Delete \"${tile.title}\"?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = { Text("Remove this shortcut from your Start Page?", color = c.textSecondary, fontSize = 12.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.removeSpeedDialTile(tile.id)
+                    confirmDeleteTile = null
+                }) {
+                    Text("Delete", color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteTile = null }) {
                     Text("Cancel", color = c.textSecondary)
                 }
             }

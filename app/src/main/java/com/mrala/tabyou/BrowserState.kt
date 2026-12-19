@@ -1623,6 +1623,19 @@ class TabYouState(
         }
     }
 
+    fun updateSpeedDialTile(id: String, newTitle: String, newUrl: String) {
+        val idx = speedDialTiles.indexOfFirst { it.id == id }
+        if (idx >= 0) {
+            val resolved = UrlResolver.resolveInputToUrl(
+                newUrl,
+                settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
+            )
+            val cleanTitle = newTitle.trim().ifBlank { hostOf(resolved).ifBlank { resolved } }
+            speedDialTiles[idx] = speedDialTiles[idx].copy(title = cleanTitle, url = resolved)
+            storage?.saveSpeedDialTiles(speedDialTiles)
+        }
+    }
+
     fun toggleSplitView() {
         if (paneCount > 1) {
             setSplitPaneCount(1)
