@@ -190,6 +190,14 @@ fun CommandPaletteDialog(
                     state.captureCurrentTabScreenshot()
                     onDismiss()
                 },
+                PaletteEntry("act-reading-save", "Save Page for Offline Reading", "Archive HTML snapshot to Reading List", "Action", Icons.Default.Bookmark) {
+                    state.saveCurrentTabToReadingList()
+                    onDismiss()
+                },
+                PaletteEntry("act-translate", "Translate Current Page", "Translate page via Google Translate", "Action", Icons.Default.Public) {
+                    state.translateCurrentTab()
+                    onDismiss()
+                },
                 PaletteEntry("act-bookmark", "Bookmark Current Page", "Save or remove bookmark (Ctrl+D)", "Action", Icons.Default.Bookmark) {
                     state.toggleBookmarkCurrent()
                     onDismiss()

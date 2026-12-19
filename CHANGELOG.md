@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.5] - 2026-12-19
+### Added
+- **Offline Reading List:** Save any webpage as a local HTML snapshot (`⋮ → Save for Offline Reading` or Command Palette) and read it offline from the **Reading** tab in the Bookmarks sidebar panel.
+- **1-Tap Page Translation:** Translate foreign-language pages directly via `⋮ → Translate Page (English)` or Command Palette (`Ctrl+K`).
+
 ## [0.3.4] - 2026-12-19
 ### Added
 - **Tree-Style Tab Nesting:** Tabs opened from a parent tab automatically nest and indent underneath their parent in the sidebar (toggleable in **Settings → Performance**).

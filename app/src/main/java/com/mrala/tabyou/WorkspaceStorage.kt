@@ -62,6 +62,14 @@ data class BurnedAshesRecord(
     val tabs: List<SavedTabRecord>
 )
 
+data class ReadingListItem(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val url: String,
+    val savedAt: Long = System.currentTimeMillis(),
+    val htmlFileName: String
+)
+
 data class SessionSnapshot(
     val tabs: List<SavedTabRecord>,
     val groups: List<SavedGroupRecord>,
@@ -86,6 +94,8 @@ class WorkspaceStorage(context: Context, val profileId: String = "default") {
     private val workspacesFile = File(baseDir, "workspaces.json")
     private val speedDialFile = File(baseDir, "speed_dial.json")
     private val ashesFile = File(baseDir, "burned_ashes.json")
+    private val readingListFile = File(baseDir, "reading_list.json")
+    private val offlinePagesDir = File(baseDir, "offline_pages").apply { mkdirs() }
     private val prefs = context.getSharedPreferences(
         if (profileId == "default") "tabyou_prefs" else "tabyou_prefs_$profileId",
         Context.MODE_PRIVATE
@@ -463,5 +473,54 @@ class WorkspaceStorage(context: Context, val profileId: String = "default") {
             )
         }
         ashesFile.writeText(arr.toString())
+    }
+
+    fun loadReadingList(): List<ReadingListItem> {
+        if (!readingListFile.exists()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(readingListFile.readText())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    add(
+                        ReadingListItem(
+                            id = o.optString("id", UUID.randomUUID().toString()),
+                            title = o.optString("title", "Saved Page"),
+                            url = o.optString("url", ""),
+                            savedAt = o.optLong("savedAt", 0L),
+                            htmlFileName = o.optString("htmlFileName", "")
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveReadingList(items: List<ReadingListItem>) {
+        val arr = JSONArray()
+        items.forEach { item ->
+            arr.put(
+                JSONObject()
+                    .put("id", item.id)
+                    .put("title", item.title)
+                    .put("url", item.url)
+                    .put("savedAt", item.savedAt)
+                    .put("htmlFileName", item.htmlFileName)
+            )
+        }
+        readingListFile.writeText(arr.toString())
+    }
+
+    fun writeOfflineHtml(fileName: String, html: String) {
+        File(offlinePagesDir, fileName).writeText(html)
+    }
+
+    fun readOfflineHtml(fileName: String): String? {
+        val f = File(offlinePagesDir, fileName)
+        return if (f.exists()) runCatching { f.readText() }.getOrNull() else null
+    }
+
+    fun deleteOfflineHtml(fileName: String) {
+        runCatching { File(offlinePagesDir, fileName).delete() }
     }
 }

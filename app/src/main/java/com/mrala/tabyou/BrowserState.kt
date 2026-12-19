@@ -214,6 +214,7 @@ class TabYouState(
     val userScripts = mutableStateListOf<UserScriptRule>()
     val speedDialTiles = mutableStateListOf<SpeedDialTile>()
     val burnedAshes = mutableStateListOf<BurnedAshesRecord>()
+    val readingList = mutableStateListOf<ReadingListItem>()
     val closedTabUrls = mutableStateListOf<String>()
     val siteZoomLevels = mutableStateMapOf<String, Int>()
 
@@ -254,6 +255,7 @@ class TabYouState(
             }
             speedDialTiles.addAll(it.loadSpeedDialTiles())
             burnedAshes.addAll(it.loadBurnedAshes())
+            readingList.addAll(it.loadReadingList())
         }
     }
 
@@ -1114,6 +1116,57 @@ class TabYouState(
                 }
             }
         }.start()
+    }
+
+    fun saveCurrentTabToReadingList() {
+        val tab = focusedTab ?: return
+        if (!tab.url.startsWith("http")) return
+        val title = tab.title.ifBlank { tab.url }
+        val url = tab.url
+        Thread {
+            val html = runCatching {
+                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 10_000
+                conn.readTimeout = 10_000
+                conn.setRequestProperty("User-Agent", "TabYou-Browser/0.3")
+                conn.inputStream.bufferedReader().use { it.readText() }
+            }.getOrNull() ?: return@Thread
+            val fileName = "offline_${System.currentTimeMillis()}.html"
+            storage?.writeOfflineHtml(fileName, html)
+            val item = ReadingListItem(title = title, url = url, htmlFileName = fileName)
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                readingList.add(0, item)
+                storage?.saveReadingList(readingList)
+                activeSidebarPanel = SidebarPanel.BOOKMARKS
+                isSidebarVisible = true
+            }
+        }.start()
+    }
+
+    fun openReadingListItem(item: ReadingListItem) {
+        val html = storage?.readOfflineHtml(item.htmlFileName)
+        if (!html.isNullOrBlank()) {
+            val b64 = android.util.Base64.encodeToString(html.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
+            openNewTab("data:text/html;charset=utf-8;base64,$b64", makePrimary = true).apply {
+                title = "${item.title} (Offline)"
+            }
+        } else if (item.url.isNotBlank()) {
+            openNewTab(item.url, makePrimary = true)
+        }
+    }
+
+    fun removeReadingListItem(item: ReadingListItem) {
+        readingList.removeAll { it.id == item.id }
+        storage?.deleteOfflineHtml(item.htmlFileName)
+        storage?.saveReadingList(readingList)
+    }
+
+    fun translateCurrentTab(targetLang: String = "en") {
+        val tab = focusedTab ?: return
+        if (!tab.url.startsWith("http")) return
+        val encoded = android.net.Uri.encode(tab.url)
+        val translateUrl = "https://translate.google.com/translate?sl=auto&tl=$targetLang&u=$encoded"
+        openNewTab(translateUrl, makePrimary = true, parentTabId = tab.id)
     }
 
     fun startElementHiderCurrentTab() {

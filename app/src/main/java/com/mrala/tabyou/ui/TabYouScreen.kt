@@ -689,6 +689,8 @@ private fun TabYouBrowserContent(
                     onApplyReaderStyle = { theme, px -> state.applyReaderStyle(theme, px) },
                     onSaveAsPdf = { state.saveCurrentPageAsPdf() },
                     onCaptureScreenshot = { state.captureCurrentTabScreenshot() },
+                    onSaveOffline = { state.saveCurrentTabToReadingList() },
+                    onTranslatePage = { state.translateCurrentTab() },
                     onAddToHomeScreen = {
                         focusedTab?.let { t ->
                             WebAppShortcutHelper.pinSiteToHomeScreen(ctx, t.title, t.url)
@@ -1470,11 +1472,65 @@ private fun VerticalTabSidebar(
             }
 
             SidebarPanel.BOOKMARKS -> {
+                var showReadingList by remember { mutableStateOf(false) }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (!showReadingList) c.accent.copy(alpha = 0.2f) else c.bgSurface)
+                            .clickable { showReadingList = false }
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Bookmarks", color = if (!showReadingList) c.accent else c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (showReadingList) c.accent.copy(alpha = 0.2f) else c.bgSurface)
+                            .clickable { showReadingList = true }
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Reading (${state.readingList.size})", color = if (showReadingList) c.accent else c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    if (state.bookmarks.isEmpty()) {
+                    if (showReadingList) {
+                        if (state.readingList.isEmpty()) {
+                            item {
+                                Text("No offline pages saved yet. Use ⋮ → Save for Offline Reading.", color = c.textMuted, fontSize = 12.sp)
+                            }
+                        } else {
+                            items(state.readingList, key = { it.id }) { rl ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(c.bgSurface)
+                                        .clickable { state.openReadingListItem(rl) }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(rl.title, color = c.textPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Offline · ${rl.url}", color = c.textMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    IconButton(onClick = { state.removeReadingListItem(rl) }, modifier = Modifier.size(20.dp)) {
+                                        Icon(Icons.Default.DeleteOutline, contentDescription = "Remove", tint = c.textSecondary, modifier = Modifier.size(14.dp))
+                                    }
+                                }
+                            }
+                        }
+                    } else if (state.bookmarks.isEmpty()) {
                         item {
                             Text("No bookmarks yet. Tap the star or press Ctrl+D.", color = c.textMuted, fontSize = 12.sp)
                         }
@@ -2106,6 +2162,8 @@ private fun TopCommandBar(
     onApplyReaderStyle: (String, Int) -> Unit,
     onSaveAsPdf: () -> Unit,
     onCaptureScreenshot: () -> Unit,
+    onSaveOffline: () -> Unit,
+    onTranslatePage: () -> Unit,
     onAddToHomeScreen: () -> Unit,
     onSetPlaybackSpeed: (Float) -> Unit,
     onSetVolumeBoost: (Int) -> Unit,
@@ -2516,6 +2574,21 @@ private fun TopCommandBar(
                     onClick = {
                         moreMenuExpanded = false
                         onCaptureScreenshot()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Save for Offline Reading", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = c.textSecondary) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onSaveOffline()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Translate Page (English)", color = c.textPrimary, fontSize = 13.sp) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onTranslatePage()
                     }
                 )
                 DropdownMenuItem(
