@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.12] - 2026-12-19
+### Added / Fixed
+- **Full-Page Screenshot (Scroll & Stitch):** Replaced single-viewport capture with automatic scroll-and-stitch full-page `.png` capture (up to 12 screens, auto-stops at page bottom, scrolls back to top).
+- **Checkable `Desktop site` Option:** Replaced the plain text toggle in the `⋮` menu with a checkable **Desktop site** checkbox that updates both `userAgentMode` and `viewportMode`, and accurately starts unchecked on phone screens.
+
 ## [0.3.11] - 2026-12-19
 ### Fixed
 - **Phone Address Bar Controls + Top/Bottom Option:** `Back`, `Forward`, `Reload/Stop`, `Home`, and `Settings` now sit directly inside the compact address bar toolbar on phone screens (`< 600dp`), with a dedicated **Phone Mode: Address Bar at Bottom** toggle in **Settings → Appearance**.

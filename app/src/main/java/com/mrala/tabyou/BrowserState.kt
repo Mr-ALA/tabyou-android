@@ -511,6 +511,7 @@ class TabYouState(
 
     private fun createAndOpenSession(entry: TabEntry, workspace: WorkspaceProfile): GeckoSession {
         val useDesktopUa = if (isCompactViewport) false else (settings?.desktopUserAgent ?: true)
+        entry.isDesktopMode = useDesktopUa
         val geckoSettings = GeckoSessionSettings.Builder()
             .userAgentMode(
                 if (useDesktopUa) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -757,6 +758,11 @@ class TabYouState(
             GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
         } else {
             GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+        }
+        tab.session?.settings?.viewportMode = if (tab.isDesktopMode) {
+            GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
+        } else {
+            GeckoSessionSettings.VIEWPORT_MODE_MOBILE
         }
         tab.session?.reload()
     }
@@ -1358,19 +1364,68 @@ class TabYouState(
 
     fun captureCurrentTabScreenshot() {
         val tab = focusedTab ?: return
+        val session = tab.session ?: return
         val capturer = screenshotCapturers[tab.id] ?: return
         val safeTitle = tab.title.replace(Regex("[^a-zA-Z0-9._-]+"), "_").trim('_').ifBlank { "tabyou" }
-        val fileName = "${safeTitle.take(40)}_${System.currentTimeMillis() % 100000}.png"
-        capturer { bitmap ->
-            if (bitmap != null) {
+        val fileName = "${safeTitle.take(40)}_full_${System.currentTimeMillis() % 100000}.png"
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        val chunks = mutableListOf<android.graphics.Bitmap>()
+        val maxPages = 12
+
+        fun finishAndSave() {
+            session.loadUri("javascript:window.scrollTo(0,0);")
+            if (chunks.isEmpty()) return
+            Thread {
+                val width = chunks.maxOf { it.width }
+                val totalHeight = chunks.sumOf { it.height }
+                val stitched = android.graphics.Bitmap.createBitmap(
+                    width,
+                    totalHeight,
+                    android.graphics.Bitmap.Config.ARGB_8888
+                )
+                val canvas = android.graphics.Canvas(stitched)
+                var y = 0f
+                for (bmp in chunks) {
+                    canvas.drawBitmap(bmp, 0f, y, null)
+                    y += bmp.height
+                }
                 val baos = java.io.ByteArrayOutputStream()
-                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, baos)
+                stitched.compress(android.graphics.Bitmap.CompressFormat.PNG, 95, baos)
+                stitched.recycle()
+                chunks.forEach { it.recycle() }
                 val bais = java.io.ByteArrayInputStream(baos.toByteArray())
-                downloadManager?.saveInputStream(fileName, "image/png", tab.url, bais)
-                activeSidebarPanel = SidebarPanel.DOWNLOADS
-                isSidebarVisible = true
+                handler.post {
+                    downloadManager?.saveInputStream(fileName, "image/png", tab.url, bais)
+                    activeSidebarPanel = SidebarPanel.DOWNLOADS
+                    isSidebarVisible = true
+                }
+            }.start()
+        }
+
+        fun captureStep(step: Int) {
+            capturer { bitmap ->
+                if (bitmap == null) {
+                    finishAndSave()
+                    return@capturer
+                }
+                val prev = chunks.lastOrNull()
+                if (prev != null && bitmap.sameAs(prev)) {
+                    bitmap.recycle()
+                    finishAndSave()
+                    return@capturer
+                }
+                chunks.add(bitmap)
+                if (step + 1 >= maxPages) {
+                    finishAndSave()
+                    return@capturer
+                }
+                session.loadUri("javascript:window.scrollBy(0,window.innerHeight);")
+                handler.postDelayed({ captureStep(step + 1) }, 260L)
             }
         }
+
+        session.loadUri("javascript:window.scrollTo(0,0);")
+        handler.postDelayed({ captureStep(0) }, 260L)
     }
 
     fun saveCurrentPageAsPdf() {

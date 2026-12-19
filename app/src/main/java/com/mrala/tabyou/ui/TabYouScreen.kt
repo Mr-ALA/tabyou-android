@@ -2803,7 +2803,7 @@ private fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Screenshot Viewport (PNG)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text("Full-Page Screenshot (PNG)", color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -2876,11 +2876,21 @@ private fun TopCommandBar(
                 )
                 DropdownMenuItem(
                     text = {
-                        Text(
-                            if (focusedTab?.isDesktopMode != false) "Switch to Mobile Site" else "Switch to Desktop Site",
-                            color = c.textPrimary,
-                            fontSize = 13.sp
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Desktop site", color = c.textPrimary, fontSize = 13.sp)
+                            androidx.compose.material3.Checkbox(
+                                checked = focusedTab?.isDesktopMode == true,
+                                onCheckedChange = {
+                                    moreMenuExpanded = false
+                                    onToggleDesktopMode()
+                                },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     },
                     onClick = {
                         moreMenuExpanded = false

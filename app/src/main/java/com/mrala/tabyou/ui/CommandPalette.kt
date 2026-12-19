@@ -186,7 +186,7 @@ fun CommandPaletteDialog(
                     state.saveCurrentPageAsPdf()
                     onDismiss()
                 },
-                PaletteEntry("act-screenshot", "Capture Viewport Screenshot", "Save visible page as PNG to Downloads/SAF", "Action", Icons.Default.Public) {
+                PaletteEntry("act-screenshot", "Full-Page Screenshot (PNG)", "Scroll & stitch whole page into PNG", "Action", Icons.Default.Public) {
                     state.captureCurrentTabScreenshot()
                     onDismiss()
                 },
