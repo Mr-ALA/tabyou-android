@@ -27,7 +27,7 @@ class VaultSyncManager(
 
     fun exportSnapshotJson(state: TabYouState): String {
         val root = JSONObject()
-        root.put("schema", 1)
+        root.put("schema", 2)
         root.put("exportedAt", System.currentTimeMillis())
 
         val bms = JSONArray()
@@ -78,6 +78,43 @@ class VaultSyncManager(
             )
         }
         root.put("customWorkspaces", customSpaces)
+
+        val rlArr = JSONArray()
+        state.readingList.forEach { rl ->
+            rlArr.put(
+                JSONObject()
+                    .put("id", rl.id)
+                    .put("title", rl.title)
+                    .put("url", rl.url)
+                    .put("savedAt", rl.savedAt)
+                    .put("htmlFileName", rl.htmlFileName)
+            )
+        }
+        root.put("readingList", rlArr)
+
+        val loginsArr = JSONArray()
+        state.passwordVault?.entries?.forEach { e ->
+            loginsArr.put(
+                JSONObject()
+                    .put("origin", e.origin)
+                    .put("username", e.username)
+                    .put("password", e.password)
+                    .put("totpSecret", e.totpSecret)
+            )
+        }
+        root.put("vaultLogins", loginsArr)
+
+        val profArr = JSONArray()
+        state.profileManager?.profiles?.forEach { p ->
+            profArr.put(
+                JSONObject()
+                    .put("id", p.id)
+                    .put("name", p.name)
+                    .put("colorHex", p.colorHex)
+                    .put("requireBiometric", p.requireBiometric)
+            )
+        }
+        root.put("profiles", profArr)
         return root.toString()
     }
 
@@ -162,6 +199,58 @@ class VaultSyncManager(
                 }
             }
             storage.saveCustomWorkspaces(state.workspaces.filter { it.id !in setOf("default", "work", "private") })
+        }
+
+        val rlArr = root.optJSONArray("readingList")
+        if (rlArr != null) {
+            val existingRlUrls = state.readingList.map { it.url }.toMutableSet()
+            for (i in 0 until rlArr.length()) {
+                val obj = rlArr.getJSONObject(i)
+                val url = obj.optString("url", "")
+                if (url.isNotBlank() && existingRlUrls.add(url)) {
+                    state.readingList.add(
+                        ReadingListItem(
+                            id = obj.optString("id"),
+                            title = obj.optString("title", url),
+                            url = url,
+                            savedAt = obj.optLong("savedAt", System.currentTimeMillis()),
+                            htmlFileName = obj.optString("htmlFileName", "")
+                        )
+                    )
+                }
+            }
+            storage.saveReadingList(state.readingList)
+        }
+
+        val loginsArr = root.optJSONArray("vaultLogins")
+        if (loginsArr != null) {
+            for (i in 0 until loginsArr.length()) {
+                val obj = loginsArr.getJSONObject(i)
+                val origin = obj.optString("origin", "")
+                val user = obj.optString("username", "")
+                val pass = obj.optString("password", "")
+                val totp = obj.optString("totpSecret", "")
+                if (origin.isNotBlank() && user.isNotBlank() && pass.isNotBlank()) {
+                    state.passwordVault?.addOrUpdateEntry(origin, user, pass, totp)
+                }
+            }
+        }
+
+        val profArr = root.optJSONArray("profiles")
+        val pm = state.profileManager
+        if (profArr != null && pm != null) {
+            val existingNames = pm.profiles.map { it.name.lowercase() }.toMutableSet()
+            for (i in 0 until profArr.length()) {
+                val obj = profArr.getJSONObject(i)
+                val name = obj.optString("name", "")
+                if (name.isNotBlank() && existingNames.add(name.lowercase())) {
+                    pm.createProfile(
+                        name = name,
+                        colorHex = obj.optLong("colorHex", 0xFF4C8DFFL),
+                        requireBiometric = obj.optBoolean("requireBiometric", false)
+                    )
+                }
+            }
         }
     }
 

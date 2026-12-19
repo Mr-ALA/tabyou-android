@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.7] - 2026-12-19
+### Added
+- **Encrypted Sync v2 (`schema = 2`):** `.tyvault` encrypted backup/restore and WebDAV/Git sync now include Reading List entries, Profiles registry, and Keystore vault logins + TOTP secrets inside the zero-knowledge AES-256-GCM encrypted payload.
+- **`v0.3.x` Stabilization & Unit Tests:** Added unit tests for RFC 6238 TOTP generation, `PasswordHealthAuditor`, `NeverSleepMatcher`, and the 17 Chrome & Brave `ThemePalette` entries.
+
 ## [0.3.6] - 2026-12-19
 ### Added
 - **Keyboard Shortcut Customizer:** View and remap all `Ctrl+<Key>` desktop shortcuts directly inside **Settings → Performance**.

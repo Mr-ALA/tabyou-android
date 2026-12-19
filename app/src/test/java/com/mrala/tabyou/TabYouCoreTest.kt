@@ -218,4 +218,35 @@ class TabYouCoreTest {
         assertEquals(SplitLayoutMode.TOP_BOTTOM, unit.layoutMode)
         assertEquals(3, LoginSaveAction.entries.size)
     }
+
+    @Test
+    fun totpAndPasswordAuditWorkAccurately() {
+        val secret = TotpGenerator.extractSecret("otpauth://totp/GitHub:user?secret=JBSWY3DPEHPK3PXP&issuer=GitHub")
+        assertEquals("JBSWY3DPEHPK3PXP", secret)
+        val code = TotpGenerator.generateCode(secret, 1_700_000_000_000L)
+        assertTrue(code != null)
+        assertEquals(6, code!!.length)
+        assertEquals(code, TotpGenerator.generateCode(secret, 1_700_000_000_000L))
+        assertTrue(TotpGenerator.secondsRemaining(1_700_000_000_000L) in 1..30)
+
+        val entries = listOf(
+            SavedLoginEntry(origin = "https://a.com", username = "u1", password = "123", totpSecret = secret),
+            SavedLoginEntry(origin = "https://b.com", username = "u2", password = "StrongPassword123!"),
+            SavedLoginEntry(origin = "https://c.com", username = "u3", password = "StrongPassword123!")
+        )
+        val summary = PasswordHealthAuditor.audit(entries)
+        assertEquals(3, summary.totalCount)
+        assertEquals(1, summary.weakCount)
+        assertEquals(2, summary.reusedCount)
+        assertEquals(1, summary.twoFaCount)
+    }
+
+    @Test
+    fun neverSleepMatcherAndChromeBravePalettesAreConfigured() {
+        assertTrue(NeverSleepMatcher.isNeverSleepUrl("https://app.discord.com/channels", "discord.com, spotify.com"))
+        assertFalse(NeverSleepMatcher.isNeverSleepUrl("https://news.ycombinator.com", "discord.com, spotify.com"))
+        assertTrue(ThemePalette.entries.any { it == ThemePalette.CHROME_BLUE })
+        assertTrue(ThemePalette.entries.any { it == ThemePalette.BRAVE_CLASSIC })
+        assertEquals(17, ThemePalette.entries.size)
+    }
 }
