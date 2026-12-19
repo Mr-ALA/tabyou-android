@@ -54,6 +54,30 @@ class VaultSyncManager(
             )
         }
         root.put("userScripts", scripts)
+
+        val tiles = JSONArray()
+        state.speedDialTiles.forEach { t ->
+            tiles.put(
+                JSONObject()
+                    .put("id", t.id)
+                    .put("title", t.title)
+                    .put("url", t.url)
+            )
+        }
+        root.put("speedDialTiles", tiles)
+
+        val customSpaces = JSONArray()
+        state.workspaces.filter { it.id !in setOf("default", "work", "private") }.forEach { w ->
+            customSpaces.put(
+                JSONObject()
+                    .put("id", w.id)
+                    .put("name", w.name)
+                    .put("contextId", w.contextId)
+                    .put("isPrivate", w.isPrivate)
+                    .put("colorHex", w.colorHex)
+            )
+        }
+        root.put("customWorkspaces", customSpaces)
         return root.toString()
     }
 
@@ -98,6 +122,46 @@ class VaultSyncManager(
                 }
             }
             storage.saveUserScripts(state.userScripts)
+        }
+
+        val tiles = root.optJSONArray("speedDialTiles")
+        if (tiles != null) {
+            val existingTileUrls = state.speedDialTiles.map { it.url }.toMutableSet()
+            for (i in 0 until tiles.length()) {
+                val obj = tiles.getJSONObject(i)
+                val url = obj.optString("url", "")
+                if (url.isNotBlank() && existingTileUrls.add(url)) {
+                    state.speedDialTiles.add(
+                        SpeedDialTile(
+                            id = obj.optString("id"),
+                            title = obj.optString("title", url),
+                            url = url
+                        )
+                    )
+                }
+            }
+            storage.saveSpeedDialTiles(state.speedDialTiles)
+        }
+
+        val customSpaces = root.optJSONArray("customWorkspaces")
+        if (customSpaces != null) {
+            val existingWsIds = state.workspaces.map { it.id }.toMutableSet()
+            for (i in 0 until customSpaces.length()) {
+                val obj = customSpaces.getJSONObject(i)
+                val id = obj.optString("id", "")
+                if (id.isNotBlank() && existingWsIds.add(id)) {
+                    state.workspaces.add(
+                        WorkspaceProfile(
+                            id = id,
+                            name = obj.optString("name", "Workspace"),
+                            contextId = obj.optString("contextId", "tabyou-$id"),
+                            isPrivate = obj.optBoolean("isPrivate", false),
+                            colorHex = obj.optLong("colorHex", 0xFF4C8DFF)
+                        )
+                    )
+                }
+            }
+            storage.saveCustomWorkspaces(state.workspaces.filter { it.id !in setOf("default", "work", "private") })
         }
     }
 

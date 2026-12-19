@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.10] - 2026-12-19
+### Added & Polished
+- **Horizontal Edge-Swipe Navigation:** Left/right edge swipe gestures on web panes for quick Back/Forward navigation (no swipe-up gestures, avoiding Android/HarmonyOS conflicts).
+- **Multi-Window Drag-and-Drop:** Drop URLs or text from other apps in tablet split-screen directly onto TabYou's address bar.
+- **Complete Encrypted Backup Coverage:** Added **Speed Dial tiles** and **Custom Workspaces** to `.tabyou.enc` encrypted backup/sync.
+- **Keyboard Shortcuts Cheatsheet & README Refresh:** Added a full shortcuts reference card under **Updates & About**, updated `README.md`, and expanded unit test coverage.
+
 ## [0.1.9] - 2026-12-19
 ### Added
 - **Focus Mode (`F11` / `Ctrl+Shift+F`):** Hides all browser bars, controls, and sidebars so only the active page or multi-view 2–4 pane grid fills the screen, with a subtle **Exit Focus** pill (or `Esc`/`F11`) to restore.

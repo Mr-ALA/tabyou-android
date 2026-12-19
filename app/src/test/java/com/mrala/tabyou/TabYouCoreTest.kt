@@ -165,4 +165,27 @@ class TabYouCoreTest {
         assertEquals("p@ss,word\"123", parsed[0].password)
         assertEquals("https://localhost:8080", parsed[1].origin)
     }
+
+    @Test
+    fun splitUnitAndDohPresetsBehaveAsExpected() {
+        val unit = SplitUnit(initialTabIds = listOf("t1", "t2"))
+        assertEquals(2, unit.tabIds.size)
+        assertEquals(0.5f, unit.splitRatio, 0.001f)
+
+        assertTrue(DohPreset.entries.any { it == DohPreset.ADGUARD })
+        assertTrue(DohPreset.entries.any { it == DohPreset.CLOUDFLARE_MALWARE })
+        assertTrue(DohPreset.entries.any { it == DohPreset.MULLVAD_ADBLOCK })
+        assertEquals(SidebarCollapseMode.ICON_RAIL, BrowserSettingsState.enumValueOfOrDefault("ICON_RAIL", SidebarCollapseMode.HIDDEN))
+    }
+
+    @Test
+    fun speedDialAndWorkspaceModelsStoreFields() {
+        val tile = SpeedDialTile(title = "GitHub", url = "https://github.com")
+        assertEquals("GitHub", tile.title)
+        assertEquals("https://github.com", tile.url)
+
+        val ws = WorkspaceProfile(id = "ws1", name = "Research", contextId = "ctx1", isPrivate = false, colorHex = 0xFF34D399)
+        assertEquals("Research", ws.name)
+        assertEquals(0xFF34D399, ws.colorHex)
+    }
 }

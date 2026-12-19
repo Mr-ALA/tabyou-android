@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -94,6 +95,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draganddrop.DragAndDropEvent
+import androidx.compose.ui.draganddrop.DragAndDropTarget
+import androidx.compose.ui.draganddrop.mimeTypes
+import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -435,6 +440,14 @@ private fun TabYouBrowserContent(
                         focusManager.clearFocus()
                     },
                     onAddressFocusChanged = { isAddressFocused = it },
+                    onDropUrl = { dropped ->
+                        val target = focusedTab
+                        if (target != null) {
+                            state.navigateTab(target, dropped)
+                        } else {
+                            state.openNewTab(dropped, makePrimary = true)
+                        }
+                    },
                     onToggleSidebar = { state.isSidebarVisible = !state.isSidebarVisible },
                     onBack = { focusedTab?.session?.goBack() },
                     onForward = { focusedTab?.session?.goForward() },
@@ -710,6 +723,39 @@ private fun TabYouBrowserContent(
                         PaneHost(p0, 0, Modifier.fillMaxSize(), splitMode = false)
                     }
                 }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .width(14.dp)
+                        .fillMaxHeight()
+                        .pointerInput(focusedTab?.id) {
+                            var dragSum = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { dragSum = 0f },
+                                onHorizontalDrag = { _, delta -> dragSum += delta },
+                                onDragEnd = {
+                                    if (dragSum > 60f) focusedTab?.session?.goBack()
+                                }
+                            )
+                        }
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .width(14.dp)
+                        .fillMaxHeight()
+                        .pointerInput(focusedTab?.id) {
+                            var dragSum = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { dragSum = 0f },
+                                onHorizontalDrag = { _, delta -> dragSum += delta },
+                                onDragEnd = {
+                                    if (dragSum < -60f) focusedTab?.session?.goForward()
+                                }
+                            )
+                        }
+                )
 
                 if (state.isFocusMode) {
                     Surface(
@@ -1701,6 +1747,7 @@ private fun SidebarTabRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TopCommandBar(
     focusedTab: TabEntry?,
@@ -1717,6 +1764,7 @@ private fun TopCommandBar(
     onAddressChange: (String) -> Unit,
     onSubmitAddress: () -> Unit,
     onAddressFocusChanged: (Boolean) -> Unit,
+    onDropUrl: (String) -> Unit = {},
     onToggleSidebar: () -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
@@ -1806,12 +1854,30 @@ private fun TopCommandBar(
 
         Spacer(modifier = Modifier.width(6.dp))
 
+        val dropCallback = remember(onDropUrl) {
+            object : DragAndDropTarget {
+                override fun onDrop(event: DragAndDropEvent): Boolean {
+                    val clip = event.toAndroidDragEvent().clipData ?: return false
+                    if (clip.itemCount <= 0) return false
+                    val text = clip.getItemAt(0).text?.toString()?.trim() ?: return false
+                    if (text.isBlank()) return false
+                    onDropUrl(text)
+                    return true
+                }
+            }
+        }
         Row(
             modifier = Modifier
                 .weight(1f)
                 .height(36.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(c.bgSurface)
+                .dragAndDropTarget(
+                    shouldStartDragAndDrop = { event ->
+                        event.mimeTypes().any { it == android.content.ClipDescription.MIMETYPE_TEXT_PLAIN || it == "text/uri-list" }
+                    },
+                    target = dropCallback
+                )
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

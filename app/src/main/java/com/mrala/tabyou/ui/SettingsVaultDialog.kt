@@ -1124,6 +1124,34 @@ fun TabYouSettingsPage(
                                 )
                             }
                         }
+                        SettingsCard("Keyboard Shortcuts") {
+                            val shortcuts = listOf(
+                                "Ctrl+T" to "New Tab",
+                                "Ctrl+W" to "Close Tab",
+                                "Ctrl+Shift+T" to "Reopen Closed Tab",
+                                "Ctrl+K" to "Command Palette",
+                                "Ctrl+L" to "Focus Address Bar",
+                                "Ctrl+F" to "Find in Page",
+                                "Ctrl+R" to "Reload Page",
+                                "Ctrl+B" to "Toggle Sidebar",
+                                "Ctrl+\\" to "Toggle Split View",
+                                "Ctrl+D" to "Bookmark Page",
+                                "Ctrl+Shift+I" to "In-Page Console (Eruda)",
+                                "Ctrl+," to "Open Settings",
+                                "F11 / Ctrl+Shift+F" to "Focus Mode (Fullscreen)"
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                shortcuts.forEach { (keyCombo, desc) ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(desc, color = c.textSecondary, fontSize = 12.sp)
+                                        Text(keyCombo, color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
