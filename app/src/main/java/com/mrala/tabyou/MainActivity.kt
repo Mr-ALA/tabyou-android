@@ -23,7 +23,7 @@ import com.mrala.tabyou.ui.TabYouBrowserScreen
 import com.mrala.tabyou.ui.TabletOnlyGuardScreen
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
 
     private lateinit var tabState: TabYouState
     private lateinit var settingsState: BrowserSettingsState

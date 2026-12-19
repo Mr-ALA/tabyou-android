@@ -93,6 +93,24 @@
                 <data android:mimeType="application/xhtml+xml" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".WebAppActivity"
+            android:configChanges="keyboard|keyboardHidden|mcc|mnc|orientation|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode"
+            android:documentLaunchMode="intoExisting"
+            android:excludeFromRecents="false"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".SecondaryBrowserActivity"
+            android:configChanges="keyboard|keyboardHidden|mcc|mnc|orientation|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode"
+            android:documentLaunchMode="always"
+            android:exported="false"
+            android:launchMode="standard"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

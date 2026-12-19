@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.2.0] - 2026-12-19
+### Added
+- **Standalone Web App (PWA) Windows (`WebAppActivity`):** Pinned home-screen Web Apps now launch in their own independent Android Recents task (`documentLaunchMode="intoExisting"`) with full Focus Mode, extensions, PiP, autofill, and hold/right-click support.
+- **True Multi-Window TabYou (`SecondaryBrowserActivity`):** Added **New Window (`Ctrl+N`)** in the `⋮` menu and **Open in New Window** on tabs to run multiple independent TabYou windows side-by-side.
+
 ## [0.1.14] - 2026-12-19
 ### Fixed
 - **Hold / Right-Click Context Menu:** Added native `GestureDetector` long-press and mouse `BUTTON_SECONDARY` right-click listeners directly on `GeckoView` (with a 120ms fallback if GeckoView's `onContextMenu` doesn't fire on empty space) plus `combinedClickable` long-press support on `tabyou://start` and `tabyou://settings`.

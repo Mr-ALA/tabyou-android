@@ -208,6 +208,7 @@ private fun TabYouBrowserContent(
     val focusManager = LocalFocusManager.current
     val addressFocusRequester = remember { FocusRequester() }
     val findFocusRequester = remember { FocusRequester() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var addressText by remember(focusedTab?.id, focusedTab?.url) {
         mutableStateOf(focusedTab?.url.orEmpty())
     }
@@ -471,6 +472,10 @@ private fun TabYouBrowserContent(
                             state.openNewTab()
                             true
                         }
+                        event.key == Key.N -> {
+                            WebAppShortcutHelper.openNewTabYouWindow(ctx)
+                            true
+                        }
                         event.key == Key.W -> {
                             state.focusedTab?.let { state.closeTab(it.id) }
                             true
@@ -553,7 +558,6 @@ private fun TabYouBrowserContent(
                     bottom = if (state.isFocusMode) 0.dp else 8.dp
                 )
         ) {
-            val ctx = androidx.compose.ui.platform.LocalContext.current
             val commandBarContent: @Composable () -> Unit = {
                 TopCommandBar(
                     focusedTab = focusedTab,
@@ -599,6 +603,7 @@ private fun TabYouBrowserContent(
                     onToggleBookmark = { state.toggleBookmarkCurrent() },
                     onOpenCommandPalette = { state.isCommandPaletteOpen = true },
                     onOpenFindInPage = { isFindBarOpen = !isFindBarOpen },
+                    onOpenNewWindow = { WebAppShortcutHelper.openNewTabYouWindow(ctx) },
                     onToggleFocusMode = { state.isFocusMode = !state.isFocusMode },
                     onToggleReader = { state.toggleReaderCurrentTab() },
                     onApplyReaderStyle = { theme, px -> state.applyReaderStyle(theme, px) },
@@ -1766,6 +1771,14 @@ private fun SidebarTabRow(
                     state.duplicateTab(tab.id)
                 }
             )
+            val rowCtx = androidx.compose.ui.platform.LocalContext.current
+            DropdownMenuItem(
+                text = { Text("Open in New Window", color = c.textPrimary, fontSize = 13.sp) },
+                onClick = {
+                    menuExpanded = false
+                    WebAppShortcutHelper.openNewTabYouWindow(rowCtx, tab.url)
+                }
+            )
             DropdownMenuItem(
                 text = { Text("Close Other Tabs", color = c.textSecondary, fontSize = 13.sp) },
                 onClick = {
@@ -1858,6 +1871,7 @@ private fun TopCommandBar(
     onToggleBookmark: () -> Unit,
     onOpenCommandPalette: () -> Unit,
     onOpenFindInPage: () -> Unit,
+    onOpenNewWindow: () -> Unit = {},
     onToggleFocusMode: () -> Unit,
     onToggleReader: () -> Unit,
     onApplyReaderStyle: (String, Int) -> Unit,
@@ -2152,6 +2166,13 @@ private fun TopCommandBar(
                     onClick = {
                         moreMenuExpanded = false
                         onToggleFocusMode()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("New Window (Ctrl+N)", color = c.textPrimary, fontSize = 13.sp) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onOpenNewWindow()
                     }
                 )
                 DropdownMenuItem(
