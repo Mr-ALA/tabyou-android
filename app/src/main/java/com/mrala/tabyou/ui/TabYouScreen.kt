@@ -724,39 +724,6 @@ private fun TabYouBrowserContent(
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .width(14.dp)
-                        .fillMaxHeight()
-                        .pointerInput(focusedTab?.id) {
-                            var dragSum = 0f
-                            detectHorizontalDragGestures(
-                                onDragStart = { dragSum = 0f },
-                                onHorizontalDrag = { _, delta -> dragSum += delta },
-                                onDragEnd = {
-                                    if (dragSum > 60f) focusedTab?.session?.goBack()
-                                }
-                            )
-                        }
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .width(14.dp)
-                        .fillMaxHeight()
-                        .pointerInput(focusedTab?.id) {
-                            var dragSum = 0f
-                            detectHorizontalDragGestures(
-                                onDragStart = { dragSum = 0f },
-                                onHorizontalDrag = { _, delta -> dragSum += delta },
-                                onDragEnd = {
-                                    if (dragSum < -60f) focusedTab?.session?.goForward()
-                                }
-                            )
-                        }
-                )
-
                 if (state.isFocusMode) {
                     Surface(
                         color = c.bgSidebar.copy(alpha = 0.88f),
