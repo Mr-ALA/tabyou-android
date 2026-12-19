@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.14] - 2026-12-19
+### Fixed
+- **Hold / Right-Click Context Menu:** Added native `GestureDetector` long-press and mouse `BUTTON_SECONDARY` right-click listeners directly on `GeckoView` (with a 120ms fallback if GeckoView's `onContextMenu` doesn't fire on empty space) plus `combinedClickable` long-press support on `tabyou://start` and `tabyou://settings`.
+
 ## [0.1.13] - 2026-12-19
 ### Fixed
 - **In-Page Console (Eruda) Sandbox Fix:** Fixed `content.js` checking `window.eruda` instead of content-script `eruda` / `globalThis.eruda` (which caused `eruda` to be `undefined` in GeckoView's WebExtension sandbox), plus added a built-in fallback JS console overlay if the extension port hasn't connected yet.

@@ -132,6 +132,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.mrala.tabyou.AppThemeMode
 import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
+import com.mrala.tabyou.ContextMenuData
 import com.mrala.tabyou.FaviconCache
 import com.mrala.tabyou.SidebarCollapseMode
 import com.mrala.tabyou.SidebarPanel
@@ -2326,6 +2327,7 @@ private fun SplitDivider(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @SuppressLint("ClickableViewAccessibility")
 @Composable
 private fun GeckoPane(
@@ -2486,10 +2488,15 @@ private fun GeckoPane(
                     state = state,
                     modifier = Modifier
                         .fillMaxSize()
-                        .clickable(
+                        .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { currentOnFocus() }
+                            indication = null,
+                            onClick = { currentOnFocus() },
+                            onLongClick = {
+                                currentOnFocus()
+                                state.pendingContextMenu = ContextMenuData(null, null, tab.title)
+                            }
+                        )
                 )
             }
             UrlResolver.SETTINGS_URL -> {
@@ -2504,10 +2511,15 @@ private fun GeckoPane(
                     onImportPasswordsCsv = onImportPasswordsCsv,
                     modifier = Modifier
                         .fillMaxSize()
-                        .clickable(
+                        .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { currentOnFocus() }
+                            indication = null,
+                            onClick = { currentOnFocus() },
+                            onLongClick = {
+                                currentOnFocus()
+                                state.pendingContextMenu = ContextMenuData(null, null, tab.title)
+                            }
+                        )
                 )
             }
             else -> if (session != null) {
@@ -2516,10 +2528,43 @@ private fun GeckoPane(
                         GeckoView(context).apply {
                             importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_YES
                             setSession(session)
+                            val gestureDetector = android.view.GestureDetector(
+                                context,
+                                object : android.view.GestureDetector.SimpleOnGestureListener() {
+                                    override fun onLongPress(e: MotionEvent) {
+                                        currentOnFocus()
+                                        postDelayed({
+                                            if (state.pendingContextMenu == null) {
+                                                state.pendingContextMenu = ContextMenuData(null, null, tab.title)
+                                            }
+                                        }, 120L)
+                                    }
+                                }
+                            )
+                            setOnGenericMotionListener { _, event ->
+                                if (event.actionMasked == MotionEvent.ACTION_BUTTON_PRESS &&
+                                    event.isButtonPressed(MotionEvent.BUTTON_SECONDARY)
+                                ) {
+                                    currentOnFocus()
+                                    if (state.pendingContextMenu == null) {
+                                        state.pendingContextMenu = ContextMenuData(null, null, tab.title)
+                                    }
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
                             setOnTouchListener { _, event ->
                                 if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                                     currentOnFocus()
+                                    if (event.isButtonPressed(MotionEvent.BUTTON_SECONDARY)) {
+                                        if (state.pendingContextMenu == null) {
+                                            state.pendingContextMenu = ContextMenuData(null, null, tab.title)
+                                        }
+                                        return@setOnTouchListener true
+                                    }
                                 }
+                                gestureDetector.onTouchEvent(event)
                                 false
                             }
                         }
