@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.13] - 2026-12-19
+### Changed / Improved
+- **Modular UI Refactor:** Extracted `ProfilesManagerDialog`, `ShieldNetworkInspectorDialog`, and `TabletOnlyGuardScreen` into [BrowserDialogs.kt](app/src/main/java/com/mrala/tabyou/ui/BrowserDialogs.kt), and `SplitDivider` / `VerticalSplitDivider` into [SplitDividers.kt](app/src/main/java/com/mrala/tabyou/ui/SplitDividers.kt).
+- **Native Shield & Site Tools Polish:** Upgraded `ShieldNetworkInspectorDialog` with native Compose buttons for **Storage & Cookies**, **CSS / Scripts**, **Clear Cookies & Data for This Site**, and **Hide Page Element**, plus added a confirmation prompt before deleting profiles inside `ProfilesManagerDialog`.
+- **CI Maintenance:** Upgraded `actions/setup-java@v4` to `actions/setup-java@v5` in `.github/workflows/build.yml`.
+
 ## [0.3.12] - 2026-12-19
 ### Added / Fixed
 - **Full-Page Screenshot (Scroll & Stitch):** Replaced single-viewport capture with automatic scroll-and-stitch full-page `.png` capture (up to 12 screens, auto-stops at page bottom, scrolls back to top).

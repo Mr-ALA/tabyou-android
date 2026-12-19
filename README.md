@@ -1,6 +1,6 @@
-# TabYou — Desktop-Grade Adaptive Browser (`v0.3.12`)
+# TabYou — Desktop-Grade Adaptive Browser (`v0.3.13`)
 
-**[English](#tabyou--desktop-grade-adaptive-browser-v0312) | [العربية](#arabic-section)**
+**[English](#tabyou--desktop-grade-adaptive-browser-v0313) | [العربية](#arabic-section)**
 
 > [!NOTE]
 > **Adaptive Phone, Foldable & Tablet Support (`arm64-v8a` / Android 12+ / API 31+):** TabYou adapts live by window width with **zero features stripped**:
@@ -14,7 +14,7 @@
 - **Obtainium (Recommended):**
   1. In Obtainium → **Add app** → paste `https://github.com/Mr-ALA/tabyou-android`
   2. Or import [`obtainium.json`](https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json) directly.
-- **Direct Sideload APK (`v0.3.12`):** [`TabYou-v0.3.12.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.3.12/TabYou-v0.3.12.apk)
+- **Direct Sideload APK (`v0.3.13`):** [`TabYou-v0.3.13.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.3.13/TabYou-v0.3.13.apk)
 - **GitHub Releases:** Download any release from [**Releases**](https://github.com/Mr-ALA/tabyou-android/releases/latest).
 - **In-App Self-Updater:** Built into **Settings → Updates & About → Check for Updates** (with live download progress bar).
 
@@ -59,7 +59,7 @@
 
 <div dir="rtl" align="right">
 
-<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.3.12</code>)</h1>
+<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.3.13</code>)</h1>
 
 <blockquote dir="rtl" align="right">
 <p dir="rtl" align="right"><strong>متوافق تلقائياً مع الهواتف والأجهزة القابلة للطي والأجهزة اللوحية (<code>arm64-v8a</code> / Android 12+ / API 31+):</strong> يتكيف TabYou تلقائياً حسب عرض الشاشة <strong>بدون حذف أي ميزة</strong>:</p>
@@ -80,7 +80,7 @@
       <li>أو استورد ملف <a href="https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json"><code>obtainium.json</code></a> مباشرة.</li>
     </ol>
   </li>
-  <li><strong>التحميل المباشر لملف APK (<code>v0.3.12</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.3.12/TabYou-v0.3.12.apk"><code>TabYou-v0.3.12.apk</code></a></li>
+  <li><strong>التحميل المباشر لملف APK (<code>v0.3.13</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.3.13/TabYou-v0.3.13.apk"><code>TabYou-v0.3.13.apk</code></a></li>
   <li><strong>إصدارات GitHub:</strong> حمّل أي إصدار من <a href="https://github.com/Mr-ALA/tabyou-android/releases/latest"><strong>الإصدارات (Releases)</strong></a>.</li>
   <li><strong>التحديث من داخل التطبيق:</strong> من خلال <strong>الإعدادات ← التحديثات وحول التطبيق ← التحقق من التحديثات</strong> (مع شريط تقدم التحميل).</li>
 </ul>
