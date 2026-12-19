@@ -86,6 +86,11 @@ class ExtensionManager(
 
         controller.ensureBuiltIn(CONSOLE_EXT_URI, CONSOLE_EXT_ID).accept({ ext ->
             consoleExtension = ext
+            if (ext != null) {
+                activeSessions.forEach { (tabId, session) ->
+                    attachConsoleToSession(ext, session, tabId)
+                }
+            }
         }, { err ->
             statusMessage = "Console init failed: ${err?.message ?: "unknown"}"
         })
@@ -177,6 +182,10 @@ class ExtensionManager(
         activeSessions[tabId] = session
         attachExtensionsToSession(session)
         val ext = consoleExtension ?: return
+        attachConsoleToSession(ext, session, tabId)
+    }
+
+    private fun attachConsoleToSession(ext: WebExtension, session: GeckoSession, tabId: String) {
         session.webExtensionController.setMessageDelegate(
             ext,
             object : WebExtension.MessageDelegate {

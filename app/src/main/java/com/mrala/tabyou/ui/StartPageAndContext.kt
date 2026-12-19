@@ -27,11 +27,18 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Splitscreen
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -60,6 +67,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import com.mrala.tabyou.ContextMenuData
 import com.mrala.tabyou.FaviconCache
+import com.mrala.tabyou.SavedLoginEntry
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.UrlResolver
@@ -265,13 +273,23 @@ fun TabYouStartPage(
 @Composable
 fun LinkContextMenuDialog(
     data: ContextMenuData,
+    pageUrl: String,
+    isFocusMode: Boolean,
+    matchingLogins: List<SavedLoginEntry> = emptyList(),
     onOpenNewTab: (String) -> Unit,
     onOpenSplitView: (String) -> Unit,
     onOpenQuickPeek: (String) -> Unit = {},
     onCopyUrl: (String) -> Unit,
+    onBack: () -> Unit = {},
+    onForward: () -> Unit = {},
+    onReload: () -> Unit = {},
+    onToggleFocusMode: () -> Unit = {},
+    onToggleConsole: () -> Unit = {},
+    onFillLogin: (SavedLoginEntry) -> Unit = {},
     onDismiss: () -> Unit
 ) {
-    val primaryUrl = data.linkUri ?: data.srcUri ?: return
+    val primaryUrl = data.linkUri ?: data.srcUri
+    val displayTitle = data.title?.takeIf { it.isNotBlank() } ?: primaryUrl ?: pageUrl
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -284,7 +302,7 @@ fun LinkContextMenuDialog(
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    text = data.title ?: primaryUrl,
+                    text = displayTitle,
                     color = Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -292,7 +310,7 @@ fun LinkContextMenuDialog(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = primaryUrl,
+                    text = primaryUrl ?: pageUrl,
                     color = Color(0xFF64748B),
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -302,27 +320,64 @@ fun LinkContextMenuDialog(
                 HorizontalDivider(color = Color(0xFF2B3142))
                 Spacer(modifier = Modifier.height(6.dp))
 
-                ContextActionRow(Icons.Default.Visibility, "Open in Quick Peek") {
-                    onOpenQuickPeek(primaryUrl)
-                    onDismiss()
-                }
-                ContextActionRow(Icons.Default.Splitscreen, "Open in Split View") {
-                    onOpenSplitView(primaryUrl)
-                    onDismiss()
-                }
-                ContextActionRow(Icons.Default.Add, "Open in New Tab") {
-                    onOpenNewTab(primaryUrl)
-                    onDismiss()
-                }
-                ContextActionRow(Icons.Default.ContentCopy, "Copy URL") {
-                    onCopyUrl(primaryUrl)
-                    onDismiss()
-                }
-                if (data.srcUri != null && data.linkUri != null && data.srcUri != data.linkUri) {
-                    ContextActionRow(Icons.Default.Public, "Open Media in New Tab") {
-                        onOpenNewTab(data.srcUri)
+                if (primaryUrl != null) {
+                    ContextActionRow(Icons.Default.Visibility, "Open in Quick Peek") {
+                        onOpenQuickPeek(primaryUrl)
                         onDismiss()
                     }
+                    ContextActionRow(Icons.Default.Splitscreen, "Open in Split View") {
+                        onOpenSplitView(primaryUrl)
+                        onDismiss()
+                    }
+                    ContextActionRow(Icons.Default.Add, "Open in New Tab") {
+                        onOpenNewTab(primaryUrl)
+                        onDismiss()
+                    }
+                    ContextActionRow(Icons.Default.ContentCopy, "Copy URL") {
+                        onCopyUrl(primaryUrl)
+                        onDismiss()
+                    }
+                    if (data.srcUri != null && data.linkUri != null && data.srcUri != data.linkUri) {
+                        ContextActionRow(Icons.Default.Public, "Open Media in New Tab") {
+                            onOpenNewTab(data.srcUri)
+                            onDismiss()
+                        }
+                    }
+                    HorizontalDivider(color = Color(0xFF2B3142), modifier = Modifier.padding(vertical = 4.dp))
+                }
+
+                if (matchingLogins.isNotEmpty()) {
+                    matchingLogins.take(2).forEach { login ->
+                        ContextActionRow(Icons.Default.Key, "Autofill: ${login.username}") {
+                            onFillLogin(login)
+                            onDismiss()
+                        }
+                    }
+                    HorizontalDivider(color = Color(0xFF2B3142), modifier = Modifier.padding(vertical = 4.dp))
+                }
+
+                ContextActionRow(
+                    icon = if (isFocusMode) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                    label = if (isFocusMode) "Exit Focus Mode" else "Enter Focus Mode (F11)"
+                ) {
+                    onToggleFocusMode()
+                    onDismiss()
+                }
+                ContextActionRow(Icons.Default.ArrowBack, "Back") {
+                    onBack()
+                    onDismiss()
+                }
+                ContextActionRow(Icons.Default.ArrowForward, "Forward") {
+                    onForward()
+                    onDismiss()
+                }
+                ContextActionRow(Icons.Default.Refresh, "Reload") {
+                    onReload()
+                    onDismiss()
+                }
+                ContextActionRow(Icons.Default.Terminal, "In-Page Console (Eruda)") {
+                    onToggleConsole()
+                    onDismiss()
                 }
             }
         }

@@ -55,6 +55,13 @@ data class SpeedDialTile(
     val url: String
 )
 
+data class BurnedAshesRecord(
+    val id: String = UUID.randomUUID().toString(),
+    val workspaceName: String,
+    val burnedAt: Long = System.currentTimeMillis(),
+    val tabs: List<SavedTabRecord>
+)
+
 data class SessionSnapshot(
     val tabs: List<SavedTabRecord>,
     val groups: List<SavedGroupRecord>,
@@ -73,6 +80,7 @@ class WorkspaceStorage(context: Context) {
     private val sessionFile = File(context.filesDir, "session_snapshot.json")
     private val workspacesFile = File(context.filesDir, "workspaces.json")
     private val speedDialFile = File(context.filesDir, "speed_dial.json")
+    private val ashesFile = File(context.filesDir, "burned_ashes.json")
     private val prefs = context.getSharedPreferences("tabyou_prefs", Context.MODE_PRIVATE)
 
     fun loadDownloadFolderUri(): String? = prefs.getString("download_folder_uri", null)
@@ -383,5 +391,69 @@ class WorkspaceStorage(context: Context) {
             )
         }
         speedDialFile.writeText(arr.toString())
+    }
+
+    fun loadBurnedAshes(): List<BurnedAshesRecord> {
+        if (!ashesFile.exists()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(ashesFile.readText())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val tabsArr = o.optJSONArray("tabs") ?: JSONArray()
+                    val tabList = buildList {
+                        for (j in 0 until tabsArr.length()) {
+                            val t = tabsArr.getJSONObject(j)
+                            add(
+                                SavedTabRecord(
+                                    id = t.optString("id", UUID.randomUUID().toString()),
+                                    title = t.optString("title", "Tab"),
+                                    url = t.optString("url", ""),
+                                    workspaceId = t.optString("workspaceId", "default"),
+                                    isPinned = t.optBoolean("isPinned", false),
+                                    groupId = t.optString("groupId", "").ifBlank { null }
+                                )
+                            )
+                        }
+                    }.filter { it.url.isNotBlank() }
+                    if (tabList.isNotEmpty()) {
+                        add(
+                            BurnedAshesRecord(
+                                id = o.optString("id", UUID.randomUUID().toString()),
+                                workspaceName = o.optString("workspaceName", "Burned"),
+                                burnedAt = o.optLong("burnedAt", 0L),
+                                tabs = tabList
+                            )
+                        )
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveBurnedAshes(records: List<BurnedAshesRecord>) {
+        val arr = JSONArray()
+        records.take(15).forEach { r ->
+            val tabsArr = JSONArray()
+            r.tabs.forEach { t ->
+                tabsArr.put(
+                    JSONObject()
+                        .put("id", t.id)
+                        .put("title", t.title)
+                        .put("url", t.url)
+                        .put("workspaceId", t.workspaceId)
+                        .put("isPinned", t.isPinned)
+                        .put("groupId", t.groupId ?: "")
+                )
+            }
+            arr.put(
+                JSONObject()
+                    .put("id", r.id)
+                    .put("workspaceName", r.workspaceName)
+                    .put("burnedAt", r.burnedAt)
+                    .put("tabs", tabsArr)
+            )
+        }
+        ashesFile.writeText(arr.toString())
     }
 }

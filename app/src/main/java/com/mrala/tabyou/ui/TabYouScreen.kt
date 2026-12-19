@@ -2,6 +2,7 @@ package com.mrala.tabyou.ui
 
 import android.annotation.SuppressLint
 import android.view.MotionEvent
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -292,13 +293,26 @@ private fun TabYouBrowserContent(
     }
 
     val clipboard = LocalClipboardManager.current
+    val curUrl = focusedTab?.url.orEmpty()
+    val matchingLogins = remember(curUrl, state.passwordVault?.entries?.size) {
+        if (curUrl.startsWith("http")) state.passwordVault?.findMatchingLogins(curUrl).orEmpty() else emptyList()
+    }
     state.pendingContextMenu?.let { ctxData ->
         LinkContextMenuDialog(
             data = ctxData,
+            pageUrl = curUrl,
+            isFocusMode = state.isFocusMode,
+            matchingLogins = matchingLogins,
             onOpenNewTab = { url -> state.openNewTab(url, makePrimary = true) },
             onOpenSplitView = { url -> state.openInSplitView(url) },
             onOpenQuickPeek = { url -> state.openQuickPeek(url) },
             onCopyUrl = { url -> clipboard.setText(AnnotatedString(url)) },
+            onBack = { focusedTab?.session?.goBack() },
+            onForward = { focusedTab?.session?.goForward() },
+            onReload = { focusedTab?.session?.reload() },
+            onToggleFocusMode = { state.isFocusMode = !state.isFocusMode },
+            onToggleConsole = { state.toggleConsoleCurrentTab() },
+            onFillLogin = { login -> state.fillLoginOnCurrentPage(login) },
             onDismiss = { state.pendingContextMenu = null }
         )
     }
@@ -316,11 +330,46 @@ private fun TabYouBrowserContent(
     val bottomAddressBar = state.settings?.bottomAddressBar == true
     val showHomeButton = state.settings?.showHomeButton != false
 
+    val view = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(state.isFocusMode) {
+        val act = view.context as? android.app.Activity ?: return@LaunchedEffect
+        val controller = androidx.core.view.WindowCompat.getInsetsController(act.window, view)
+        if (state.isFocusMode) {
+            controller.systemBarsBehavior =
+                androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    BackHandler(
+        enabled = state.quickPeekSession != null ||
+            state.pendingContextMenu != null ||
+            state.isCommandPaletteOpen ||
+            state.isFocusMode ||
+            isFindBarOpen ||
+            focusedTab?.canGoBack == true
+    ) {
+        when {
+            state.quickPeekSession != null -> state.closeQuickPeek()
+            state.pendingContextMenu != null -> state.pendingContextMenu = null
+            state.isCommandPaletteOpen -> state.isCommandPaletteOpen = false
+            state.isFocusMode -> state.isFocusMode = false
+            isFindBarOpen -> {
+                focusedTab?.session?.finder?.clear()
+                isFindBarOpen = false
+                findStatus = ""
+            }
+            focusedTab?.canGoBack == true -> focusedTab.session?.goBack()
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxSize()
             .background(c.bgFrame)
-            .systemBarsPadding()
+            .then(if (state.isFocusMode) Modifier else Modifier.systemBarsPadding())
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.isCtrlPressed) {
                     when {
@@ -723,27 +772,6 @@ private fun TabYouBrowserContent(
                         PaneHost(p0, 0, Modifier.fillMaxSize(), splitMode = false)
                     }
                 }
-
-                if (state.isFocusMode) {
-                    Surface(
-                        color = c.bgSidebar.copy(alpha = 0.88f),
-                        shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(12.dp)
-                            .border(1.dp, c.divider, RoundedCornerShape(20.dp))
-                            .clickable { state.isFocusMode = false }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.FullscreenExit, contentDescription = "Exit Focus Mode", tint = c.accent, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Exit Focus", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                }
             }
 
             if (!state.isFocusMode && bottomAddressBar) {
@@ -776,6 +804,10 @@ private fun IconRailSidebar(
             .width(56.dp)
             .fillMaxHeight()
             .background(c.bgSidebar)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { state.isSidebarVisible = true }
             .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -2397,6 +2429,7 @@ private fun GeckoPane(
                 AndroidView(
                     factory = { context ->
                         GeckoView(context).apply {
+                            importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_YES
                             setSession(session)
                             setOnTouchListener { _, event ->
                                 if (event.actionMasked == MotionEvent.ACTION_DOWN) {

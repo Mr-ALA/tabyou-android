@@ -2,6 +2,16 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.11] - 2026-12-19
+### Fixed & Added
+- **In-Page Console (Eruda) Init Fix:** Attached `MessageDelegate` to already-open tabs when `ensureBuiltIn` finishes so the first tab's In-Page Console works immediately.
+- **Autofill & Password Vault Fix:** Added `GeckoSession.PromptDelegate` (`onLoginSelect` / `onLoginSave`), normalized `www.` host matching in `EncryptedPasswordVault`, enabled `IMPORTANT_FOR_AUTOFILL_YES` on `GeckoView` for system password managers, and added 1-tap **Autofill** in the page hold/context menu.
+- **Collapsed Rail Tap-to-Reveal:** Tapping empty space on the collapsed 56dp icon rail now reveals the full sidebar.
+- **Secret Burned Ashes Vault:** **Burn Workspace** now archives closed tabs into a hidden **Ashes Vault** (long-press `Installed Version` in **Updates & About** to restore or shred).
+- **System Back & Hold-to-Right-Click:** Added `BackHandler` for Android/HarmonyOS back button/gestures and enabled page-wide long-press context menu (**Back**, **Forward**, **Reload**, **Focus Mode**, **Console**, **Autofill**).
+- **Real Full-Screen Focus Mode:** Hides Android status & navigation bars (`WindowInsetsControllerCompat`) with no floating exit button; toggle via `⋮` menu, hold/right-click menu, Back, `F11`, or `Esc`.
+- **Self-Updater Progress Strip:** Added a thin download progress bar in **Updates & About** while downloading an APK update.
+
 ## [0.1.10] - 2026-12-19
 ### Added & Polished
 - **Multi-Window Drag-and-Drop:** Drop URLs or text from other apps in tablet split-screen directly onto TabYou's address bar.

@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.Autocomplete
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -139,6 +140,7 @@ class TabYouState(
     val history = mutableStateListOf<HistoryEntry>()
     val userScripts = mutableStateListOf<UserScriptRule>()
     val speedDialTiles = mutableStateListOf<SpeedDialTile>()
+    val burnedAshes = mutableStateListOf<BurnedAshesRecord>()
     val closedTabUrls = mutableStateListOf<String>()
     val siteZoomLevels = mutableStateMapOf<String, Int>()
 
@@ -173,6 +175,7 @@ class TabYouState(
                 workspaces.addAll(customWs)
             }
             speedDialTiles.addAll(it.loadSpeedDialTiles())
+            burnedAshes.addAll(it.loadBurnedAshes())
         }
     }
 
@@ -505,15 +508,40 @@ class TabYouState(
                 screenY: Int,
                 element: GeckoSession.ContentDelegate.ContextElement
             ) {
-                if (!element.linkUri.isNullOrBlank() || !element.srcUri.isNullOrBlank()) {
-                    pendingContextMenu = ContextMenuData(
-                        linkUri = element.linkUri,
-                        srcUri = element.srcUri,
-                        title = element.title?.takeIf { it.isNotBlank() }
-                            ?: element.altText?.takeIf { it.isNotBlank() }
-                            ?: element.linkUri
-                            ?: element.srcUri
-                    )
+                pendingContextMenu = ContextMenuData(
+                    linkUri = element.linkUri?.takeIf { it.isNotBlank() },
+                    srcUri = element.srcUri?.takeIf { it.isNotBlank() },
+                    title = element.title?.takeIf { it.isNotBlank() }
+                        ?: element.altText?.takeIf { it.isNotBlank() }
+                        ?: element.linkUri?.takeIf { it.isNotBlank() }
+                        ?: element.srcUri?.takeIf { it.isNotBlank() }
+                        ?: entry.title
+                )
+            }
+        }
+
+        session.promptDelegate = object : GeckoSession.PromptDelegate {
+            override fun onLoginSelect(
+                session: GeckoSession,
+                prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>
+            ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
+                val first = prompt.options.firstOrNull()
+                return if (first != null) {
+                    GeckoResult.fromValue(prompt.confirm(first))
+                } else {
+                    GeckoResult.fromValue(prompt.dismiss())
+                }
+            }
+
+            override fun onLoginSave(
+                session: GeckoSession,
+                prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>
+            ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
+                val first = prompt.options.firstOrNull()
+                return if (first != null) {
+                    GeckoResult.fromValue(prompt.confirm(first))
+                } else {
+                    GeckoResult.fromValue(prompt.dismiss())
                 }
             }
         }
@@ -1153,9 +1181,53 @@ class TabYouState(
         }
     }
 
+    fun fillLoginOnCurrentPage(entry: SavedLoginEntry) {
+        val tab = focusedTab ?: return
+        val uEsc = org.json.JSONObject.quote(entry.username)
+        val pEsc = org.json.JSONObject.quote(entry.password)
+        val js = """
+            (function(){
+              var u=$uEsc, p=$pEsc;
+              function setVal(el, v){
+                if(!el) return;
+                var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                if(setter) setter.call(el, v); else el.value = v;
+                el.dispatchEvent(new Event('input', {bubbles:true}));
+                el.dispatchEvent(new Event('change', {bubbles:true}));
+              }
+              var pw = document.querySelector('input[type="password"]');
+              if(pw){
+                setVal(pw, p);
+                var form = pw.form || document;
+                var inputs = Array.from(form.querySelectorAll('input[type="text"],input[type="email"],input[type="tel"],input:not([type])'));
+                var userEl = inputs.reverse().find(function(i){ return i !== pw && !i.disabled && i.offsetParent !== null; });
+                if(userEl) setVal(userEl, u);
+              }
+            })();
+        """.trimIndent()
+        extensionManager?.injectUserCodeForTab(tab.id, "", js)
+    }
+
     fun burnWorkspace(workspaceId: String = activeWorkspaceId) {
-        val toClose = tabs.filter { it.workspaceId == workspaceId }.map { it.id }
-        toClose.forEach { closeTab(it) }
+        val wsName = workspaces.firstOrNull { it.id == workspaceId }?.name ?: "Burned"
+        val matchingTabs = tabs.filter { it.workspaceId == workspaceId }
+        val savable = matchingTabs
+            .filter { !it.url.startsWith("tabyou://") && it.url.isNotBlank() }
+            .map { t ->
+                SavedTabRecord(
+                    id = t.id,
+                    title = t.title,
+                    url = t.url,
+                    workspaceId = t.workspaceId,
+                    isPinned = t.isPinned,
+                    groupId = t.groupId
+                )
+            }
+        if (savable.isNotEmpty()) {
+            burnedAshes.add(0, BurnedAshesRecord(workspaceName = wsName, tabs = savable))
+            storage?.saveBurnedAshes(burnedAshes)
+        }
+        matchingTabs.map { it.id }.forEach { closeTab(it) }
         settings?.clearBrowsingData(
             runtime,
             clearCookies = true,
@@ -1164,6 +1236,21 @@ class TabYouState(
         ) {}
         if (workspaceId == activeWorkspaceId && tabs.none { it.workspaceId == workspaceId }) {
             openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+        }
+    }
+
+    fun restoreBurnedAshes(ashesId: String) {
+        val rec = burnedAshes.firstOrNull { it.id == ashesId } ?: return
+        rec.tabs.forEachIndexed { idx, t ->
+            openNewTab(t.url, makePrimary = idx == 0)
+        }
+        burnedAshes.removeAll { it.id == ashesId }
+        storage?.saveBurnedAshes(burnedAshes)
+    }
+
+    fun shredBurnedAshes(ashesId: String) {
+        if (burnedAshes.removeAll { it.id == ashesId }) {
+            storage?.saveBurnedAshes(burnedAshes)
         }
     }
 

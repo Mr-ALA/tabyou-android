@@ -78,12 +78,21 @@ class EncryptedPasswordVault(context: Context) : Autocomplete.StorageDelegate {
         }
     }
 
-    override fun onLoginFetch(domain: String): GeckoResult<Array<Autocomplete.LoginEntry>> {
-        val targetHost = domain.trim().lowercase()
-        val matches = entries.filter { entry ->
-            val host = runCatching { URI(entry.origin).host?.lowercase() }.getOrNull().orEmpty()
+    fun findMatchingLogins(urlOrDomain: String): List<SavedLoginEntry> {
+        val raw = urlOrDomain.trim().lowercase()
+        val targetHost = (runCatching { URI(raw).host?.lowercase() }.getOrNull() ?: raw)
+            .removePrefix("www.")
+        if (targetHost.isBlank()) return emptyList()
+        return entries.filter { entry ->
+            val host = runCatching { URI(entry.origin).host?.lowercase() }.getOrNull()
+                .orEmpty()
+                .removePrefix("www.")
             host == targetHost || host.endsWith(".$targetHost") || targetHost.endsWith(".$host")
-        }.map { entry ->
+        }
+    }
+
+    override fun onLoginFetch(domain: String): GeckoResult<Array<Autocomplete.LoginEntry>> {
+        val matches = findMatchingLogins(domain).map { entry ->
             Autocomplete.LoginEntry.Builder()
                 .guid(entry.id)
                 .origin(entry.origin)

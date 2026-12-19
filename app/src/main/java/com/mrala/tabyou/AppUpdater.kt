@@ -2,6 +2,10 @@ package com.mrala.tabyou
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,6 +47,11 @@ object VersionHelper {
  * Checks GitHub Releases for newer TabYou APKs and launches Android's package installer.
  */
 class AppUpdater(private val context: Context) {
+    var isDownloading by mutableStateOf(false)
+        private set
+    var downloadProgress by mutableFloatStateOf(0f)
+        private set
+
     companion object {
         const val LATEST_RELEASE_API = "https://api.github.com/repos/Mr-ALA/tabyou-android/releases/latest"
     }
@@ -81,34 +90,57 @@ class AppUpdater(private val context: Context) {
     }
 
     suspend fun downloadAndInstallApk(apkUrl: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
-            val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
-            val apkFile = File(updatesDir, "tabyou-update.apk")
+        withContext(Dispatchers.Main) {
+            isDownloading = true
+            downloadProgress = 0f
+        }
+        try {
+            runCatching {
+                val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+                val apkFile = File(updatesDir, "tabyou-update.apk")
 
-            val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
-                instanceFollowRedirects = true
-                connectTimeout = 15000
-                readTimeout = 30000
-            }
-            require(conn.responseCode in 200..299) { "Download failed: HTTP ${conn.responseCode}" }
-            conn.inputStream.use { input ->
-                apkFile.outputStream().use { out ->
-                    input.copyTo(out)
+                val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = true
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                }
+                require(conn.responseCode in 200..299) { "Download failed: HTTP ${conn.responseCode}" }
+                val totalBytes = conn.contentLengthLong
+                var downloaded = 0L
+                val buf = ByteArray(8192)
+                conn.inputStream.use { input ->
+                    apkFile.outputStream().use { out ->
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read <= 0) break
+                            out.write(buf, 0, read)
+                            downloaded += read
+                            if (totalBytes > 0) {
+                                val pct = (downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
+                                downloadProgress = pct
+                            }
+                        }
+                    }
+                }
+                conn.disconnect()
+                downloadProgress = 1f
+
+                val contentUri = FileProvider.getUriForFile(
+                    context,
+                    "${BuildConfig.APPLICATION_ID}.fileprovider",
+                    apkFile
+                )
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(contentUri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                withContext(Dispatchers.Main) {
+                    context.startActivity(installIntent)
                 }
             }
-            conn.disconnect()
-
-            val contentUri = FileProvider.getUriForFile(
-                context,
-                "${BuildConfig.APPLICATION_ID}.fileprovider",
-                apkFile
-            )
-            val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(contentUri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
+        } finally {
             withContext(Dispatchers.Main) {
-                context.startActivity(installIntent)
+                isDownloading = false
             }
         }
     }

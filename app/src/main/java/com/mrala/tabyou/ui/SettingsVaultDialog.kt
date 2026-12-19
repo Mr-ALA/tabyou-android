@@ -1,8 +1,10 @@
 package com.mrala.tabyou.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,10 +33,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -89,6 +93,7 @@ private enum class SettingsCategory(val label: String, val icon: ImageVector) {
     UPDATES("Updates & About", Icons.Default.SystemUpdate)
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TabYouSettingsPage(
     state: TabYouState,
@@ -1074,8 +1079,19 @@ fun TabYouSettingsPage(
                     }
 
                     SettingsCategory.UPDATES -> {
+                        var showSecretAshes by remember { mutableStateOf(false) }
+
                         SettingsCard("TabYou Browser") {
-                            Text("Installed Version: v${BuildConfig.VERSION_NAME}", color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                text = "Installed Version: v${BuildConfig.VERSION_NAME}",
+                                color = c.textPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.combinedClickable(
+                                    onClick = {},
+                                    onLongClick = { showSecretAshes = true }
+                                )
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text("Repo: github.com/Mr-ALA/tabyou-android", color = c.textSecondary, fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(12.dp))
@@ -1115,6 +1131,15 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
+                            if (appUpdater.isDownloading) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LinearProgressIndicator(
+                                    progress = { appUpdater.downloadProgress },
+                                    modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)),
+                                    color = c.accent,
+                                    trackColor = c.bgSurface
+                                )
+                            }
                             latestRelease?.notes?.takeIf { it.isNotBlank() }?.let { notes ->
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
@@ -1151,6 +1176,51 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
+                        }
+
+                        if (showSecretAshes) {
+                            AlertDialog(
+                                onDismissRequest = { showSecretAshes = false },
+                                containerColor = c.bgSidebar,
+                                title = { Text("Secret Ashes Vault (${state.burnedAshes.size})", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                                text = {
+                                    if (state.burnedAshes.isEmpty()) {
+                                        Text("No burned workspaces saved in ashes.", color = c.textMuted, fontSize = 12.sp)
+                                    } else {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            state.burnedAshes.forEach { ashes ->
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .background(c.bgSurface)
+                                                        .padding(10.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(ashes.workspaceName, color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                                        Text("${ashes.tabs.size} tabs", color = c.textMuted, fontSize = 11.sp)
+                                                    }
+                                                    TextButton(onClick = {
+                                                        state.restoreBurnedAshes(ashes.id)
+                                                        showSecretAshes = false
+                                                    }) {
+                                                        Text("Restore", color = c.accent, fontSize = 12.sp)
+                                                    }
+                                                    TextButton(onClick = { state.shredBurnedAshes(ashes.id) }) {
+                                                        Text("Shred", color = Color(0xFFF87171), fontSize = 12.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                confirmButton = {
+                                    TextButton(onClick = { showSecretAshes = false }) {
+                                        Text("Close", color = c.textSecondary)
+                                    }
+                                }
+                            )
                         }
                     }
                 }
