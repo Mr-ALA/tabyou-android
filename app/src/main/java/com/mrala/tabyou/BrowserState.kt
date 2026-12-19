@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -29,7 +30,8 @@ data class WorkspaceProfile(
     val id: String,
     val name: String,
     val contextId: String,
-    val isPrivate: Boolean = false
+    val isPrivate: Boolean = false,
+    val colorHex: Long = 0xFF4C8DFF
 )
 
 data class ContextMenuData(
@@ -106,6 +108,9 @@ class TabEntry(
     var isTrackingProtectionEnabled by mutableStateOf(true)
     var isJavascriptEnabled by mutableStateOf(true)
     var lastActiveAt by mutableLongStateOf(System.currentTimeMillis())
+    var blockedTrackersCount by mutableIntStateOf(0)
+    var playbackSpeed by mutableFloatStateOf(1.0f)
+    var volumeGainPercent by mutableIntStateOf(100)
 }
 
 /**
@@ -120,11 +125,11 @@ class TabYouState(
     val downloadManager: DownloadManagerHelper? = null,
     val passwordVault: EncryptedPasswordVault? = null
 ) {
-    val workspaces = listOf(
-        WorkspaceProfile("default", "Default", "tabyou-default", false),
-        WorkspaceProfile("work", "Work", "tabyou-work", false),
-        WorkspaceProfile("private", "Private", "tabyou-private", true)
-    )
+    val workspaces = mutableStateListOf<WorkspaceProfile>().apply {
+        add(WorkspaceProfile("default", "Default", "tabyou-default", false, 0xFF4C8DFF))
+        add(WorkspaceProfile("work", "Work", "tabyou-work", false, 0xFF34D399))
+        add(WorkspaceProfile("private", "Private", "tabyou-private", true, 0xFFA78BFA))
+    }
     var activeWorkspaceId by mutableStateOf("default")
 
     val tabs = mutableStateListOf<TabEntry>()
@@ -133,6 +138,7 @@ class TabYouState(
     val bookmarks = mutableStateListOf<BookmarkItem>()
     val history = mutableStateListOf<HistoryEntry>()
     val userScripts = mutableStateListOf<UserScriptRule>()
+    val speedDialTiles = mutableStateListOf<SpeedDialTile>()
     val closedTabUrls = mutableStateListOf<String>()
     val siteZoomLevels = mutableStateMapOf<String, Int>()
 
@@ -151,6 +157,10 @@ class TabYouState(
     var isSettingsDialogOpen by mutableStateOf(false)
     var pendingContextMenu by mutableStateOf<ContextMenuData?>(null)
     var isFullscreenVideo by mutableStateOf(false)
+    var isFocusMode by mutableStateOf(false)
+    var maximizedSplitPaneIndex by mutableStateOf<Int?>(null)
+    var quickPeekUrl by mutableStateOf<String?>(null)
+    var quickPeekSession by mutableStateOf<GeckoSession?>(null)
     var addressFocusTrigger by mutableIntStateOf(0)
 
     init {
@@ -158,6 +168,11 @@ class TabYouState(
             bookmarks.addAll(it.loadBookmarks())
             history.addAll(it.loadHistory())
             userScripts.addAll(it.loadUserScripts())
+            val customWs = it.loadCustomWorkspaces()
+            if (customWs.isNotEmpty()) {
+                workspaces.addAll(customWs)
+            }
+            speedDialTiles.addAll(it.loadSpeedDialTiles())
         }
     }
 
@@ -500,6 +515,12 @@ class TabYouState(
                             ?: element.srcUri
                     )
                 }
+            }
+        }
+
+        session.contentBlockingDelegate = object : ContentBlocking.Delegate {
+            override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
+                entry.blockedTrackersCount++
             }
         }
 
@@ -1027,6 +1048,136 @@ class TabYouState(
             history.removeRange(300, history.size)
         }
         storage?.saveHistory(history)
+    }
+
+    fun setTabPlaybackSpeed(tabId: String, speed: Float) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.playbackSpeed = speed.coerceIn(0.5f, 3.0f)
+        extensionManager?.injectUserCodeForTab(
+            tab.id,
+            "",
+            "document.querySelectorAll('video,audio').forEach(function(m){m.playbackRate=${tab.playbackSpeed};});"
+        )
+    }
+
+    fun setTabVolumeBoost(tabId: String, percent: Int) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        tab.volumeGainPercent = percent.coerceIn(0, 200)
+        val gain = tab.volumeGainPercent / 100.0
+        val js = """
+            (function(){
+              document.querySelectorAll('video,audio').forEach(function(m){
+                if($gain <= 1.0){ m.volume = $gain; }
+                else {
+                  m.volume = 1.0;
+                  if(!m._tyGain){
+                    try{
+                      var ac = new (window.AudioContext || window.webkitAudioContext)();
+                      var src = ac.createMediaElementSource(m);
+                      var g = ac.createGain();
+                      src.connect(g); g.connect(ac.destination);
+                      m._tyGain = g;
+                    }catch(e){}
+                  }
+                  if(m._tyGain){ m._tyGain.gain.value = $gain; }
+                }
+              });
+            })();
+        """.trimIndent()
+        extensionManager?.injectUserCodeForTab(tab.id, "", js)
+    }
+
+    fun openQuickPeek(url: String) {
+        quickPeekSession?.close()
+        quickPeekUrl = url
+        val s = GeckoSession(
+            GeckoSessionSettings.Builder()
+                .usePrivateMode(activeWorkspace.isPrivate)
+                .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
+                .build()
+        )
+        s.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLocationChange(session: GeckoSession, url: String?, perms: List<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
+                if (!url.isNullOrBlank()) quickPeekUrl = url
+            }
+        }
+        s.open(runtime)
+        s.loadUri(url)
+        quickPeekSession = s
+    }
+
+    fun promoteQuickPeek(toSplit: Boolean = false) {
+        val url = quickPeekUrl ?: return
+        closeQuickPeek()
+        val tab = openNewTab(url = url, makePrimary = !toSplit)
+        if (toSplit) {
+            addTabToActiveSplit(tab.id)
+        }
+    }
+
+    fun closeQuickPeek() {
+        quickPeekSession?.close()
+        quickPeekSession = null
+        quickPeekUrl = null
+    }
+
+    fun createWorkspace(name: String, colorHex: Long, isPrivate: Boolean = false) {
+        val clean = name.trim().ifBlank { "Space ${workspaces.size + 1}" }
+        val ws = WorkspaceProfile(
+            id = "ws-${UUID.randomUUID().toString().take(8)}",
+            name = clean,
+            contextId = "tabyou-${UUID.randomUUID().toString().take(8)}",
+            isPrivate = isPrivate,
+            colorHex = colorHex
+        )
+        workspaces.add(ws)
+        storage?.saveCustomWorkspaces(workspaces.filter { it.id !in setOf("default", "work", "private") })
+        switchWorkspace(ws.id)
+    }
+
+    fun renameWorkspace(id: String, newName: String, colorHex: Long) {
+        val idx = workspaces.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        val clean = newName.trim().ifBlank { return }
+        workspaces[idx] = workspaces[idx].copy(name = clean, colorHex = colorHex)
+        storage?.saveCustomWorkspaces(workspaces.filter { it.id !in setOf("default", "work", "private") })
+    }
+
+    fun deleteWorkspace(id: String) {
+        if (id in setOf("default", "work", "private")) return
+        tabs.filter { it.workspaceId == id }.map { it.id }.forEach { closeTab(it) }
+        workspaces.removeAll { it.id == id }
+        storage?.saveCustomWorkspaces(workspaces.filter { it.id !in setOf("default", "work", "private") })
+        if (activeWorkspaceId == id) {
+            switchWorkspace("default")
+        }
+    }
+
+    fun burnWorkspace(workspaceId: String = activeWorkspaceId) {
+        val toClose = tabs.filter { it.workspaceId == workspaceId }.map { it.id }
+        toClose.forEach { closeTab(it) }
+        settings?.clearBrowsingData(
+            runtime,
+            clearCookies = true,
+            clearCache = true,
+            clearSiteData = true
+        ) {}
+        if (workspaceId == activeWorkspaceId && tabs.none { it.workspaceId == workspaceId }) {
+            openNewTab(UrlResolver.DEFAULT_HOME_URL, makePrimary = true)
+        }
+    }
+
+    fun addSpeedDialTile(title: String, url: String) {
+        val resolved = UrlResolver.resolveInputToUrl(url, settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE)
+        val cleanTitle = title.trim().ifBlank { hostOf(resolved).ifBlank { resolved } }
+        speedDialTiles.add(SpeedDialTile(title = cleanTitle, url = resolved))
+        storage?.saveSpeedDialTiles(speedDialTiles)
+    }
+
+    fun removeSpeedDialTile(id: String) {
+        if (speedDialTiles.removeAll { it.id == id }) {
+            storage?.saveSpeedDialTiles(speedDialTiles)
+        }
     }
 
     fun toggleSplitView() {

@@ -166,6 +166,9 @@ class MainActivity : ComponentActivity() {
 
         val incomingUrl = extractIncomingUrl(intent)
         tabState.ensureInitialTab(incomingUrl)
+        if (intent?.getBooleanExtra(WebAppShortcutHelper.EXTRA_WEBAPP_MODE, false) == true) {
+            tabState.isFocusMode = true
+        }
 
         setContent {
             val isLight = settingsState.themePalette == ThemePalette.DAYLIGHT_PAPER
@@ -220,6 +223,9 @@ class MainActivity : ComponentActivity() {
         if (!::tabState.isInitialized) return
         val incomingUrl = extractIncomingUrl(intent) ?: return
         tabState.openNewTab(incomingUrl, makePrimary = true)
+        if (intent.getBooleanExtra(WebAppShortcutHelper.EXTRA_WEBAPP_MODE, false)) {
+            tabState.isFocusMode = true
+        }
     }
 
     override fun onResume() {
@@ -255,7 +261,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun extractIncomingUrl(intent: Intent?): String? {
-        if (intent?.action != Intent.ACTION_VIEW) return null
+        if (intent == null) return null
+        if (intent.action == Intent.ACTION_SEND) {
+            val shared = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim() ?: return null
+            return Regex("""https?://\S+""").find(shared)?.value
+        }
+        if (intent.action != Intent.ACTION_VIEW) return null
         val data = intent.dataString?.trim() ?: return null
         return if (data.startsWith("http://") || data.startsWith("https://")) data else null
     }

@@ -297,6 +297,15 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
+                                    title = "Dock Address Bar at Bottom",
+                                    subtitle = "Move the navigation and URL bar to the bottom edge",
+                                    checked = settings.bottomAddressBar
+                                ) {
+                                    settings.bottomAddressBar = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
                                     title = "Show Home Button",
                                     subtitle = "Display quick Start Page button in the top bar",
                                     checked = settings.showHomeButton

@@ -95,6 +95,7 @@ class BrowserSettingsState(context: Context) {
     var sidebarCollapseMode by mutableStateOf(
         enumValueOfOrDefault(prefs.getString("sidebar_collapse_mode", null), SidebarCollapseMode.HIDDEN)
     )
+    var bottomAddressBar by mutableStateOf(prefs.getBoolean("bottom_address_bar", false))
     var showHomeButton by mutableStateOf(prefs.getBoolean("show_home_button", true))
     var fontSizeFactor by mutableFloatStateOf(prefs.getFloat("font_size_factor", 1.0f))
     var webFontsEnabled by mutableStateOf(prefs.getBoolean("web_fonts_enabled", true))
@@ -158,6 +159,7 @@ class BrowserSettingsState(context: Context) {
             .putBoolean("compact_sidebar", compactSidebar)
             .putBoolean("auto_collapse_sidebar", autoCollapseSidebar)
             .putString("sidebar_collapse_mode", sidebarCollapseMode.name)
+            .putBoolean("bottom_address_bar", bottomAddressBar)
             .putBoolean("show_home_button", showHomeButton)
             .putFloat("font_size_factor", fontSizeFactor)
             .putBoolean("web_fonts_enabled", webFontsEnabled)

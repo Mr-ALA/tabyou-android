@@ -75,6 +75,13 @@
                 <data android:scheme="https" />
             </intent-filter>
 
+            <!-- Android Share Sheet Target -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
             <!-- Handle explicit HTML/XHTML web intents -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

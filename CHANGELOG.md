@@ -2,6 +2,15 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.9] - 2026-12-19
+### Added
+- **Focus Mode (`F11` / `Ctrl+Shift+F`):** Hides all browser bars, controls, and sidebars so only the active page or multi-view 2–4 pane grid fills the screen, with a subtle **Exit Focus** pill (or `Esc`/`F11`) to restore.
+- **Quick-Peek Link Overlay:** Long-press any link → **Open in Quick Peek** to preview it in a floating modal with **Open Tab** and **Split** promotion actions.
+- **Custom Workspaces & Burn Workspace:** Create custom color-coded isolated workspaces (`+`), long-press custom spaces to remove, and tap **Burn** (`🔥`) to wipe all tabs, cookies, cache, and site data for the active workspace.
+- **Speed Dial Start Page & Bottom Address Bar:** Customizable Speed Dial tiles (`+ Add Tile`, long-press to remove) on `tabyou://start`, plus **Dock Address Bar at Bottom** in `tabyou://settings`.
+- **Web App Shortcuts & Android Share Target:** Pin any site to the launcher via **Add to Home Screen (Web App)** (opens in Focus Mode), and share links from other apps directly into TabYou.
+- **Live Tracker Shield Badge & Media Controller:** Real-time blocked tracker count on the address bar Site Shield icon, plus per-tab **Playback Speed (`1.0x`–`2.0x`)** and **Volume Boost (`100%`–`200%`)** in the `⋮` menu.
+
 ## [0.1.8] - 2026-12-19
 ### Added
 - **Smart Detected-Browser Import Wizard:** Automatically detects installed browsers on your tablet (Brave, Chrome, Firefox, Edge, Vivaldi, Opera, Samsung Internet, DuckDuckGo, Kiwi), displays tailored 2-step export instructions, and lets you launch the source browser directly before importing `.html` bookmarks and `.csv` passwords.

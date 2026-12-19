@@ -49,6 +49,12 @@ data class SavedSplitUnitRecord(
     val splitRatio: Float
 )
 
+data class SpeedDialTile(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val url: String
+)
+
 data class SessionSnapshot(
     val tabs: List<SavedTabRecord>,
     val groups: List<SavedGroupRecord>,
@@ -65,6 +71,8 @@ class WorkspaceStorage(context: Context) {
     private val historyFile = File(context.filesDir, "history.json")
     private val scriptsFile = File(context.filesDir, "userscripts.json")
     private val sessionFile = File(context.filesDir, "session_snapshot.json")
+    private val workspacesFile = File(context.filesDir, "workspaces.json")
+    private val speedDialFile = File(context.filesDir, "speed_dial.json")
     private val prefs = context.getSharedPreferences("tabyou_prefs", Context.MODE_PRIVATE)
 
     fun loadDownloadFolderUri(): String? = prefs.getString("download_folder_uri", null)
@@ -297,5 +305,83 @@ class WorkspaceStorage(context: Context) {
                 activeSplitUnitId = root.optString("activeSplitUnitId", "").ifBlank { null }
             )
         }.getOrNull()
+    }
+
+    fun loadCustomWorkspaces(): List<WorkspaceProfile> {
+        if (!workspacesFile.exists()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(workspacesFile.readText())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    add(
+                        WorkspaceProfile(
+                            id = o.optString("id", UUID.randomUUID().toString()),
+                            name = o.optString("name", "Workspace"),
+                            contextId = o.optString("contextId", "tabyou-ws"),
+                            isPrivate = o.optBoolean("isPrivate", false),
+                            colorHex = o.optLong("colorHex", 0xFF4C8DFF)
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveCustomWorkspaces(items: List<WorkspaceProfile>) {
+        val arr = JSONArray()
+        items.forEach { w ->
+            arr.put(
+                JSONObject()
+                    .put("id", w.id)
+                    .put("name", w.name)
+                    .put("contextId", w.contextId)
+                    .put("isPrivate", w.isPrivate)
+                    .put("colorHex", w.colorHex)
+            )
+        }
+        workspacesFile.writeText(arr.toString())
+    }
+
+    fun loadSpeedDialTiles(): List<SpeedDialTile> {
+        if (!speedDialFile.exists()) {
+            return listOf(
+                SpeedDialTile(title = "DuckDuckGo", url = "https://duckduckgo.com"),
+                SpeedDialTile(title = "Wikipedia", url = "https://en.wikipedia.org"),
+                SpeedDialTile(title = "GitHub", url = "https://github.com"),
+                SpeedDialTile(title = "YouTube", url = "https://www.youtube.com")
+            )
+        }
+        return runCatching {
+            val arr = JSONArray(speedDialFile.readText())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val url = o.optString("url", "")
+                    if (url.isNotBlank()) {
+                        add(
+                            SpeedDialTile(
+                                id = o.optString("id", UUID.randomUUID().toString()),
+                                title = o.optString("title", url),
+                                url = url
+                            )
+                        )
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveSpeedDialTiles(tiles: List<SpeedDialTile>) {
+        val arr = JSONArray()
+        tiles.forEach { t ->
+            arr.put(
+                JSONObject()
+                    .put("id", t.id)
+                    .put("title", t.title)
+                    .put("url", t.url)
+            )
+        }
+        speedDialFile.writeText(arr.toString())
     }
 }

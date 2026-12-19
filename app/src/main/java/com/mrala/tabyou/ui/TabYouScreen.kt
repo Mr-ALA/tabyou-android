@@ -55,6 +55,8 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
@@ -67,6 +69,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Splitscreen
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -132,6 +135,7 @@ import com.mrala.tabyou.TabletGuard
 import com.mrala.tabyou.ThemePalette
 import com.mrala.tabyou.UrlResolver
 import com.mrala.tabyou.VaultSyncManager
+import com.mrala.tabyou.WebAppShortcutHelper
 import org.mozilla.geckoview.GeckoView
 
 @Composable
@@ -288,12 +292,23 @@ private fun TabYouBrowserContent(
             data = ctxData,
             onOpenNewTab = { url -> state.openNewTab(url, makePrimary = true) },
             onOpenSplitView = { url -> state.openInSplitView(url) },
+            onOpenQuickPeek = { url -> state.openQuickPeek(url) },
             onCopyUrl = { url -> clipboard.setText(AnnotatedString(url)) },
             onDismiss = { state.pendingContextMenu = null }
         )
     }
+    state.quickPeekSession?.let { qpSession ->
+        QuickPeekDialog(
+            session = qpSession,
+            url = state.quickPeekUrl.orEmpty(),
+            onPromoteTab = { state.promoteQuickPeek(toSplit = false) },
+            onPromoteSplit = { state.promoteQuickPeek(toSplit = true) },
+            onDismiss = { state.closeQuickPeek() }
+        )
+    }
 
     val sidebarOnRight = state.settings?.sidebarOnRight == true
+    val bottomAddressBar = state.settings?.bottomAddressBar == true
     val showHomeButton = state.settings?.showHomeButton != false
 
     Row(
@@ -341,7 +356,11 @@ private fun TabYouBrowserContent(
                             true
                         }
                         event.key == Key.F -> {
-                            isFindBarOpen = true
+                            if (event.isShiftPressed) {
+                                state.isFocusMode = !state.isFocusMode
+                            } else {
+                                isFindBarOpen = true
+                            }
                             true
                         }
                         event.key == Key.R -> {
@@ -354,6 +373,12 @@ private fun TabYouBrowserContent(
                         }
                         else -> false
                     }
+                } else if (event.type == KeyEventType.KeyDown && event.key == Key.F11) {
+                    state.isFocusMode = !state.isFocusMode
+                    true
+                } else if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && state.isFocusMode) {
+                    state.isFocusMode = false
+                    true
                 } else if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && isFindBarOpen) {
                     focusedTab?.session?.finder?.clear()
                     isFindBarOpen = false
@@ -364,8 +389,8 @@ private fun TabYouBrowserContent(
                 }
             }
     ) {
-        val showIconRail = !state.isSidebarVisible && state.settings?.sidebarCollapseMode == SidebarCollapseMode.ICON_RAIL
-        if (!sidebarOnRight) {
+        val showIconRail = !state.isFocusMode && !state.isSidebarVisible && state.settings?.sidebarCollapseMode == SidebarCollapseMode.ICON_RAIL
+        if (!sidebarOnRight && !state.isFocusMode) {
             AnimatedVisibility(visible = state.isSidebarVisible) {
                 VerticalTabSidebar(
                     state = state,
@@ -383,68 +408,84 @@ private fun TabYouBrowserContent(
                 .weight(1f)
                 .fillMaxHeight()
                 .padding(
-                    start = if (!sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
-                    end = if (sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
-                    bottom = 8.dp
+                    start = if (state.isFocusMode) 0.dp else if (!sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
+                    end = if (state.isFocusMode) 0.dp else if (sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
+                    bottom = if (state.isFocusMode) 0.dp else 8.dp
                 )
         ) {
-            TopCommandBar(
-                focusedTab = focusedTab,
-                addressText = addressText,
-                isSidebarVisible = state.isSidebarVisible,
-                showHomeButton = showHomeButton,
-                paneCount = state.paneCount,
-                isBookmarked = state.isCurrentPageBookmarked(),
-                isDefaultBrowser = isDefaultBrowser,
-                extensionActions = extManager?.extensionActions?.entries?.toList().orEmpty(),
-                extensionIcons = extManager?.extensionIcons.orEmpty(),
-                addressFocusRequester = addressFocusRequester,
-                onAddressChange = { addressText = it },
-                onSubmitAddress = {
-                    if (focusedTab != null) {
-                        state.navigateTab(focusedTab, addressText)
-                    }
-                    focusManager.clearFocus()
-                },
-                onAddressFocusChanged = { isAddressFocused = it },
-                onToggleSidebar = { state.isSidebarVisible = !state.isSidebarVisible },
-                onBack = { focusedTab?.session?.goBack() },
-                onForward = { focusedTab?.session?.goForward() },
-                onReloadOrStop = {
-                    if (focusedTab?.isLoading == true) {
-                        focusedTab.session?.stop()
-                    } else {
-                        focusedTab?.session?.reload()
-                    }
-                },
-                onHome = {
-                    focusedTab?.let { state.navigateTab(it, UrlResolver.DEFAULT_HOME_URL) }
-                },
-                onToggleBookmark = { state.toggleBookmarkCurrent() },
-                onOpenCommandPalette = { state.isCommandPaletteOpen = true },
-                onOpenFindInPage = { isFindBarOpen = !isFindBarOpen },
-                onToggleReader = { state.toggleReaderCurrentTab() },
-                onApplyReaderStyle = { theme, px -> state.applyReaderStyle(theme, px) },
-                onSaveAsPdf = { state.saveCurrentPageAsPdf() },
-                onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
-                onToggleConsole = { state.toggleConsoleCurrentTab() },
-                onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
-                onClickExtensionAction = { extId, fallbackAction ->
-                    extManager?.triggerExtensionAction(extId, focusedTab?.session, fallbackAction)
-                },
-                onOpenExtensions = { state.isExtensionsDialogOpen = true },
-                onRequestDefaultBrowser = onRequestDefaultBrowser,
-                siteZoomPercent = focusedTab?.let { state.getSiteZoom(it.url) } ?: 100,
-                onAdjustZoom = { delta -> focusedTab?.let { state.adjustSiteZoom(it, delta) } },
-                onResetZoom = { focusedTab?.let { state.resetSiteZoom(it) } },
-                onToggleDesktopMode = { focusedTab?.let { state.toggleDesktopMode(it.id) } },
-                onToggleSiteTracking = { focusedTab?.let { state.toggleSiteTrackingProtection(it.id) } },
-                onToggleSiteJs = { focusedTab?.let { state.toggleSiteJavascript(it.id) } },
-                onClearSiteData = { focusedTab?.let { state.clearCurrentSiteData(it) } },
-                onReopenClosedTab = { state.reopenLastClosedTab() },
-                onEnterPip = onEnterPip,
-                onOpenSettings = { state.openSettingsTab() }
-            )
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val commandBarContent: @Composable () -> Unit = {
+                TopCommandBar(
+                    focusedTab = focusedTab,
+                    addressText = addressText,
+                    isSidebarVisible = state.isSidebarVisible,
+                    showHomeButton = showHomeButton,
+                    paneCount = state.paneCount,
+                    isBookmarked = state.isCurrentPageBookmarked(),
+                    isDefaultBrowser = isDefaultBrowser,
+                    blockedTrackersCount = focusedTab?.blockedTrackersCount ?: 0,
+                    extensionActions = extManager?.extensionActions?.entries?.toList().orEmpty(),
+                    extensionIcons = extManager?.extensionIcons.orEmpty(),
+                    addressFocusRequester = addressFocusRequester,
+                    onAddressChange = { addressText = it },
+                    onSubmitAddress = {
+                        if (focusedTab != null) {
+                            state.navigateTab(focusedTab, addressText)
+                        }
+                        focusManager.clearFocus()
+                    },
+                    onAddressFocusChanged = { isAddressFocused = it },
+                    onToggleSidebar = { state.isSidebarVisible = !state.isSidebarVisible },
+                    onBack = { focusedTab?.session?.goBack() },
+                    onForward = { focusedTab?.session?.goForward() },
+                    onReloadOrStop = {
+                        if (focusedTab?.isLoading == true) {
+                            focusedTab.session?.stop()
+                        } else {
+                            focusedTab?.session?.reload()
+                        }
+                    },
+                    onHome = {
+                        focusedTab?.let { state.navigateTab(it, UrlResolver.DEFAULT_HOME_URL) }
+                    },
+                    onToggleBookmark = { state.toggleBookmarkCurrent() },
+                    onOpenCommandPalette = { state.isCommandPaletteOpen = true },
+                    onOpenFindInPage = { isFindBarOpen = !isFindBarOpen },
+                    onToggleFocusMode = { state.isFocusMode = !state.isFocusMode },
+                    onToggleReader = { state.toggleReaderCurrentTab() },
+                    onApplyReaderStyle = { theme, px -> state.applyReaderStyle(theme, px) },
+                    onSaveAsPdf = { state.saveCurrentPageAsPdf() },
+                    onAddToHomeScreen = {
+                        focusedTab?.let { t ->
+                            WebAppShortcutHelper.pinSiteToHomeScreen(ctx, t.title, t.url)
+                        }
+                    },
+                    onSetPlaybackSpeed = { spd -> focusedTab?.let { state.setTabPlaybackSpeed(it.id, spd) } },
+                    onSetVolumeBoost = { pct -> focusedTab?.let { state.setTabVolumeBoost(it.id, pct) } },
+                    onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
+                    onToggleConsole = { state.toggleConsoleCurrentTab() },
+                    onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
+                    onClickExtensionAction = { extId, fallbackAction ->
+                        extManager?.triggerExtensionAction(extId, focusedTab?.session, fallbackAction)
+                    },
+                    onOpenExtensions = { state.isExtensionsDialogOpen = true },
+                    onRequestDefaultBrowser = onRequestDefaultBrowser,
+                    siteZoomPercent = focusedTab?.let { state.getSiteZoom(it.url) } ?: 100,
+                    onAdjustZoom = { delta -> focusedTab?.let { state.adjustSiteZoom(it, delta) } },
+                    onResetZoom = { focusedTab?.let { state.resetSiteZoom(it) } },
+                    onToggleDesktopMode = { focusedTab?.let { state.toggleDesktopMode(it.id) } },
+                    onToggleSiteTracking = { focusedTab?.let { state.toggleSiteTrackingProtection(it.id) } },
+                    onToggleSiteJs = { focusedTab?.let { state.toggleSiteJavascript(it.id) } },
+                    onClearSiteData = { focusedTab?.let { state.clearCurrentSiteData(it) } },
+                    onReopenClosedTab = { state.reopenLastClosedTab() },
+                    onEnterPip = onEnterPip,
+                    onOpenSettings = { state.openSettingsTab() }
+                )
+            }
+
+            if (!state.isFocusMode && !bottomAddressBar) {
+                commandBarContent()
+            }
 
             if (focusedTab?.isLoading == true) {
                 LinearProgressIndicator(
@@ -669,10 +710,35 @@ private fun TabYouBrowserContent(
                         PaneHost(p0, 0, Modifier.fillMaxSize(), splitMode = false)
                     }
                 }
+
+                if (state.isFocusMode) {
+                    Surface(
+                        color = c.bgSidebar.copy(alpha = 0.88f),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                            .border(1.dp, c.divider, RoundedCornerShape(20.dp))
+                            .clickable { state.isFocusMode = false }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.FullscreenExit, contentDescription = "Exit Focus Mode", tint = c.accent, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Exit Focus", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+
+            if (!state.isFocusMode && bottomAddressBar) {
+                commandBarContent()
             }
         }
 
-        if (sidebarOnRight) {
+        if (sidebarOnRight && !state.isFocusMode) {
             AnimatedVisibility(visible = showIconRail) {
                 IconRailSidebar(state = state)
             }
@@ -1252,25 +1318,33 @@ private fun VerticalTabSidebar(
         HorizontalDivider(color = c.divider)
         Spacer(modifier = Modifier.height(8.dp))
 
+        var showNewWorkspaceDialog by remember { mutableStateOf(false) }
+        var newWsName by remember { mutableStateOf("") }
+        var newWsColor by remember { mutableStateOf(0xFF4C8DFFL) }
+        var newWsPrivate by remember { mutableStateOf(false) }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 state.workspaces.forEach { ws ->
                     val selected = state.activeWorkspaceId == ws.id
-                    val dotColor = when (ws.id) {
-                        "work" -> Color(0xFF34D399)
-                        "private" -> Color(0xFFA78BFA)
-                        else -> c.accent
-                    }
+                    val dotColor = Color(ws.colorHex)
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (selected) c.bgSurfaceHover else Color.Transparent)
-                            .clickable { state.switchWorkspace(ws.id) }
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                            .combinedClickable(
+                                onClick = { state.switchWorkspace(ws.id) },
+                                onLongClick = { state.deleteWorkspace(ws.id) }
+                            )
+                            .padding(horizontal = 7.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -1281,14 +1355,77 @@ private fun VerticalTabSidebar(
                         )
                         if (selected) {
                             Spacer(modifier = Modifier.width(5.dp))
-                            Text(ws.name, color = c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            Text(ws.name, color = c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
                 }
+                IconButton(onClick = { showNewWorkspaceDialog = true }, modifier = Modifier.size(26.dp)) {
+                    Icon(Icons.Default.Add, contentDescription = "New Workspace", tint = c.textMuted, modifier = Modifier.size(15.dp))
+                }
             }
-            IconButton(onClick = onOpenExtensionsStore, modifier = Modifier.size(30.dp)) {
-                Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = c.textSecondary, modifier = Modifier.size(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { state.burnWorkspace(state.activeWorkspaceId) }, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Default.Whatshot, contentDescription = "Burn Workspace", tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
+                }
+                IconButton(onClick = onOpenExtensionsStore, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = c.textSecondary, modifier = Modifier.size(16.dp))
+                }
             }
+        }
+
+        if (showNewWorkspaceDialog) {
+            AlertDialog(
+                onDismissRequest = { showNewWorkspaceDialog = false },
+                containerColor = c.bgSidebar,
+                title = { Text("New Workspace", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = newWsName,
+                            onValueChange = { newWsName = it },
+                            label = { Text("Workspace Name") },
+                            singleLine = true
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(0xFF4C8DFFL, 0xFF34D399L, 0xFFA78BFAL, 0xFFF43F5EL, 0xFFF59E0BL).forEach { hex ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(hex))
+                                        .border(
+                                            width = if (newWsColor == hex) 2.dp else 0.dp,
+                                            color = Color.White,
+                                            shape = CircleShape
+                                        )
+                                        .clickable { newWsColor = hex }
+                                )
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Private (Ephemeral)", color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { newWsPrivate = !newWsPrivate }) {
+                                Text(if (newWsPrivate) "ON" else "OFF", color = c.accent)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        state.createWorkspace(newWsName, newWsColor, newWsPrivate)
+                        newWsName = ""
+                        newWsPrivate = false
+                        showNewWorkspaceDialog = false
+                    }) {
+                        Text("Create", color = c.accent)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showNewWorkspaceDialog = false }) {
+                        Text("Cancel", color = c.textSecondary)
+                    }
+                }
+            )
         }
     }
 }
@@ -1573,6 +1710,7 @@ private fun TopCommandBar(
     paneCount: Int,
     isBookmarked: Boolean,
     isDefaultBrowser: Boolean,
+    blockedTrackersCount: Int,
     extensionActions: List<Map.Entry<String, org.mozilla.geckoview.WebExtension.Action>>,
     extensionIcons: Map<String, ImageBitmap>,
     addressFocusRequester: FocusRequester,
@@ -1587,9 +1725,13 @@ private fun TopCommandBar(
     onToggleBookmark: () -> Unit,
     onOpenCommandPalette: () -> Unit,
     onOpenFindInPage: () -> Unit,
+    onToggleFocusMode: () -> Unit,
     onToggleReader: () -> Unit,
     onApplyReaderStyle: (String, Int) -> Unit,
     onSaveAsPdf: () -> Unit,
+    onAddToHomeScreen: () -> Unit,
+    onSetPlaybackSpeed: (Float) -> Unit,
+    onSetVolumeBoost: (Int) -> Unit,
     onOpenUserScripts: () -> Unit,
     onToggleConsole: () -> Unit,
     onSelectPaneCount: (Int) -> Unit,
@@ -1674,13 +1816,28 @@ private fun TopCommandBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box {
-                IconButton(onClick = { shieldMenuExpanded = true }, modifier = Modifier.size(22.dp)) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { shieldMenuExpanded = true }
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Icon(
                         imageVector = if (focusedTab?.isSecure == true) Icons.Default.Lock else Icons.Default.Public,
                         contentDescription = "Site Shields",
                         tint = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textMuted,
                         modifier = Modifier.size(14.dp)
                     )
+                    if (blockedTrackersCount > 0) {
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "$blockedTrackersCount",
+                            color = Color(0xFF34D399),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 DropdownMenu(
                     expanded = shieldMenuExpanded,
@@ -1691,7 +1848,7 @@ private fun TopCommandBar(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                text = "$hostLabel · ${if (focusedTab?.isSecure == true) "Secure HTTPS" else "Not Secure"}",
+                                text = "$hostLabel · ${if (focusedTab?.isSecure == true) "Secure HTTPS" else "Not Secure"} · Blocked: $blockedTrackersCount",
                                 color = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textSecondary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -1839,6 +1996,14 @@ private fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
+                    text = { Text("Focus Mode (F11)", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Fullscreen, contentDescription = null, tint = c.accent) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onToggleFocusMode()
+                    }
+                )
+                DropdownMenuItem(
                     text = { Text("Find in Page (Ctrl+F)", color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
@@ -1872,6 +2037,39 @@ private fun TopCommandBar(
                         moreMenuExpanded = false
                         onSaveAsPdf()
                     }
+                )
+                DropdownMenuItem(
+                    text = { Text("Add to Home Screen (Web App)", color = c.textPrimary, fontSize = 13.sp) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onAddToHomeScreen()
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Speed:", color = c.textSecondary, fontSize = 11.sp)
+                            listOf(1.0f, 1.25f, 1.5f, 2.0f).forEach { spd ->
+                                TextButton(onClick = { onSetPlaybackSpeed(spd) }) {
+                                    Text("${spd}x", color = if (focusedTab?.playbackSpeed == spd) c.accent else c.textPrimary, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    },
+                    onClick = {}
+                )
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Volume:", color = c.textSecondary, fontSize = 11.sp)
+                            listOf(100, 150, 200).forEach { pct ->
+                                TextButton(onClick = { onSetVolumeBoost(pct) }) {
+                                    Text("$pct%", color = if (focusedTab?.volumeGainPercent == pct) c.accent else c.textPrimary, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    },
+                    onClick = {}
                 )
                 DropdownMenuItem(
                     text = { Text("In-Page Console (Ctrl+Shift+I)", color = c.textPrimary, fontSize = 13.sp) },

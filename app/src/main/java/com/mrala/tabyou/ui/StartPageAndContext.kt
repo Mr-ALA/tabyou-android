@@ -1,9 +1,11 @@
 package com.mrala.tabyou.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,13 +28,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Splitscreen
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,12 +56,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import com.mrala.tabyou.ContextMenuData
 import com.mrala.tabyou.FaviconCache
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.UrlResolver
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoView
 
 private data class QuickTile(val title: String, val url: String)
 
@@ -65,6 +75,7 @@ private val DEFAULT_QUICK_TILES = listOf(
     QuickTile("Wikipedia", "https://en.wikipedia.org/")
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TabYouStartPage(
     tab: TabEntry,
@@ -73,14 +84,11 @@ fun TabYouStartPage(
 ) {
     val c = LocalTabYouColors.current
     var query by remember { mutableStateOf("") }
+    var showAddTileDialog by remember { mutableStateOf(false) }
+    var newTileTitle by remember { mutableStateOf("") }
+    var newTileUrl by remember { mutableStateOf("") }
 
-    val tiles = remember(state.bookmarks.size) {
-        if (state.bookmarks.isNotEmpty()) {
-            state.bookmarks.take(8).map { QuickTile(it.title, it.url) }
-        } else {
-            DEFAULT_QUICK_TILES
-        }
-    }
+    val tiles = state.speedDialTiles
 
     Box(
         modifier = modifier
@@ -153,14 +161,17 @@ fun TabYouStartPage(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(tiles) { tile ->
+                items(tiles, key = { it.id }) { tile ->
                     val favicon = FaviconCache.getOrFetch(tile.url)
                     Column(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .background(c.bgSurface)
                             .border(1.dp, c.divider, RoundedCornerShape(12.dp))
-                            .clickable { state.navigateTab(tab, tile.url) }
+                            .combinedClickable(
+                                onClick = { state.navigateTab(tab, tile.url) },
+                                onLongClick = { state.removeSpeedDialTile(tile.id) }
+                            )
                             .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -184,8 +195,70 @@ fun TabYouStartPage(
                         )
                     }
                 }
+                item(key = "add-speed-dial") {
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(c.bgSurface)
+                            .border(1.dp, c.divider, RoundedCornerShape(12.dp))
+                            .clickable { showAddTileDialog = true }
+                            .padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Add Shortcut", tint = c.accent, modifier = Modifier.size(24.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Add Tile",
+                            color = c.textSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
+    }
+
+    if (showAddTileDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddTileDialog = false },
+            containerColor = c.bgSidebar,
+            title = { Text("Add Speed Dial Shortcut", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newTileTitle,
+                        onValueChange = { newTileTitle = it },
+                        label = { Text("Title (optional)") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = newTileUrl,
+                        onValueChange = { newTileUrl = it },
+                        label = { Text("URL (e.g. https://reddit.com)") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newTileUrl.isNotBlank()) {
+                        state.addSpeedDialTile(newTileTitle, newTileUrl)
+                        newTileTitle = ""
+                        newTileUrl = ""
+                        showAddTileDialog = false
+                    }
+                }) {
+                    Text("Add", color = c.accent)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddTileDialog = false }) {
+                    Text("Cancel", color = c.textSecondary)
+                }
+            }
+        )
     }
 }
 
@@ -194,6 +267,7 @@ fun LinkContextMenuDialog(
     data: ContextMenuData,
     onOpenNewTab: (String) -> Unit,
     onOpenSplitView: (String) -> Unit,
+    onOpenQuickPeek: (String) -> Unit = {},
     onCopyUrl: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -228,6 +302,10 @@ fun LinkContextMenuDialog(
                 HorizontalDivider(color = Color(0xFF2B3142))
                 Spacer(modifier = Modifier.height(6.dp))
 
+                ContextActionRow(Icons.Default.Visibility, "Open in Quick Peek") {
+                    onOpenQuickPeek(primaryUrl)
+                    onDismiss()
+                }
                 ContextActionRow(Icons.Default.Splitscreen, "Open in Split View") {
                     onOpenSplitView(primaryUrl)
                     onDismiss()
@@ -268,5 +346,61 @@ private fun ContextActionRow(
         Icon(icon, contentDescription = null, tint = Color(0xFF4C8DFF), modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(12.dp))
         Text(label, color = Color(0xFFF1F5F9), fontSize = 14.sp)
+    }
+}
+
+@Composable
+fun QuickPeekDialog(
+    session: GeckoSession,
+    url: String,
+    onPromoteTab: () -> Unit,
+    onPromoteSplit: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = LocalTabYouColors.current
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            color = c.bgFrame,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .height(580.dp)
+                .border(1.dp, c.divider, RoundedCornerShape(16.dp))
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(c.bgSidebar)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Visibility, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = url,
+                        color = c.textPrimary,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onPromoteTab) {
+                        Text("Open Tab", color = c.accent, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = onPromoteSplit) {
+                        Text("Split", color = c.textPrimary, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = onDismiss) {
+                        Text("Close", color = c.textSecondary, fontSize = 12.sp)
+                    }
+                }
+                AndroidView(
+                    factory = { context -> GeckoView(context).apply { setSession(session) } },
+                    update = { view -> if (view.session !== session) view.setSession(session) },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                )
+            }
+        }
     }
 }
