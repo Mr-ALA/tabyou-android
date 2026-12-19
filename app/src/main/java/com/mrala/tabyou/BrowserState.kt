@@ -166,6 +166,7 @@ class TabEntry(
     var isJavascriptEnabled by mutableStateOf(true)
     var lastActiveAt by mutableLongStateOf(System.currentTimeMillis())
     var blockedTrackersCount by mutableIntStateOf(0)
+    val blockedUrls = mutableStateListOf<String>()
     var playbackSpeed by mutableFloatStateOf(1.0f)
     var volumeGainPercent by mutableIntStateOf(100)
 }
@@ -215,6 +216,7 @@ class TabYouState(
     var isExtensionsDialogOpen by mutableStateOf(false)
     var isUserScriptsDialogOpen by mutableStateOf(false)
     var isProfilesDialogOpen by mutableStateOf(false)
+    var isShieldInspectorOpen by mutableStateOf(false)
     var pendingUserScriptInstall by mutableStateOf<PendingUserScriptInstall?>(null)
     var isSettingsDialogOpen by mutableStateOf(false)
     var pendingContextMenu by mutableStateOf<ContextMenuData?>(null)
@@ -630,6 +632,10 @@ class TabYouState(
         session.contentBlockingDelegate = object : ContentBlocking.Delegate {
             override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
                 entry.blockedTrackersCount++
+                val u = event.uri
+                if (u.isNotBlank() && entry.blockedUrls.size < 100 && u !in entry.blockedUrls) {
+                    entry.blockedUrls.add(0, u)
+                }
             }
         }
 
@@ -1079,6 +1085,36 @@ class TabYouState(
                 }
             }
         }.start()
+    }
+
+    fun startElementHiderCurrentTab() {
+        val tab = focusedTab ?: return
+        val js = """
+            javascript:(function(){
+              if(window.__tabyouHider){return;}
+              window.__tabyouHider=true;
+              var banner=document.createElement('div');
+              banner.id='tabyou-hider-banner';
+              banner.textContent='TabYou Element Hider: Tap any element to hide it (tap here to cancel)';
+              banner.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#4c8dff;color:#fff;padding:8px 14px;border-radius:10px;font-family:system-ui,sans-serif;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.4);cursor:pointer;';
+              function cleanup(){
+                window.__tabyouHider=false;
+                banner.remove();
+                document.removeEventListener('click',onTap,true);
+              }
+              banner.onclick=function(e){e.stopPropagation();cleanup();};
+              function onTap(e){
+                if(e.target===banner)return;
+                e.preventDefault();
+                e.stopPropagation();
+                e.target.style.setProperty('display','none','important');
+                cleanup();
+              }
+              document.body.appendChild(banner);
+              document.addEventListener('click',onTap,true);
+            })();
+        """.trimIndent().replace("\n", " ")
+        tab.session?.loadUri(js)
     }
 
     fun openSiteStorageInspectorCurrentTab() {

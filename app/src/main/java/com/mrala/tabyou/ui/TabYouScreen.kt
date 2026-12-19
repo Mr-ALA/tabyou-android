@@ -302,6 +302,16 @@ private fun TabYouBrowserContent(
             onDismiss = { state.isProfilesDialogOpen = false }
         )
     }
+    if (state.isShieldInspectorOpen) {
+        ShieldNetworkInspectorDialog(
+            tab = focusedTab,
+            onStartElementHider = {
+                state.isShieldInspectorOpen = false
+                state.startElementHiderCurrentTab()
+            },
+            onDismiss = { state.isShieldInspectorOpen = false }
+        )
+    }
     state.pendingUserScriptInstall?.let { pending ->
         AlertDialog(
             onDismissRequest = { state.pendingUserScriptInstall = null },
@@ -701,6 +711,8 @@ private fun TabYouBrowserContent(
                     onToggleSiteTracking = { focusedTab?.let { state.toggleSiteTrackingProtection(it.id) } },
                     onToggleSiteJs = { focusedTab?.let { state.toggleSiteJavascript(it.id) } },
                     onOpenStorageInspector = { state.openSiteStorageInspectorCurrentTab() },
+                    onOpenShieldInspector = { state.isShieldInspectorOpen = true },
+                    onStartElementHider = { state.startElementHiderCurrentTab() },
                     onClearSiteData = { focusedTab?.let { state.clearCurrentSiteData(it) } },
                     onReopenClosedTab = { state.reopenLastClosedTab() },
                     onEnterPip = onEnterPip,
@@ -2096,6 +2108,8 @@ private fun TopCommandBar(
     onToggleSiteTracking: () -> Unit,
     onToggleSiteJs: () -> Unit,
     onOpenStorageInspector: () -> Unit,
+    onOpenShieldInspector: () -> Unit,
+    onStartElementHider: () -> Unit,
     onClearSiteData: () -> Unit,
     onReopenClosedTab: () -> Unit,
     onEnterPip: () -> Unit,
@@ -2251,6 +2265,20 @@ private fun TopCommandBar(
                         onClick = {
                             shieldMenuExpanded = false
                             onToggleSiteJs()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Blocked Requests (${focusedTab?.blockedTrackersCount ?: 0})", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onOpenShieldInspector()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Hide Page Element (Visual Picker)", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onStartElementHider()
                         }
                     )
                     DropdownMenuItem(
@@ -3042,6 +3070,74 @@ private fun ProfilesManagerDialog(
             }
         },
         confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = c.textSecondary)
+            }
+        }
+    )
+}
+
+@Composable
+private fun ShieldNetworkInspectorDialog(
+    tab: TabEntry?,
+    onStartElementHider: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = LocalTabYouColors.current
+    val blocked = tab?.blockedUrls.orEmpty()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.bgSidebar,
+        title = {
+            Text(
+                text = "Shield Network Inspector (${tab?.blockedTrackersCount ?: 0} blocked)",
+                color = c.textPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Trackers and third-party scripts blocked on this tab:",
+                    color = c.textSecondary,
+                    fontSize = 12.sp
+                )
+                if (blocked.isEmpty()) {
+                    Text(
+                        text = "No blocked requests recorded on this tab yet.",
+                        color = c.textMuted,
+                        fontSize = 12.sp
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.height(220.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(blocked) { url ->
+                            Text(
+                                text = url,
+                                color = c.textPrimary,
+                                fontSize = 11.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(c.bgSurface)
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onStartElementHider) {
+                Text("Hide Page Element", color = c.accent, fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text("Close", color = c.textSecondary)
             }

@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.3] - 2026-12-19
+### Added
+- **Shield Network Inspector:** Tap the Shield icon → **Blocked Requests** to inspect all blocked tracker and third-party request URLs on the active tab.
+- **Visual Element Hider:** 1-tap element picker (from the Shield menu or Inspector) to tap and hide any annoying banner or overlay on the current page.
+
 ## [0.3.2] - 2026-12-19
 ### Added
 - **Built-in 2FA (TOTP) Authenticator:** Attach Base32 secrets or `otpauth://` URIs to saved logins inside TabYou's Keystore Vault (`EncryptedPasswordVault`), with a live 30s countdown 6-digit code & 1-tap copy.
