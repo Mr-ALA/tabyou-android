@@ -7,7 +7,8 @@ data class SavedLoginEntry(
     val id: String = UUID.randomUUID().toString(),
     val origin: String,
     val username: String,
-    val password: String
+    val password: String,
+    val totpSecret: String = ""
 )
 
 /**

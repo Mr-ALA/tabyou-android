@@ -61,15 +61,20 @@ class EncryptedPasswordVault(context: Context, val profileId: String = "default"
         return added
     }
 
-    fun addOrUpdateEntry(origin: String, username: String, password: String) {
+    fun addOrUpdateEntry(origin: String, username: String, password: String, totpSecret: String = "") {
         val cleanOrigin = origin.trim()
         val cleanUser = username.trim()
+        val cleanTotp = TotpGenerator.extractSecret(totpSecret)
         if (cleanOrigin.isBlank() || cleanUser.isBlank() || password.isBlank()) return
         val existingIdx = entries.indexOfFirst { it.origin == cleanOrigin && it.username == cleanUser }
         if (existingIdx >= 0) {
-            entries[existingIdx] = entries[existingIdx].copy(password = password)
+            val prev = entries[existingIdx]
+            entries[existingIdx] = prev.copy(
+                password = password,
+                totpSecret = cleanTotp.ifBlank { prev.totpSecret }
+            )
         } else {
-            entries.add(0, SavedLoginEntry(origin = cleanOrigin, username = cleanUser, password = password))
+            entries.add(0, SavedLoginEntry(origin = cleanOrigin, username = cleanUser, password = password, totpSecret = cleanTotp))
         }
         saveToDisk()
     }
@@ -157,7 +162,8 @@ class EncryptedPasswordVault(context: Context, val profileId: String = "default"
                         id = obj.optString("id"),
                         origin = obj.optString("origin"),
                         username = obj.optString("username"),
-                        password = obj.optString("password")
+                        password = obj.optString("password"),
+                        totpSecret = obj.optString("totpSecret", "")
                     )
                 )
             }
@@ -173,6 +179,7 @@ class EncryptedPasswordVault(context: Context, val profileId: String = "default"
                     .put("origin", e.origin)
                     .put("username", e.username)
                     .put("password", e.password)
+                    .put("totpSecret", e.totpSecret)
             )
         }
         val plaintext = arr.toString().toByteArray(StandardCharsets.UTF_8)

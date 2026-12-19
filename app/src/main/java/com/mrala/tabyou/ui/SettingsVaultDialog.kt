@@ -996,7 +996,15 @@ fun TabYouSettingsPage(
                         var newOrigin by remember { mutableStateOf("") }
                         var newUser by remember { mutableStateOf("") }
                         var newPass by remember { mutableStateOf("") }
+                        var newTotp by remember { mutableStateOf("") }
                         var revealedIds by remember { mutableStateOf(setOf<String>()) }
+                        var totpTick by remember { mutableStateOf(0) }
+                        androidx.compose.runtime.LaunchedEffect(Unit) {
+                            while (true) {
+                                kotlinx.coroutines.delay(1000L)
+                                totpTick++
+                            }
+                        }
                         var vaultBiometricUnlocked by remember { mutableStateOf(false) }
                         val bioRequired = settings?.requireBiometricForVault == true
 
@@ -1046,6 +1054,30 @@ fun TabYouSettingsPage(
                             )
                         }
 
+                        val audit = remember(vault?.entries?.toList()) {
+                            com.mrala.tabyou.PasswordHealthAuditor.audit(vault?.entries.orEmpty())
+                        }
+                        SettingsCard("Local Password Health Audit") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("${audit.totalCount}", color = c.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text("Saved Logins", color = c.textMuted, fontSize = 11.sp)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("${audit.weakCount}", color = if (audit.weakCount > 0) Color(0xFFF59E0B) else Color(0xFF34D399), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text("Weak", color = c.textMuted, fontSize = 11.sp)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("${audit.reusedCount}", color = if (audit.reusedCount > 0) Color(0xFFF87171) else Color(0xFF34D399), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text("Reused", color = c.textMuted, fontSize = 11.sp)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("${audit.twoFaCount}", color = c.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text("2FA Active", color = c.textMuted, fontSize = 11.sp)
+                                }
+                            }
+                        }
+
                         SettingsCard("Add Saved Login (Keystore AES-256-GCM)") {
                             OutlinedTextField(
                                 value = newOrigin,
@@ -1072,15 +1104,24 @@ fun TabYouSettingsPage(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = newTotp,
+                                onValueChange = { newTotp = it },
+                                label = { Text("2FA / TOTP Secret or otpauth:// (optional)") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                             Spacer(modifier = Modifier.height(8.dp))
                             Button(
                                 onClick = {
                                     if (newOrigin.isNotBlank() && newUser.isNotBlank() && newPass.isNotBlank()) {
-                                        vault?.addOrUpdateEntry(newOrigin, newUser, newPass)
+                                        vault?.addOrUpdateEntry(newOrigin, newUser, newPass, newTotp)
                                         statusText = "Saved login for $newOrigin"
                                         newOrigin = ""
                                         newUser = ""
                                         newPass = ""
+                                        newTotp = ""
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.accent),
@@ -1125,6 +1166,28 @@ fun TabYouSettingsPage(
                                                     color = c.textMuted,
                                                     fontSize = 11.sp
                                                 )
+                                                if (entry.totpSecret.isNotBlank()) {
+                                                    val code = remember(totpTick, entry.totpSecret) {
+                                                        com.mrala.tabyou.TotpGenerator.generateCode(entry.totpSecret)
+                                                    }
+                                                    val rem = remember(totpTick) {
+                                                        com.mrala.tabyou.TotpGenerator.secondsRemaining()
+                                                    }
+                                                    if (code != null) {
+                                                        Text(
+                                                            text = "2FA: $code (${rem}s)",
+                                                            color = c.accent,
+                                                            fontSize = 11.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            modifier = Modifier.clickable {
+                                                                requestBiometricUnlock {
+                                                                    clipboard.setText(AnnotatedString(code))
+                                                                    statusText = "2FA code $code copied"
+                                                                }
+                                                            }
+                                                        )
+                                                    }
+                                                }
                                             }
                                             TextButton(onClick = {
                                                 if (isRevealed) {

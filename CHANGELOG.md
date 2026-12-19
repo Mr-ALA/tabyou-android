@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.2] - 2026-12-19
+### Added
+- **Built-in 2FA (TOTP) Authenticator:** Attach Base32 secrets or `otpauth://` URIs to saved logins inside TabYou's Keystore Vault (`EncryptedPasswordVault`), with a live 30s countdown 6-digit code & 1-tap copy.
+- **100% Local Password Health Audit:** Displays weak, reused, and 2FA-protected login counts directly inside **Settings → Passwords**.
+
 ## [0.3.1] - 2026-12-19
 ### Added
 - **Chrome & Brave Color Palettes:** Added 11 official Chrome Material (*Chrome Blue, Teal, Sage, Violet, Rose, Amber, Charcoal*) and Brave (*Brave Classic, Brave Lion, Brave Night, Brave Midnight*) color palettes, each with paired **Light** and **Dark** theme variants.
