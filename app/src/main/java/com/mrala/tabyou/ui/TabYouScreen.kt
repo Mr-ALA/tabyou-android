@@ -412,30 +412,56 @@ private fun TabYouBrowserContent(
 
     state.pendingLoginSavePrompt?.let { savePrompt ->
         val entry = savePrompt.options.firstOrNull()?.value
+        var editableUser by remember(savePrompt) { mutableStateOf(entry?.username.orEmpty()) }
         AlertDialog(
             onDismissRequest = {
                 state.pendingLoginSavePrompt = null
                 savePrompt.result.complete(savePrompt.prompt.dismiss())
             },
             containerColor = c.bgSidebar,
-            title = { Text("Save Login to Keystore Vault?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            title = {
+                Text(
+                    text = if (savePrompt.isUpdate) "Update Saved Password in TabYou?" else "Save Login to TabYou Vault?",
+                    color = c.textPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Site: ${entry?.origin.orEmpty()}", color = c.textSecondary, fontSize = 12.sp)
-                    Text("Username: ${entry?.username.orEmpty()}", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    OutlinedTextField(
+                        value = editableUser,
+                        onValueChange = { editableUser = it },
+                        label = { Text("Username / Email") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        text = if (savePrompt.isUpdate) {
+                            "A different password is already saved for this account in TabYou's encrypted vault."
+                        } else {
+                            "Saved directly to TabYou's hardware-backed Keystore vault."
+                        },
+                        color = c.textMuted,
+                        fontSize = 11.sp
+                    )
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val opt = savePrompt.options.firstOrNull()
                     state.pendingLoginSavePrompt = null
-                    if (opt != null) {
+                    if (opt != null && entry != null) {
+                        val origin = entry.origin
+                        val pass = entry.password
+                        state.passwordVault?.addOrUpdateEntry(origin, editableUser.trim(), pass)
                         savePrompt.result.complete(savePrompt.prompt.confirm(opt))
                     } else {
                         savePrompt.result.complete(savePrompt.prompt.dismiss())
                     }
                 }) {
-                    Text("Save", color = c.accent)
+                    Text(if (savePrompt.isUpdate) "Update" else "Save", color = c.accent, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {

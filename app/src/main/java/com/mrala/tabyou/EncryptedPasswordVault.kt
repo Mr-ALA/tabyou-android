@@ -17,6 +17,12 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+enum class LoginSaveAction {
+    SAVE_NEW,
+    UPDATE_EXISTING,
+    ALREADY_SAVED
+}
+
 /**
  * Hardware-backed Android Keystore AES-256-GCM password vault wired to GeckoView [Autocomplete.StorageDelegate].
  */
@@ -89,6 +95,15 @@ class EncryptedPasswordVault(context: Context) : Autocomplete.StorageDelegate {
                 .removePrefix("www.")
             host == targetHost || host.endsWith(".$targetHost") || targetHost.endsWith(".$host")
         }
+    }
+
+    fun classifyLoginSave(rawOrigin: String?, username: String?, password: String?): LoginSaveAction {
+        val origin = PasswordCsvImporter.normalizeOrigin(rawOrigin.orEmpty()) ?: return LoginSaveAction.SAVE_NEW
+        val user = username.orEmpty()
+        val pass = password.orEmpty()
+        val existing = entries.firstOrNull { it.origin == origin && it.username == user }
+            ?: return LoginSaveAction.SAVE_NEW
+        return if (existing.password == pass) LoginSaveAction.ALREADY_SAVED else LoginSaveAction.UPDATE_EXISTING
     }
 
     override fun onLoginFetch(domain: String): GeckoResult<Array<Autocomplete.LoginEntry>> {

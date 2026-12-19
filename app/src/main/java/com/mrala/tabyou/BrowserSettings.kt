@@ -143,6 +143,8 @@ class BrowserSettingsState(context: Context) {
     var syncWebDavUser by mutableStateOf(prefs.getString("sync_webdav_user", "") ?: "")
     var syncGitRepoUrl by mutableStateOf(prefs.getString("sync_git_repo_url", "") ?: "")
     var lastSyncLabel by mutableStateOf(prefs.getString("last_sync_label", "Never synced") ?: "Never synced")
+    var requireBiometricForVault by mutableStateOf(prefs.getBoolean("require_biometric_vault", false))
+    var scheduledSyncHours by mutableIntStateOf(prefs.getInt("scheduled_sync_hours", 0))
 
     val activeSearchTemplate: String
         get() = if (searchEnginePreset == SearchEnginePreset.CUSTOM) {
@@ -185,6 +187,8 @@ class BrowserSettingsState(context: Context) {
             .putString("sync_webdav_user", syncWebDavUser)
             .putString("sync_git_repo_url", syncGitRepoUrl)
             .putString("last_sync_label", lastSyncLabel)
+            .putBoolean("require_biometric_vault", requireBiometricForVault)
+            .putInt("scheduled_sync_hours", scheduledSyncHours)
             .apply()
 
         applyToRuntime(runtime)

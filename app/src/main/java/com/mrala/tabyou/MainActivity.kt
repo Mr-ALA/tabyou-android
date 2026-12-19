@@ -6,11 +6,11 @@ import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -23,7 +23,7 @@ import com.mrala.tabyou.ui.TabYouBrowserScreen
 import com.mrala.tabyou.ui.TabletOnlyGuardScreen
 import kotlinx.coroutines.launch
 
-open class MainActivity : ComponentActivity() {
+open class MainActivity : FragmentActivity() {
 
     private lateinit var tabState: TabYouState
     private lateinit var settingsState: BrowserSettingsState

@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.2.4] - 2026-12-19
+### Added
+- **Smart Save & Password Update Prompt (TabYou Vault):** Automatically prompts to save new usernames/passwords directly into TabYou's hardware-backed Keystore Vault, auto-detects password updates on existing saved accounts (**Update Saved Password in TabYou?**), lets you edit the username before saving, and skips redundant prompts when already saved.
+- **Biometric / Device-Credential Vault Lock:** Optional `BiometricPrompt` gate in **Settings → Passwords** requiring fingerprint, face, or device PIN before revealing or copying saved passwords.
+- **Scheduled Background Encrypted Backup (`WorkManager`):** Configurable `Off` / `6h` / `12h` / `Daily` background backup schedule in **Settings → Backup & Sync**.
+
 ## [0.2.3] - 2026-12-19
 ### Added
 - **1-Click `.user.js` Userscript Installer:** Automatically intercepts `.user.js` URLs, parses `// @name` and `// @match` metadata, and prompts to install directly into TabYou's Userscripts engine.

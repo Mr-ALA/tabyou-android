@@ -868,6 +868,27 @@ fun TabYouSettingsPage(
                                 color = c.textMuted,
                                 fontSize = 11.sp
                             )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text("Scheduled Auto-Backup Interval", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            val currentHours = settings?.scheduledSyncHours ?: 0
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf(0 to "Off", 6 to "6h", 12 to "12h", 24 to "Daily").forEach { (hrs, label) ->
+                                    SelectableChip(
+                                        label = label,
+                                        selected = currentHours == hrs,
+                                        onClick = {
+                                            settings?.let { s ->
+                                                s.scheduledSyncHours = hrs
+                                                s.saveAndApply(state.runtime)
+                                                com.mrala.tabyou.VaultSyncScheduler.schedule(ctx, hrs)
+                                                statusText = if (hrs == 0) "Scheduled auto-backup disabled" else "Scheduled auto-backup every ${hrs}h"
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -973,6 +994,54 @@ fun TabYouSettingsPage(
                         var newUser by remember { mutableStateOf("") }
                         var newPass by remember { mutableStateOf("") }
                         var revealedIds by remember { mutableStateOf(setOf<String>()) }
+                        var vaultBiometricUnlocked by remember { mutableStateOf(false) }
+                        val bioRequired = settings?.requireBiometricForVault == true
+
+                        fun requestBiometricUnlock(onUnlocked: () -> Unit) {
+                            val act = ctx as? androidx.fragment.app.FragmentActivity
+                            if (!bioRequired || vaultBiometricUnlocked || act == null) {
+                                vaultBiometricUnlocked = true
+                                onUnlocked()
+                                return
+                            }
+                            val executor = androidx.core.content.ContextCompat.getMainExecutor(ctx)
+                            val prompt = androidx.biometric.BiometricPrompt(
+                                act,
+                                executor,
+                                object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                                    override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) {
+                                        vaultBiometricUnlocked = true
+                                        onUnlocked()
+                                    }
+                                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                                        statusText = "Vault locked: $errString"
+                                    }
+                                }
+                            )
+                            val info = androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+                                .setTitle("Unlock TabYou Password Vault")
+                                .setSubtitle("Verify your identity to view or copy saved passwords")
+                                .setAllowedAuthenticators(
+                                    androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                                        androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                                )
+                                .build()
+                            prompt.authenticate(info)
+                        }
+
+                        SettingsCard("Vault Security") {
+                            ToggleRow(
+                                title = "Require Biometric / Device Lock",
+                                subtitle = "Lock saved password reveal & copy behind fingerprint, face, or device PIN",
+                                checked = bioRequired,
+                                onCheckedChange = { enabled ->
+                                    settings?.let { s ->
+                                        s.requireBiometricForVault = enabled
+                                        s.saveAndApply(state.runtime)
+                                    }
+                                }
+                            )
+                        }
 
                         SettingsCard("Add Saved Login (Keystore AES-256-GCM)") {
                             OutlinedTextField(
@@ -1055,13 +1124,21 @@ fun TabYouSettingsPage(
                                                 )
                                             }
                                             TextButton(onClick = {
-                                                revealedIds = if (isRevealed) revealedIds - entry.id else revealedIds + entry.id
+                                                if (isRevealed) {
+                                                    revealedIds = revealedIds - entry.id
+                                                } else {
+                                                    requestBiometricUnlock {
+                                                        revealedIds = revealedIds + entry.id
+                                                    }
+                                                }
                                             }) {
                                                 Text(if (isRevealed) "Hide" else "Show", color = c.textSecondary, fontSize = 12.sp)
                                             }
                                             TextButton(onClick = {
-                                                clipboard.setText(AnnotatedString(entry.password))
-                                                statusText = "Password copied for ${entry.origin}"
+                                                requestBiometricUnlock {
+                                                    clipboard.setText(AnnotatedString(entry.password))
+                                                    statusText = "Password copied for ${entry.origin}"
+                                                }
                                             }) {
                                                 Text("Copy", color = c.accent, fontSize = 12.sp)
                                             }

@@ -50,7 +50,8 @@ data class PendingLoginSelectPrompt(
 data class PendingLoginSavePrompt(
     val options: List<Autocomplete.LoginSaveOption>,
     val prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>,
-    val result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>
+    val result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>,
+    val isUpdate: Boolean = false
 )
 
 data class OmniboxSuggestion(
@@ -602,9 +603,19 @@ class TabYouState(
                 prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>
             ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
                 val opts = prompt.options.toList()
-                if (opts.isEmpty()) return GeckoResult.fromValue(prompt.dismiss())
+                val first = opts.firstOrNull()?.value ?: return GeckoResult.fromValue(prompt.dismiss())
+                val action = passwordVault?.classifyLoginSave(first.origin, first.username, first.password)
+                    ?: LoginSaveAction.SAVE_NEW
+                if (action == LoginSaveAction.ALREADY_SAVED) {
+                    return GeckoResult.fromValue(prompt.dismiss())
+                }
                 val res = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
-                pendingLoginSavePrompt = PendingLoginSavePrompt(opts, prompt, res)
+                pendingLoginSavePrompt = PendingLoginSavePrompt(
+                    options = opts,
+                    prompt = prompt,
+                    result = res,
+                    isUpdate = (action == LoginSaveAction.UPDATE_EXISTING)
+                )
                 return res
             }
         }
