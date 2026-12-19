@@ -366,10 +366,19 @@ fun TabYouSettingsPage(
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
                                     title = "Dock Address Bar at Bottom",
-                                    subtitle = "Move the navigation and URL bar to the bottom edge",
+                                    subtitle = "Move the navigation and URL bar to the bottom edge (tablet)",
                                     checked = settings.bottomAddressBar
                                 ) {
                                     settings.bottomAddressBar = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Phone Mode: Address Bar at Bottom",
+                                    subtitle = "Place the compact address bar (with Back, Forward, Reload & Home) at the bottom on small screens",
+                                    checked = settings.phoneAddressBarAtBottom
+                                ) {
+                                    settings.phoneAddressBarAtBottom = it
                                     settings.saveAndApply(state.runtime)
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))

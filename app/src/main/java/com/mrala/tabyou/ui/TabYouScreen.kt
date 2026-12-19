@@ -539,6 +539,7 @@ private fun TabYouBrowserContent(
             .then(if (state.isFocusMode) Modifier else Modifier.systemBarsPadding())
     ) {
         val isCompact = maxWidth < 600.dp
+        val dockBarBottom = if (isCompact) (state.settings?.phoneAddressBarAtBottom == true) else bottomAddressBar
         LaunchedEffect(isCompact) {
             state.isCompactViewport = isCompact
             if (isCompact) state.isSidebarVisible = false
@@ -749,7 +750,7 @@ private fun TabYouBrowserContent(
                 )
             }
 
-            if (!state.isFocusMode && !bottomAddressBar) {
+            if (!state.isFocusMode && !dockBarBottom) {
                 commandBarContent()
             }
 
@@ -1020,7 +1021,7 @@ private fun TabYouBrowserContent(
                 }
             }
 
-            if (!state.isFocusMode && bottomAddressBar) {
+            if (!state.isFocusMode && dockBarBottom) {
                 commandBarContent()
             }
         }
@@ -2398,6 +2399,7 @@ private fun TopCommandBar(
     var splitMenuExpanded by remember { mutableStateOf(false) }
     var shieldMenuExpanded by remember { mutableStateOf(false) }
 
+    Column(modifier = Modifier.fillMaxWidth()) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -2733,25 +2735,15 @@ private fun TopCommandBar(
                 onDismissRequest = { moreMenuExpanded = false },
                 containerColor = c.bgSidebar
             ) {
-                if (isCompact) {
-                    DropdownMenuItem(
-                        text = { Text("Back", color = c.textPrimary, fontSize = 13.sp) },
-                        onClick = { moreMenuExpanded = false; onBack() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Forward", color = c.textPrimary, fontSize = 13.sp) },
-                        onClick = { moreMenuExpanded = false; onForward() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(if (focusedTab?.isLoading == true) "Stop" else "Reload", color = c.textPrimary, fontSize = 13.sp) },
-                        onClick = { moreMenuExpanded = false; onReloadOrStop() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Home", color = c.textPrimary, fontSize = 13.sp) },
-                        onClick = { moreMenuExpanded = false; onHome() }
-                    )
-                    HorizontalDivider(color = c.divider)
-                }
+                DropdownMenuItem(
+                    text = { Text("Settings, Backup & Updates", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) },
+                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null, tint = c.accent) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onOpenSettings()
+                    }
+                )
+                HorizontalDivider(color = c.divider)
                 DropdownMenuItem(
                     text = { Text("Command Palette (Ctrl+K)", color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.accent) },
@@ -2930,17 +2922,62 @@ private fun TopCommandBar(
                         }
                     )
                 }
-                HorizontalDivider(color = c.divider)
-                DropdownMenuItem(
-                    text = { Text("Settings, Backup & Updates", color = c.textPrimary, fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null, tint = c.textSecondary) },
-                    onClick = {
-                        moreMenuExpanded = false
-                        onOpenSettings()
-                    }
+            }
+        }
+    }
+    if (isCompact) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            IconButton(onClick = onBack, enabled = focusedTab?.canGoBack == true, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            IconButton(onClick = onForward, enabled = focusedTab?.canGoForward == true, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Forward",
+                    tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            IconButton(onClick = onReloadOrStop, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector = if (focusedTab?.isLoading == true) Icons.Default.Close else Icons.Default.Refresh,
+                    contentDescription = "Reload",
+                    tint = c.textSecondary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            if (showHomeButton) {
+                IconButton(onClick = onHome, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Home,
+                        contentDescription = "Home",
+                        tint = c.textSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    tint = c.textSecondary,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
+    }
     }
 }
 

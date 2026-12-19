@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.11] - 2026-12-19
+### Fixed
+- **Phone Address Bar Controls + Top/Bottom Option:** `Back`, `Forward`, `Reload/Stop`, `Home`, and `Settings` now sit directly inside the compact address bar toolbar on phone screens (`< 600dp`), with a dedicated **Phone Mode: Address Bar at Bottom** toggle in **Settings → Appearance**.
+- **Settings Always Visible in `⋮` Menu:** Moved **Settings** to the very top of the `⋮` options menu so it is always immediately visible without scrolling.
+
 ## [0.3.10] - 2026-12-19
 ### Fixed
 - **Phone Layout Cleanup:** Removed the redundant bottom bar on compact screens (`< 600dp`), streamlined the top bar so the address bar gets full width, and placed `Back`, `Forward`, `Reload`, and `Home` inside the `⋮` menu (while keeping them directly on the top bar on tablets/unfolded foldables).
