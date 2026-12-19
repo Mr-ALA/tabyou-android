@@ -998,7 +998,47 @@ class TabYouState(
 
     fun toggleConsoleCurrentTab() {
         val tab = focusedTab ?: return
-        extensionManager?.toggleConsoleForTab(tab.id)
+        val sent = extensionManager?.toggleConsoleForTab(tab.id) == true
+        if (!sent) {
+            val js = """
+                javascript:(function(){
+                  var p=document.getElementById('tabyou-fallback-console');
+                  if(p){p.remove();return;}
+                  if(window.eruda){window.eruda.init();window.eruda.show();return;}
+                  var d=document.createElement('div');
+                  d.id='tabyou-fallback-console';
+                  d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;height:220px;z-index:2147483647;background:#12151e;color:#f1f5f9;border:1px solid #2b3142;border-radius:12px;padding:10px;font-family:monospace;font-size:12px;display:flex;flex-direction:column;';
+                  var h=document.createElement('div');
+                  h.style.cssText='display:flex;justify-content:space-between;margin-bottom:6px;';
+                  h.innerHTML='<b>TabYou Console</b>';
+                  var cb=document.createElement('button');
+                  cb.textContent='Close';
+                  cb.style.cssText='background:#252b3d;color:#fff;border:0;border-radius:6px;padding:4px 8px;';
+                  cb.onclick=function(){d.remove();};
+                  h.appendChild(cb);
+                  var out=document.createElement('pre');
+                  out.style.cssText='flex:1;overflow:auto;margin:0;white-space:pre-wrap;';
+                  var row=document.createElement('div');
+                  row.style.cssText='display:flex;gap:6px;margin-top:6px;';
+                  var inp=document.createElement('input');
+                  inp.placeholder='JS...';
+                  inp.style.cssText='flex:1;background:#0d0f15;color:#fff;border:1px solid #2b3142;padding:6px;';
+                  var rb=document.createElement('button');
+                  rb.textContent='Run';
+                  rb.style.cssText='background:#4c8dff;color:#fff;border:0;border-radius:6px;padding:6px 12px;';
+                  rb.onclick=function(){
+                    if(!inp.value)return;
+                    out.textContent+='> '+inp.value+'\n';
+                    try{out.textContent+=String(eval(inp.value))+'\n';}catch(e){out.textContent+='Err: '+e.message+'\n';}
+                    inp.value='';
+                  };
+                  row.appendChild(inp);row.appendChild(rb);
+                  d.appendChild(h);d.appendChild(out);d.appendChild(row);
+                  document.body.appendChild(d);
+                })();
+            """.trimIndent().replace("\n", " ")
+            tab.session?.loadUri(js)
+        }
     }
 
     fun toggleReaderCurrentTab() {

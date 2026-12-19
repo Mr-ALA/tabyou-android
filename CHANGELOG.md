@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.13] - 2026-12-19
+### Fixed
+- **In-Page Console (Eruda) Sandbox Fix:** Fixed `content.js` checking `window.eruda` instead of content-script `eruda` / `globalThis.eruda` (which caused `eruda` to be `undefined` in GeckoView's WebExtension sandbox), plus added a built-in fallback JS console overlay if the extension port hasn't connected yet.
+
 ## [0.1.12] - 2026-12-19
 ### Fixed
 - **Interactive Autofill & Save Prompts:** Replaced automatic `onLoginSelect` / `onLoginSave` confirmation with explicit **Autofill Saved Login?** and **Save Login to Keystore Vault?** dialogs so you choose which account to fill (or dismiss) instead of forcing a fill without asking.
