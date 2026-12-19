@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.14] - 2026-12-19
+### Changed
+- **Complete UI Modularization:** Extracted `IconRailSidebar` / `VerticalTabSidebar` / `SidebarTabRow` into [SidebarPanel.kt](app/src/main/java/com/mrala/tabyou/ui/SidebarPanel.kt), `TopCommandBar` into [TopCommandBar.kt](app/src/main/java/com/mrala/tabyou/ui/TopCommandBar.kt), and `GeckoPane` into [GeckoPane.kt](app/src/main/java/com/mrala/tabyou/ui/GeckoPane.kt). `TabYouScreen.kt` is now ~1,080 lines (down from ~3,564).
+
 ## [0.3.13] - 2026-12-19
 ### Changed / Improved
 - **Modular UI Refactor:** Extracted `ProfilesManagerDialog`, `ShieldNetworkInspectorDialog`, and `TabletOnlyGuardScreen` into [BrowserDialogs.kt](app/src/main/java/com/mrala/tabyou/ui/BrowserDialogs.kt), and `SplitDivider` / `VerticalSplitDivider` into [SplitDividers.kt](app/src/main/java/com/mrala/tabyou/ui/SplitDividers.kt).
