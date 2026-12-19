@@ -86,6 +86,43 @@ class SplitUnit(
     var layoutMode by mutableStateOf(SplitLayoutMode.SIDE_BY_SIDE)
 }
 
+data class PendingUserScriptInstall(
+    val url: String,
+    val name: String,
+    val hostPattern: String,
+    val scriptBody: String
+)
+
+object UserScriptMetadataParser {
+    fun isUserScriptUrl(url: String): Boolean {
+        val clean = url.substringBefore('?').substringBefore('#').lowercase()
+        return clean.endsWith(".user.js")
+    }
+
+    fun parse(url: String, scriptBody: String): PendingUserScriptInstall {
+        val name = Regex("""//\s*@name\s+(.+)""")
+            .find(scriptBody)?.groupValues?.getOrNull(1)?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: url.substringBefore('?').substringAfterLast('/').removeSuffix(".user.js").ifBlank { "Userscript" }
+        val rawMatch = Regex("""//\s*@(?:match|include)\s+(.+)""")
+            .find(scriptBody)?.groupValues?.getOrNull(1)?.trim()
+        val hostPattern = extractHostPattern(rawMatch)
+        return PendingUserScriptInstall(
+            url = url,
+            name = name,
+            hostPattern = hostPattern,
+            scriptBody = scriptBody
+        )
+    }
+
+    private fun extractHostPattern(matchRule: String?): String {
+        if (matchRule.isNullOrBlank() || matchRule == "*" || matchRule == "*://*/*") return "*"
+        val withoutScheme = matchRule.substringAfter("://", matchRule)
+        val host = withoutScheme.substringBefore('/').substringBefore(':').trim()
+        return host.ifBlank { "*" }
+    }
+}
+
 /**
  * Pure host-matching helper for Userscript / Custom CSS rules.
  */
@@ -174,6 +211,7 @@ class TabYouState(
     var isCommandPaletteOpen by mutableStateOf(false)
     var isExtensionsDialogOpen by mutableStateOf(false)
     var isUserScriptsDialogOpen by mutableStateOf(false)
+    var pendingUserScriptInstall by mutableStateOf<PendingUserScriptInstall?>(null)
     var isSettingsDialogOpen by mutableStateOf(false)
     var pendingContextMenu by mutableStateOf<ContextMenuData?>(null)
     var pendingLoginSelectPrompt by mutableStateOf<PendingLoginSelectPrompt?>(null)
@@ -480,6 +518,10 @@ class TabYouState(
             ): GeckoResult<AllowOrDeny>? {
                 if (extensionManager != null && ExtensionUrlHelper.isXpiUrl(request.uri)) {
                     extensionManager.installFromUri(request.uri)
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
+                }
+                if (UserScriptMetadataParser.isUserScriptUrl(request.uri)) {
+                    fetchAndPromptUserScript(request.uri)
                     return GeckoResult.fromValue(AllowOrDeny.DENY)
                 }
                 return null
@@ -993,6 +1035,87 @@ class TabYouState(
     fun clearHistory() {
         history.clear()
         storage?.saveHistory(history)
+    }
+
+    private fun fetchAndPromptUserScript(url: String) {
+        Thread {
+            val body = runCatching {
+                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 10_000
+                conn.readTimeout = 10_000
+                conn.setRequestProperty("User-Agent", "TabYou-Browser/0.2")
+                conn.inputStream.bufferedReader().use { it.readText() }
+            }.getOrNull()
+            if (!body.isNullOrBlank()) {
+                val parsed = UserScriptMetadataParser.parse(url, body)
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    pendingUserScriptInstall = parsed
+                }
+            }
+        }.start()
+    }
+
+    fun openSiteStorageInspectorCurrentTab() {
+        val tab = focusedTab ?: return
+        val js = """
+            javascript:(function(){
+              var existing=document.getElementById('tabyou-storage-inspector');
+              if(existing){existing.remove();return;}
+              var box=document.createElement('div');
+              box.id='tabyou-storage-inspector';
+              box.style.cssText='position:fixed;top:24px;right:24px;width:440px;max-width:92vw;max-height:78vh;z-index:2147483647;background:#12151e;color:#f1f5f9;border:1px solid #2b3142;border-radius:14px;padding:14px;font-family:system-ui,sans-serif;font-size:12px;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,0.55);';
+              var hdr=document.createElement('div');
+              hdr.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;';
+              hdr.innerHTML='<b style="font-size:14px;">Site Storage &amp; Cookies</b>';
+              var closeBtn=document.createElement('button');
+              closeBtn.textContent='Close';
+              closeBtn.style.cssText='background:#252b3d;color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer;';
+              closeBtn.onclick=function(){box.remove();};
+              hdr.appendChild(closeBtn);
+              box.appendChild(hdr);
+              var body=document.createElement('div');
+              body.style.cssText='overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px;';
+              box.appendChild(body);
+              function render(){
+                body.innerHTML='';
+                function addSec(title,entries,onDel,onAdd){
+                  var s=document.createElement('div');
+                  s.style.cssText='background:#181c28;border-radius:10px;padding:8px;';
+                  var sh=document.createElement('div');
+                  sh.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#94a3b8;font-weight:600;';
+                  sh.textContent=title+' ('+entries.length+')';
+                  var ab=document.createElement('button');
+                  ab.textContent='+ Add';
+                  ab.style.cssText='background:#4c8dff;color:#fff;border:0;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;';
+                  ab.onclick=onAdd;
+                  sh.appendChild(ab);
+                  s.appendChild(sh);
+                  entries.forEach(function(kv){
+                    var r=document.createElement('div');
+                    r.style.cssText='display:flex;gap:6px;align-items:center;padding:3px 0;border-top:1px solid #242938;';
+                    var t=document.createElement('span');
+                    t.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace;';
+                    t.textContent=kv[0]+' = '+kv[1];
+                    var db=document.createElement('button');
+                    db.textContent='Del';
+                    db.style.cssText='background:#3b1d24;color:#f87171;border:0;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;';
+                    db.onclick=function(){onDel(kv[0]);render();};
+                    r.appendChild(t);r.appendChild(db);s.appendChild(r);
+                  });
+                  body.appendChild(s);
+                }
+                var ck=document.cookie?document.cookie.split('; ').map(function(c){var i=c.indexOf('=');return i>0?[c.slice(0,i),c.slice(i+1)]:[c,''];}):[];
+                addSec('Cookies',ck,function(k){document.cookie=k+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';},function(){var k=prompt('Cookie name');if(k){var v=prompt('Cookie value')||'';document.cookie=k+'='+v+';path=/';render();}});
+                var ls=Object.keys(localStorage).map(function(k){return[k,localStorage.getItem(k)];});
+                addSec('localStorage',ls,function(k){localStorage.removeItem(k);},function(){var k=prompt('Key');if(k){localStorage.setItem(k,prompt('Value')||'');render();}});
+                var ss=Object.keys(sessionStorage).map(function(k){return[k,sessionStorage.getItem(k)];});
+                addSec('sessionStorage',ss,function(k){sessionStorage.removeItem(k);},function(){var k=prompt('Key');if(k){sessionStorage.setItem(k,prompt('Value')||'');render();}});
+              }
+              render();
+              document.body.appendChild(box);
+            })();
+        """.trimIndent().replace("\n", " ")
+        tab.session?.loadUri(js)
     }
 
     fun addUserScript(hostPattern: String, css: String, js: String) {

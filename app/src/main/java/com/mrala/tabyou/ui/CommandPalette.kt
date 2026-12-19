@@ -178,6 +178,10 @@ fun CommandPaletteDialog(
                     state.toggleConsoleCurrentTab()
                     onDismiss()
                 },
+                PaletteEntry("act-storage", "Inspect Site Storage & Cookies", "View/edit cookies, localStorage, and sessionStorage", "Action", Icons.Default.Public) {
+                    state.openSiteStorageInspectorCurrentTab()
+                    onDismiss()
+                },
                 PaletteEntry("act-pdf", "Save Page as PDF", "Export active page to Downloads", "Action", Icons.Default.Public) {
                     state.saveCurrentPageAsPdf()
                     onDismiss()

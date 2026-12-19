@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.2.3] - 2026-12-19
+### Added
+- **1-Click `.user.js` Userscript Installer:** Automatically intercepts `.user.js` URLs, parses `// @name` and `// @match` metadata, and prompts to install directly into TabYou's Userscripts engine.
+- **Site Storage & Cookie Inspector:** Added an interactive **Site Storage & Cookies Inspector** (in the Shield/Lock menu and Command Palette `Ctrl+K`) to view, add, and delete `document.cookie`, `localStorage`, and `sessionStorage` entries live.
+
 ## [0.2.2] - 2026-12-19
 ### Added
 - **Viewport Screenshot Capture:** Added **Screenshot Viewport** to the `⋮` menu and Command Palette (`Ctrl+K`) to capture the active `GeckoView` viewport as a `.png` directly into your Downloads / SAF folder.

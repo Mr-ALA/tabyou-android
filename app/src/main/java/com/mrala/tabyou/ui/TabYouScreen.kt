@@ -296,6 +296,39 @@ private fun TabYouBrowserContent(
             onDismiss = { state.isUserScriptsDialogOpen = false }
         )
     }
+    state.pendingUserScriptInstall?.let { pending ->
+        AlertDialog(
+            onDismissRequest = { state.pendingUserScriptInstall = null },
+            containerColor = c.bgSidebar,
+            title = {
+                Text("Install Userscript?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(pending.name, color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Matches: ${pending.hostPattern}", color = c.accent, fontSize = 12.sp)
+                    Text(
+                        text = pending.scriptBody.take(260) + if (pending.scriptBody.length > 260) "…" else "",
+                        color = c.textSecondary,
+                        fontSize = 11.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.addUserScript(pending.hostPattern, "", pending.scriptBody)
+                    state.pendingUserScriptInstall = null
+                }) {
+                    Text("Install", color = c.accent, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { state.pendingUserScriptInstall = null }) {
+                    Text("Cancel", color = c.textSecondary)
+                }
+            }
+        )
+    }
 
     val clipboard = LocalClipboardManager.current
     val curUrl = focusedTab?.url.orEmpty()
@@ -635,6 +668,7 @@ private fun TabYouBrowserContent(
                     onToggleDesktopMode = { focusedTab?.let { state.toggleDesktopMode(it.id) } },
                     onToggleSiteTracking = { focusedTab?.let { state.toggleSiteTrackingProtection(it.id) } },
                     onToggleSiteJs = { focusedTab?.let { state.toggleSiteJavascript(it.id) } },
+                    onOpenStorageInspector = { state.openSiteStorageInspectorCurrentTab() },
                     onClearSiteData = { focusedTab?.let { state.clearCurrentSiteData(it) } },
                     onReopenClosedTab = { state.reopenLastClosedTab() },
                     onEnterPip = onEnterPip,
@@ -2001,6 +2035,7 @@ private fun TopCommandBar(
     onToggleDesktopMode: () -> Unit,
     onToggleSiteTracking: () -> Unit,
     onToggleSiteJs: () -> Unit,
+    onOpenStorageInspector: () -> Unit,
     onClearSiteData: () -> Unit,
     onReopenClosedTab: () -> Unit,
     onEnterPip: () -> Unit,
@@ -2156,6 +2191,13 @@ private fun TopCommandBar(
                         onClick = {
                             shieldMenuExpanded = false
                             onToggleSiteJs()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Site Storage & Cookies Inspector", color = c.textPrimary, fontSize = 13.sp) },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onOpenStorageInspector()
                         }
                     )
                     DropdownMenuItem(
