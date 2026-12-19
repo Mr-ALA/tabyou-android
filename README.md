@@ -1,6 +1,6 @@
-# TabYou — Desktop-Grade Adaptive Browser (`v0.3.11`)
+# TabYou — Desktop-Grade Adaptive Browser (`v0.3.12`)
 
-**[English](#tabyou--desktop-grade-adaptive-browser-v0311) | [العربية](#arabic-section)**
+**[English](#tabyou--desktop-grade-adaptive-browser-v0312) | [العربية](#arabic-section)**
 
 > [!NOTE]
 > **Adaptive Phone, Foldable & Tablet Support (`arm64-v8a` / Android 12+ / API 31+):** TabYou adapts live by window width with **zero features stripped**:
@@ -23,7 +23,7 @@
 
 | Category | Capability | Since |
 | :--- | :--- | :--- |
-| **Platform** | Android 12+ (API 31+), `arm64-v8a`, Adaptive Phone / Foldable / Tablet (`< 600dp` & `≥ 600dp`) | `v0.3.9`–`v0.3.11` |
+| **Platform** | Android 12+ (API 31+), `arm64-v8a`, Adaptive Phone / Foldable / Tablet (`< 600dp` & `≥ 600dp`), checkable **Desktop site** mode | `v0.3.9`–`v0.3.12` |
 | **System Role** | Default Internet Browser (`ROLE_BROWSER`), Standalone Web App Windows (`WebAppActivity` with site favicons), Multi-Window (`SecondaryBrowserActivity`), Share Target (`ACTION_SEND`), Multi-Window Drag & Drop | `v0.2.0`–`v0.2.5` |
 | **Multi-Profile Engine** | True separate users (`ProfileManager`): isolated GeckoView `contextId`, separate Bookmarks, History, Reading List, Speed Dial, Password Vault namespace, Userscripts, Theme/Settings, optional `BiometricPrompt` lock, and Edit/Confirm-Delete on long-press | `v0.3.0`, `v0.3.8` |
 | **Themes & Palettes** | 17 paired **Light** & **Dark** themes including TabYou classics, 7 official **Chrome Material** palettes, and 4 **Brave** palettes | `v0.3.1` |
@@ -31,7 +31,7 @@
 | **Passwords & 2FA Vault** | Hardware-backed Keystore **AES-256-GCM** vault, Auto-Prompt to Save & Auto-Detect Password Updates, optional **Biometric / Device PIN** lock, built-in **RFC 6238 TOTP (2FA)** generator (`otpauth://` / Base32) with 30s countdown & 1-tap copy, local **Password Health Audit** (weak/reused/2FA), Android System Autofill, Installed-Browser Import Wizard (`.html`/`.csv` with auto-delete) | `v0.2.4`, `v0.3.2` |
 | **Privacy & Shields** | Mozilla GeckoView, Strict ETP, Live Tracker Badge, **Shield Network Inspector** (blocked request URLs), 1-tap **Visual Element Hider**, Per-Site Shields (Tracking/JS/Site Data), **Site Storage & Cookie Inspector**, 12 DoH Presets + Custom | `v0.2.3`, `v0.3.3` |
 | **Extensions & DevTools** | Firefox `.xpi` WebExtensions (`addons.mozilla.org` + per-session popups/options), 1-click **`.user.js` Userscript Installer**, Offline **Eruda** Console, Custom CSS/JS rules | `v0.1.13`, `v0.2.3` |
-| **Media, Reading & Tools** | Picture-in-Picture, Per-Tab Mute/Speaker badge, Playback Speed (`1.0x–2.0x`), Volume Boost (`100%–200%`), Reader Mode v2, **Offline Reading List**, **1-Tap Page Translation**, Save as PDF, Viewport Screenshot (`.png`), Downloads Manager v2 (`FileProvider` tap-to-open & Retry) | `v0.2.2`, `v0.3.4`, `v0.3.5` |
+| **Media, Reading & Tools** | Picture-in-Picture, Per-Tab Mute/Speaker badge, Playback Speed (`1.0x–2.0x`), Volume Boost (`100%–200%`), Reader Mode v2, **Offline Reading List**, **1-Tap Page Translation**, Save as PDF, **Full-Page Screenshot (scroll & stitch `.png`)**, Downloads Manager v2 (`FileProvider` tap-to-open & Retry) | `v0.2.2`, `v0.3.4`, `v0.3.5`, `v0.3.12` |
 | **Performance & Shortcuts** | Auto-Sleep Background Tabs + **Never Sleep Domains** allowlist, **Keyboard Shortcut Customizer** (`Ctrl+<Key>`), Command Palette v2 (`Ctrl+K`) | `v0.2.1`, `v0.3.4`, `v0.3.6` |
 | **Backup & Sync v2** | **Argon2id + AES-256-GCM** encrypted `.tabyou.enc` SAF backup, WebDAV / Git sync (`schema = 2`: Bookmarks, Userscripts, Speed Dial, Custom Workspaces, Reading List, Profiles, Keystore logins & TOTP secrets), and **Scheduled Background Backup** (`WorkManager`) | `v0.2.4`, `v0.3.7` |
 
@@ -58,7 +58,7 @@
 
 <div dir="rtl" align="right">
 
-<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.3.11</code>)</h1>
+<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.3.12</code>)</h1>
 
 <blockquote dir="rtl" align="right">
 <p dir="rtl" align="right"><strong>متوافق تلقائياً مع الهواتف والأجهزة القابلة للطي والأجهزة اللوحية (<code>arm64-v8a</code> / Android 12+ / API 31+):</strong> يتكيف TabYou تلقائياً حسب عرض الشاشة <strong>بدون حذف أي ميزة</strong>:</p>
@@ -92,7 +92,7 @@
   <li><strong>خزنة كلمات المرور ومولد 2FA المدمج:</strong> تشفير عتادي عبر Android Keystore (<code>AES-256-GCM</code>)، حفظ وتحديث كلمات المرور تلقائياً، قفل بالبصمة أو الرقم السري، مولد رموز تحقق ثنائي <strong>TOTP (2FA)</strong> مدمج مع عداد 30 ثانية، فحص محلي لصحة كلمات المرور، ودعم الملء التلقائي للنظام واستيراد <code>.html</code>/<code>.csv</code> مع حذف ملف CSV تلقائياً بعد الاستيراد.</li>
   <li><strong>الخصوصية والحماية:</strong> حماية تتبع صارمة، فاحص طلبات محجوبة (<code>Shield Network Inspector</code>)، أداة إخفاء العناصر باللمس، فاحص ملفات تعريف الارتباط والتخزين المحلي، و12 خادم DoH مسبق الإعداد + خادم مخصص.</li>
   <li><strong>الإضافات وأدوات المطورين:</strong> دعم إضافات Firefox <code>.xpi</code> من متجر AMO، مثبّت سكريبتات <code>.user.js</code> بنقرة واحدة، ووحدة تحكم <strong>Eruda</strong> مدمجة تعمل بدون إنترنت.</li>
-  <li><strong>الوسائط والقراءة:</strong> وضع صورة داخل صورة (<code>PiP</code>)، كتم صوت التبويب بنقرة، التحكم بسرعة الفيديو ومستوى الصوت حتى <code>200%</code>، وضع القراءة، <strong>قائمة قراءة بدون إنترنت</strong>، ترجمة الصفحات، حفظ كملف PDF، التقاط لقطة للشاشة (<code>PNG</code>)، ومدير تنزيلات محسّن.</li>
+  <li><strong>الوسائط والقراءة:</strong> وضع صورة داخل صورة (<code>PiP</code>)، كتم صوت التبويب بنقرة، التحكم بسرعة الفيديو ومستوى الصوت حتى <code>200%</code>، وضع القراءة، <strong>قائمة قراءة بدون إنترنت</strong>، ترجمة الصفحات، حفظ كملف PDF، <strong>التقاط لقطة شاشة كاملة للصفحة (<code>PNG</code>)</strong>، خيار <strong>موقع سطح المكتب</strong> بمربع اختيار، ومدير تنزيلات محسّن.</li>
   <li><strong>النسخ الاحتياطي والمزامنة المشفرة (<code>v2</code>):</strong> نسخ احتياطي واستعادة مشفرة (<code>Argon2id + AES-256-GCM</code>) عبر SAF أو WebDAV / Git، مع جدولة نسخ احتياطي تلقائي في الخلفية (<code>WorkManager</code>).</li>
 </ul>
 
