@@ -14,7 +14,8 @@
 - **Obtainium (Recommended):**
   1. In Obtainium → **Add app** → paste `https://github.com/Mr-ALA/tabyou-android`
   2. Or import [`obtainium.json`](https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json) directly.
-- **GitHub Releases:** Download the latest `TabYou-v0.3.x.apk` from [**Releases**](https://github.com/Mr-ALA/tabyou-android/releases/latest).
+- **Direct Sideload APK (`v0.3.12`):** [`TabYou-v0.3.12.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.3.12/TabYou-v0.3.12.apk)
+- **GitHub Releases:** Download any release from [**Releases**](https://github.com/Mr-ALA/tabyou-android/releases/latest).
 - **In-App Self-Updater:** Built into **Settings → Updates & About → Check for Updates** (with live download progress bar).
 
 ---
@@ -79,7 +80,8 @@
       <li>أو استورد ملف <a href="https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json"><code>obtainium.json</code></a> مباشرة.</li>
     </ol>
   </li>
-  <li><strong>إصدارات GitHub:</strong> حمّل أحدث ملف APK من <a href="https://github.com/Mr-ALA/tabyou-android/releases/latest"><strong>الإصدارات (Releases)</strong></a>.</li>
+  <li><strong>التحميل المباشر لملف APK (<code>v0.3.12</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.3.12/TabYou-v0.3.12.apk"><code>TabYou-v0.3.12.apk</code></a></li>
+  <li><strong>إصدارات GitHub:</strong> حمّل أي إصدار من <a href="https://github.com/Mr-ALA/tabyou-android/releases/latest"><strong>الإصدارات (Releases)</strong></a>.</li>
   <li><strong>التحديث من داخل التطبيق:</strong> من خلال <strong>الإعدادات ← التحديثات وحول التطبيق ← التحقق من التحديثات</strong> (مع شريط تقدم التحميل).</li>
 </ul>
 
