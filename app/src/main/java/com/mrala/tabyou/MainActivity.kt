@@ -138,16 +138,6 @@ open class MainActivity : FragmentActivity() {
         )
         super.onCreate(savedInstanceState)
 
-        val smallestWidthDp = resources.configuration.smallestScreenWidthDp
-        if (!TabletGuard.isTabletScreen(smallestWidthDp)) {
-            setContent {
-                MaterialTheme(colorScheme = darkColorScheme()) {
-                    TabletOnlyGuardScreen(smallestWidthDp = smallestWidthDp)
-                }
-            }
-            return
-        }
-
         val runtime = (application as TabYouApp).geckoRuntime
         profileManager = ProfileManager(applicationContext)
         val activePid = profileManager.activeProfileId

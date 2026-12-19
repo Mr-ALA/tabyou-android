@@ -532,12 +532,21 @@ private fun TabYouBrowserContent(
         }
     }
 
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(c.bgFrame)
             .then(if (state.isFocusMode) Modifier else Modifier.systemBarsPadding())
-            .onPreviewKeyEvent { event ->
+    ) {
+        val isCompact = maxWidth < 600.dp
+        LaunchedEffect(isCompact) {
+            if (isCompact) state.isSidebarVisible = false
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.isCtrlPressed) {
                     val pressedChar = when (event.key) {
                         Key.Backslash -> "\\"
@@ -626,8 +635,8 @@ private fun TabYouBrowserContent(
                 }
             }
     ) {
-        val showIconRail = !state.isFocusMode && !state.isSidebarVisible && state.settings?.sidebarCollapseMode == SidebarCollapseMode.ICON_RAIL
-        if (!sidebarOnRight && !state.isFocusMode) {
+        val showIconRail = !isCompact && !state.isFocusMode && !state.isSidebarVisible && state.settings?.sidebarCollapseMode == SidebarCollapseMode.ICON_RAIL
+        if (!isCompact && !sidebarOnRight && !state.isFocusMode) {
             AnimatedVisibility(visible = state.isSidebarVisible) {
                 VerticalTabSidebar(
                     state = state,
@@ -1012,9 +1021,72 @@ private fun TabYouBrowserContent(
             if (!state.isFocusMode && bottomAddressBar) {
                 commandBarContent()
             }
+            if (isCompact && !state.isFocusMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .background(c.bgSidebar)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    IconButton(
+                        onClick = { focusedTab?.session?.goBack() },
+                        enabled = focusedTab?.canGoBack == true,
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = { focusedTab?.session?.goForward() },
+                        enabled = focusedTab?.canGoForward == true,
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Forward",
+                            tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = { state.openNewTab() },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "New Tab", tint = c.accent, modifier = Modifier.size(22.dp))
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .border(1.5.dp, c.textPrimary, RoundedCornerShape(6.dp))
+                            .clickable { state.isSidebarVisible = !state.isSidebarVisible },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "${state.tabs.size}",
+                            color = c.textPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    IconButton(
+                        onClick = { state.openSettingsTab() },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings", tint = c.textSecondary, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
         }
 
-        if (sidebarOnRight && !state.isFocusMode) {
+        if (!isCompact && sidebarOnRight && !state.isFocusMode) {
             AnimatedVisibility(visible = showIconRail) {
                 IconRailSidebar(state = state)
             }
@@ -1023,6 +1095,33 @@ private fun TabYouBrowserContent(
                     state = state,
                     onPickDownloadFolder = onPickDownloadFolder,
                     onOpenExtensionsStore = { state.isExtensionsDialogOpen = true }
+                )
+            }
+        }
+        }
+
+        if (isCompact && state.isSidebarVisible && !state.isFocusMode) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { state.isSidebarVisible = false }
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .align(if (sidebarOnRight) Alignment.CenterEnd else Alignment.CenterStart)
+            ) {
+                VerticalTabSidebar(
+                    state = state,
+                    onPickDownloadFolder = onPickDownloadFolder,
+                    onOpenExtensionsStore = {
+                        state.isSidebarVisible = false
+                        state.isExtensionsDialogOpen = true
+                    }
                 )
             }
         }

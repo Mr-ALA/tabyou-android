@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.9] - 2026-12-19
+### Added
+- **Adaptive Phone, Foldable & Tablet Mode (Zero Features Stripped):**
+  - Removed the `TabletOnlyGuardScreen` block and updated `<supports-screens>` so TabYou runs on phones, foldables, and tablets alike.
+  - **Expanded (`≥ 600dp` — tablets & unfolded inner foldable screens):** Unchanged full desktop-grade layout (persistent vertical sidebar, multi-pane split view, top command bar).
+  - **Compact (`< 600dp` — phones, folded cover screens, narrow split-screen):** Switches live to a Chrome/Brave-style phone layout with a slide-over **Tabs & Profiles overlay drawer** and a compact bottom navigation bar (`Back`, `Forward`, `+`, `Tabs count`, `Settings`) while keeping every single TabYou feature accessible.
+
 ## [0.3.8] - 2026-12-19
 ### Fixed
 - **Bottom Sidebar Now Drives Full Profiles:** The profile pills at the bottom of the sidebar now switch **true isolated Profiles** (`ProfileManager`: separate cookies/cache, tabs, bookmarks, history, settings, theme, and Keystore password vault) instead of lightweight Workspaces that just opened Start Pages.
