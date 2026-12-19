@@ -12,8 +12,8 @@ android {
         applicationId = "com.mrala.tabyou"
         minSdk = 31
         targetSdk = 35
-        versionCode = 40
-        versionName = "0.2.5"
+        versionCode = 41
+        versionName = "0.3.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

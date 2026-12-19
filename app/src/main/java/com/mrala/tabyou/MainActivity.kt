@@ -28,6 +28,7 @@ open class MainActivity : FragmentActivity() {
     private lateinit var tabState: TabYouState
     private lateinit var settingsState: BrowserSettingsState
     private lateinit var storage: WorkspaceStorage
+    private lateinit var profileManager: ProfileManager
     private lateinit var passwordVault: EncryptedPasswordVault
     private lateinit var downloadManager: DownloadManagerHelper
     private lateinit var vaultManager: VaultSyncManager
@@ -148,9 +149,11 @@ open class MainActivity : FragmentActivity() {
         }
 
         val runtime = (application as TabYouApp).geckoRuntime
-        storage = WorkspaceStorage(applicationContext)
-        settingsState = BrowserSettingsState(applicationContext).also { it.applyToRuntime(runtime) }
-        passwordVault = EncryptedPasswordVault(applicationContext)
+        profileManager = ProfileManager(applicationContext)
+        val activePid = profileManager.activeProfileId
+        storage = WorkspaceStorage(applicationContext, activePid)
+        settingsState = BrowserSettingsState(applicationContext, activePid).also { it.applyToRuntime(runtime) }
+        passwordVault = EncryptedPasswordVault(applicationContext, activePid)
         runtime.autocompleteStorageDelegate = passwordVault
         downloadManager = DownloadManagerHelper(applicationContext, storage)
         vaultManager = VaultSyncManager(applicationContext, storage)
@@ -160,7 +163,16 @@ open class MainActivity : FragmentActivity() {
         extManager = ExtensionManager(runtime, storage) { url ->
             tabState.openBlankSessionForExtension(url)
         }
-        tabState = TabYouState(runtime, storage, settingsState, extManager, downloadManager, passwordVault)
+        tabState = TabYouState(
+            runtime = runtime,
+            storage = storage,
+            settings = settingsState,
+            extensionManager = extManager,
+            downloadManager = downloadManager,
+            passwordVault = passwordVault,
+            profileManager = profileManager,
+            onRequestProfileSwitch = { recreate() }
+        )
         extManager.initialize()
         isDefaultBrowser = DefaultBrowserHelper.isDefaultBrowser(this)
 

@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.0] - 2026-12-19
+### Added
+- **Multi-Profile Engine (`ProfileManager`):** True separate browser profiles with isolated GeckoView `contextId` (cookies/storage), separate Bookmarks, History, Speed Dial, Password Vault namespace, Userscripts, and Theme/Settings.
+- **Profile Switcher & Biometric Profile Lock:** Switch, create, rename, delete, or lock individual profiles with `BiometricPrompt` directly from the sidebar header.
+
 ## [0.2.5] - 2026-12-19
 ### Added
 - **Site Favicon Icons for PWA Shortcuts:** Pinned standalone Web App shortcuts now fetch and embed the site's actual high-res favicon on the home screen (falling back cleanly to the TabYou icon if offline).

@@ -180,7 +180,9 @@ class TabYouState(
     val settings: BrowserSettingsState? = null,
     val extensionManager: ExtensionManager? = null,
     val downloadManager: DownloadManagerHelper? = null,
-    val passwordVault: EncryptedPasswordVault? = null
+    val passwordVault: EncryptedPasswordVault? = null,
+    val profileManager: ProfileManager? = null,
+    val onRequestProfileSwitch: ((String) -> Unit)? = null
 ) {
     val workspaces = mutableStateListOf<WorkspaceProfile>().apply {
         add(WorkspaceProfile("default", "Default", "tabyou-default", false, 0xFF4C8DFF))
@@ -212,6 +214,7 @@ class TabYouState(
     var isCommandPaletteOpen by mutableStateOf(false)
     var isExtensionsDialogOpen by mutableStateOf(false)
     var isUserScriptsDialogOpen by mutableStateOf(false)
+    var isProfilesDialogOpen by mutableStateOf(false)
     var pendingUserScriptInstall by mutableStateOf<PendingUserScriptInstall?>(null)
     var isSettingsDialogOpen by mutableStateOf(false)
     var pendingContextMenu by mutableStateOf<ContextMenuData?>(null)
@@ -484,7 +487,11 @@ class TabYouState(
             )
             .useTrackingProtection((settings?.trackingLevel ?: TrackingLevel.STRICT) != TrackingLevel.OFF)
             .usePrivateMode(workspace.isPrivate)
-            .contextId(workspace.contextId)
+            .contextId(
+                (profileManager?.activeProfileId ?: "default").let { pid ->
+                    if (pid == "default") workspace.contextId else "p_${pid}_${workspace.contextId}"
+                }
+            )
             .build()
         val session = GeckoSession(geckoSettings)
 
@@ -786,6 +793,14 @@ class TabYouState(
             }
             else -> tab.session?.loadUri(resolved)
         }
+    }
+
+    fun switchProfile(profileId: String) {
+        val pm = profileManager ?: return
+        if (pm.activeProfileId == profileId) return
+        persistSessionUrls()
+        pm.setActiveProfile(profileId)
+        onRequestProfileSwitch?.invoke(profileId)
     }
 
     fun openSettingsTab() {

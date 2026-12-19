@@ -73,15 +73,23 @@ data class SessionSnapshot(
 /**
  * Lightweight JSON persistence for bookmarks and browsing history inside app-private storage.
  */
-class WorkspaceStorage(context: Context) {
-    private val bookmarksFile = File(context.filesDir, "bookmarks.json")
-    private val historyFile = File(context.filesDir, "history.json")
-    private val scriptsFile = File(context.filesDir, "userscripts.json")
-    private val sessionFile = File(context.filesDir, "session_snapshot.json")
-    private val workspacesFile = File(context.filesDir, "workspaces.json")
-    private val speedDialFile = File(context.filesDir, "speed_dial.json")
-    private val ashesFile = File(context.filesDir, "burned_ashes.json")
-    private val prefs = context.getSharedPreferences("tabyou_prefs", Context.MODE_PRIVATE)
+class WorkspaceStorage(context: Context, val profileId: String = "default") {
+    private val baseDir: File = if (profileId == "default") {
+        context.filesDir
+    } else {
+        File(context.filesDir, "profiles/$profileId").apply { mkdirs() }
+    }
+    private val bookmarksFile = File(baseDir, "bookmarks.json")
+    private val historyFile = File(baseDir, "history.json")
+    private val scriptsFile = File(baseDir, "userscripts.json")
+    private val sessionFile = File(baseDir, "session_snapshot.json")
+    private val workspacesFile = File(baseDir, "workspaces.json")
+    private val speedDialFile = File(baseDir, "speed_dial.json")
+    private val ashesFile = File(baseDir, "burned_ashes.json")
+    private val prefs = context.getSharedPreferences(
+        if (profileId == "default") "tabyou_prefs" else "tabyou_prefs_$profileId",
+        Context.MODE_PRIVATE
+    )
 
     fun loadDownloadFolderUri(): String? = prefs.getString("download_folder_uri", null)
 

@@ -296,6 +296,12 @@ private fun TabYouBrowserContent(
             onDismiss = { state.isUserScriptsDialogOpen = false }
         )
     }
+    if (state.isProfilesDialogOpen) {
+        ProfilesManagerDialog(
+            state = state,
+            onDismiss = { state.isProfilesDialogOpen = false }
+        )
+    }
     state.pendingUserScriptInstall?.let { pending ->
         AlertDialog(
             onDismissRequest = { state.pendingUserScriptInstall = null },
@@ -1077,6 +1083,34 @@ private fun VerticalTabSidebar(
                     color = c.textMuted,
                     fontSize = 11.sp
                 )
+                state.profileManager?.activeProfile?.let { prof ->
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(c.bgSurface)
+                            .border(1.dp, Color(prof.colorHex).copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                            .clickable { state.isProfilesDialogOpen = true }
+                            .padding(horizontal = 7.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(Color(prof.colorHex))
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = prof.name,
+                            color = c.textPrimary,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
             if (state.activeSidebarPanel == SidebarPanel.TABS) {
                 IconButton(
@@ -2863,6 +2897,156 @@ private fun GeckoPane(
             }
         }
     }
+}
+
+@Composable
+private fun ProfilesManagerDialog(
+    state: TabYouState,
+    onDismiss: () -> Unit
+) {
+    val c = LocalTabYouColors.current
+    val pm = state.profileManager ?: return
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var newProfileName by remember { mutableStateOf("") }
+    var selectedColor by remember { mutableStateOf(0xFF34D399L) }
+    val paletteColors = listOf(0xFF4C8DFFL, 0xFF34D399L, 0xFFA78BFAL, 0xFFF59E0BL, 0xFFEC4899L)
+
+    fun switchWithOptionalBiometric(profile: com.mrala.tabyou.BrowserProfile) {
+        if (profile.id == pm.activeProfileId) {
+            onDismiss()
+            return
+        }
+        val act = ctx as? androidx.fragment.app.FragmentActivity
+        if (!profile.requireBiometric || act == null) {
+            onDismiss()
+            state.switchProfile(profile.id)
+            return
+        }
+        val executor = androidx.core.content.ContextCompat.getMainExecutor(ctx)
+        val prompt = androidx.biometric.BiometricPrompt(
+            act,
+            executor,
+            object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) {
+                    onDismiss()
+                    state.switchProfile(profile.id)
+                }
+            }
+        )
+        val info = androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Unlock Profile: ${profile.name}")
+            .setSubtitle("Verify your identity to switch to this profile")
+            .setAllowedAuthenticators(
+                androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            )
+            .build()
+        prompt.authenticate(info)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.bgSidebar,
+        title = { Text("Browser Profiles", color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Each profile has isolated cookies, bookmarks, history, settings, and Keystore passwords.",
+                    color = c.textSecondary,
+                    fontSize = 12.sp
+                )
+                pm.profiles.forEach { prof ->
+                    val isActive = prof.id == pm.activeProfileId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isActive) c.accent.copy(alpha = 0.16f) else c.bgSurface)
+                            .border(1.dp, if (isActive) c.accent else c.divider, RoundedCornerShape(10.dp))
+                            .clickable { switchWithOptionalBiometric(prof) }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(Color(prof.colorHex))
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(prof.name, color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                text = if (isActive) "Active" else if (prof.requireBiometric) "Locked · Tap to unlock" else "Tap to switch",
+                                color = if (isActive) c.accent else c.textMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                        IconButton(
+                            onClick = { pm.setProfileBiometric(prof.id, !prof.requireBiometric) },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = "Toggle Biometric Lock",
+                                tint = if (prof.requireBiometric) c.accent else c.textMuted,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        if (prof.id != "default") {
+                            IconButton(
+                                onClick = { pm.deleteProfile(prof.id) },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteOutline,
+                                    contentDescription = "Delete Profile",
+                                    tint = Color(0xFFF87171),
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = c.divider)
+                OutlinedTextField(
+                    value = newProfileName,
+                    onValueChange = { newProfileName = it },
+                    label = { Text("New Profile Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    paletteColors.forEach { col ->
+                        Box(
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .background(Color(col))
+                                .border(2.dp, if (selectedColor == col) Color.White else Color.Transparent, CircleShape)
+                                .clickable { selectedColor = col }
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    TextButton(onClick = {
+                        if (newProfileName.isNotBlank()) {
+                            val created = pm.createProfile(newProfileName, selectedColor)
+                            newProfileName = ""
+                            onDismiss()
+                            state.switchProfile(created.id)
+                        }
+                    }) {
+                        Text("+ Create & Switch", color = c.accent, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = c.textSecondary)
+            }
+        }
+    )
 }
 
 @Composable

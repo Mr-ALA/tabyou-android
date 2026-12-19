@@ -26,7 +26,7 @@ enum class LoginSaveAction {
 /**
  * Hardware-backed Android Keystore AES-256-GCM password vault wired to GeckoView [Autocomplete.StorageDelegate].
  */
-class EncryptedPasswordVault(context: Context) : Autocomplete.StorageDelegate {
+class EncryptedPasswordVault(context: Context, val profileId: String = "default") : Autocomplete.StorageDelegate {
     companion object {
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         private const val KEY_ALIAS = "tabyou_password_vault_key"
@@ -34,7 +34,10 @@ class EncryptedPasswordVault(context: Context) : Autocomplete.StorageDelegate {
         private const val IV_LEN = 12
     }
 
-    private val vaultFile = File(context.filesDir, "passwords.ks.enc")
+    private val vaultFile = File(
+        context.filesDir,
+        if (profileId == "default") "passwords.ks.enc" else "passwords_${profileId}.ks.enc"
+    )
     val entries = mutableStateListOf<SavedLoginEntry>()
 
     init {

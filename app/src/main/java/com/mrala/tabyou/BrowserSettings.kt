@@ -79,8 +79,11 @@ enum class SidebarCollapseMode(val label: String) {
  * Reactive, persisted browser settings matching Chrome/Brave Desktop categories,
  * applied live to [GeckoRuntimeSettings].
  */
-class BrowserSettingsState(context: Context) {
-    private val prefs = context.getSharedPreferences("tabyou_settings", Context.MODE_PRIVATE)
+class BrowserSettingsState(context: Context, val profileId: String = "default") {
+    private val prefs = context.getSharedPreferences(
+        if (profileId == "default") "tabyou_settings" else "tabyou_settings_$profileId",
+        Context.MODE_PRIVATE
+    )
 
     // Appearance
     var themeMode by mutableStateOf(
