@@ -24,7 +24,18 @@ enum class ThemePalette(val label: String, val swatchHex: Long) {
     EMERALD_FOREST("Emerald Forest", 0xFF34D399),
     AMETHYST_DUSK("Amethyst Dusk", 0xFFA78BFA),
     CRIMSON_CARBON("Crimson Carbon", 0xFFF43F5E),
-    DAYLIGHT_PAPER("Daylight Paper", 0xFF2563EB)
+    DAYLIGHT_PAPER("Daylight Paper", 0xFF2563EB),
+    CHROME_BLUE("Chrome Blue", 0xFF0B57D0),
+    CHROME_TEAL("Chrome Teal", 0xFF006A6A),
+    CHROME_SAGE("Chrome Sage", 0xFF386A20),
+    CHROME_VIOLET("Chrome Violet", 0xFF6750A4),
+    CHROME_ROSE("Chrome Rose", 0xFF984061),
+    CHROME_AMBER("Chrome Amber", 0xFF825500),
+    CHROME_CHARCOAL("Chrome Charcoal", 0xFF444746),
+    BRAVE_CLASSIC("Brave Classic", 0xFFFB542B),
+    BRAVE_LION_ORANGE("Brave Lion", 0xFFFF7654),
+    BRAVE_NIGHT_PURPLE("Brave Night", 0xFF4C54D2),
+    BRAVE_MIDNIGHT("Brave Midnight", 0xFF3399FF)
 }
 
 enum class StartupBehavior(val label: String) {

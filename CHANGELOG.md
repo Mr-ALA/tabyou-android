@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.1] - 2026-12-19
+### Added
+- **Chrome & Brave Color Palettes:** Added 11 official Chrome Material (*Chrome Blue, Teal, Sage, Violet, Rose, Amber, Charcoal*) and Brave (*Brave Classic, Brave Lion, Brave Night, Brave Midnight*) color palettes, each with paired **Light** and **Dark** theme variants.
+
 ## [0.3.0] - 2026-12-19
 ### Added
 - **Multi-Profile Engine (`ProfileManager`):** True separate browser profiles with isolated GeckoView `contextId` (cookies/storage), separate Bookmarks, History, Speed Dial, Password Vault namespace, Userscripts, and Theme/Settings.
