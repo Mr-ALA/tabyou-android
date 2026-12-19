@@ -662,6 +662,37 @@ fun TabYouSettingsPage(
                                     settings.saveAndApply(state.runtime)
                                 }
                             }
+                            SettingsCard("Keyboard Shortcuts (Ctrl + Key)") {
+                                com.mrala.tabyou.BrowserSettingsState.DEFAULT_SHORTCUTS.keys.forEach { actionId ->
+                                    val label = com.mrala.tabyou.BrowserSettingsState.SHORTCUT_LABELS[actionId] ?: actionId
+                                    val curKey = settings.getShortcutKey(actionId)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(label, color = c.textPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                        OutlinedTextField(
+                                            value = curKey,
+                                            onValueChange = { v ->
+                                                if (v.isNotBlank()) {
+                                                    settings.setShortcutKey(actionId, v)
+                                                }
+                                            },
+                                            singleLine = true,
+                                            prefix = { Text("Ctrl+", color = c.textMuted, fontSize = 12.sp) },
+                                            modifier = Modifier.width(104.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                OutlinedButton(onClick = {
+                                    settings.resetShortcuts()
+                                    statusText = "Keyboard shortcuts reset to defaults"
+                                }) {
+                                    Text("Reset Shortcut Defaults")
+                                }
+                            }
                             SettingsCard("Downloads (SAF)") {
                                 val folder = state.downloadManager?.downloadFolderUri ?: "App-private Downloads (default)"
                                 Text("Destination: $folder", color = c.textSecondary, fontSize = 12.sp)

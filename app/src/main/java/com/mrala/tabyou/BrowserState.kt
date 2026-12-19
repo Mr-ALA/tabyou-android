@@ -239,6 +239,7 @@ class TabYouState(
     var pendingLoginSavePrompt by mutableStateOf<PendingLoginSavePrompt?>(null)
     var isFullscreenVideo by mutableStateOf(false)
     var isFocusMode by mutableStateOf(false)
+    var isCompareScrollSync by mutableStateOf(false)
     var maximizedSplitPaneIndex by mutableStateOf<Int?>(null)
     var quickPeekUrl by mutableStateOf<String?>(null)
     var quickPeekSession by mutableStateOf<GeckoSession?>(null)
@@ -1167,6 +1168,14 @@ class TabYouState(
         val encoded = android.net.Uri.encode(tab.url)
         val translateUrl = "https://translate.google.com/translate?sl=auto&tl=$targetLang&u=$encoded"
         openNewTab(translateUrl, makePrimary = true, parentTabId = tab.id)
+    }
+
+    fun scrollSplitCompare(deltaY: Int) {
+        val unit = activeSplitUnit ?: return
+        unit.tabIds.forEach { tid ->
+            val t = tabs.firstOrNull { it.id == tid }
+            t?.session?.loadUri("javascript:window.scrollBy({top:$deltaY,behavior:'smooth'});")
+        }
     }
 
     fun startElementHiderCurrentTab() {

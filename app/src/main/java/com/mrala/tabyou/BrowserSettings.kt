@@ -161,6 +161,38 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     var lastSyncLabel by mutableStateOf(prefs.getString("last_sync_label", "Never synced") ?: "Never synced")
     var requireBiometricForVault by mutableStateOf(prefs.getBoolean("require_biometric_vault", false))
     var scheduledSyncHours by mutableIntStateOf(prefs.getInt("scheduled_sync_hours", 0))
+    var customShortcutsJson by mutableStateOf(prefs.getString("custom_shortcuts_json", "") ?: "")
+
+    fun getShortcutKey(actionId: String): String {
+        val map = parseShortcutsMap()
+        return map[actionId] ?: DEFAULT_SHORTCUTS[actionId] ?: ""
+    }
+
+    fun setShortcutKey(actionId: String, keyChar: String) {
+        val clean = keyChar.trim().uppercase().take(1)
+        if (clean.isBlank()) return
+        val map = parseShortcutsMap().toMutableMap()
+        map[actionId] = clean
+        val obj = org.json.JSONObject()
+        map.forEach { (k, v) -> obj.put(k, v) }
+        customShortcutsJson = obj.toString()
+        prefs.edit().putString("custom_shortcuts_json", customShortcutsJson).apply()
+    }
+
+    fun resetShortcuts() {
+        customShortcutsJson = ""
+        prefs.edit().remove("custom_shortcuts_json").apply()
+    }
+
+    private fun parseShortcutsMap(): Map<String, String> {
+        if (customShortcutsJson.isBlank()) return emptyMap()
+        return runCatching {
+            val obj = org.json.JSONObject(customShortcutsJson)
+            buildMap {
+                obj.keys().forEach { k -> put(k, obj.optString(k)) }
+            }
+        }.getOrDefault(emptyMap())
+    }
 
     val activeSearchTemplate: String
         get() = if (searchEnginePreset == SearchEnginePreset.CUSTOM) {
@@ -207,6 +239,7 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
             .putString("last_sync_label", lastSyncLabel)
             .putBoolean("require_biometric_vault", requireBiometricForVault)
             .putInt("scheduled_sync_hours", scheduledSyncHours)
+            .putString("custom_shortcuts_json", customShortcutsJson)
             .apply()
 
         applyToRuntime(runtime)
@@ -330,6 +363,28 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     }
 
     companion object {
+        val DEFAULT_SHORTCUTS = linkedMapOf(
+            "new_tab" to "T",
+            "close_tab" to "W",
+            "command_palette" to "K",
+            "focus_address" to "L",
+            "toggle_sidebar" to "B",
+            "toggle_split" to "\\",
+            "bookmark" to "D",
+            "find" to "F"
+        )
+
+        val SHORTCUT_LABELS = mapOf(
+            "new_tab" to "New Tab",
+            "close_tab" to "Close Tab",
+            "command_palette" to "Command Palette",
+            "focus_address" to "Focus Address Bar",
+            "toggle_sidebar" to "Toggle Sidebar",
+            "toggle_split" to "Toggle Split View",
+            "bookmark" to "Bookmark Page",
+            "find" to "Find in Page"
+        )
+
         inline fun <reified T : Enum<T>> enumValueOfOrDefault(name: String?, default: T): T {
             if (name.isNullOrBlank()) return default
             return runCatching { enumValueOf<T>(name) }.getOrDefault(default)

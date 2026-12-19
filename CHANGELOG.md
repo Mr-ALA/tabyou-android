@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.3.6] - 2026-12-19
+### Added
+- **Keyboard Shortcut Customizer:** View and remap all `Ctrl+<Key>` desktop shortcuts directly inside **Settings → Performance**.
+- **Split-View Compare Scroll Sync:** Toggle **Compare Scroll Sync** from the 2-pane Split View menu to scroll both pages together side-by-side.
+
 ## [0.3.5] - 2026-12-19
 ### Added
 - **Offline Reading List:** Save any webpage as a local HTML snapshot (`⋮ → Save for Offline Reading` or Command Palette) and read it offline from the **Reading** tab in the Bookmarks sidebar panel.

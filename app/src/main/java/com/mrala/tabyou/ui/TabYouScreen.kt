@@ -539,6 +539,18 @@ private fun TabYouBrowserContent(
             .then(if (state.isFocusMode) Modifier else Modifier.systemBarsPadding())
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.isCtrlPressed) {
+                    val pressedChar = when (event.key) {
+                        Key.Backslash -> "\\"
+                        else -> event.key.keyCode.toInt().let { code ->
+                            android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code).unicodeChar
+                                .takeIf { it > 0 }?.toChar()?.uppercase()
+                        }
+                    }
+                    fun matchesAction(actionId: String): Boolean {
+                        val expected = state.settings?.getShortcutKey(actionId)
+                            ?: com.mrala.tabyou.BrowserSettingsState.DEFAULT_SHORTCUTS[actionId]
+                        return pressedChar != null && pressedChar == expected
+                    }
                     when {
                         event.isShiftPressed && event.key == Key.I -> {
                             state.toggleConsoleCurrentTab()
@@ -548,7 +560,11 @@ private fun TabYouBrowserContent(
                             state.reopenLastClosedTab()
                             true
                         }
-                        event.key == Key.T -> {
+                        event.isShiftPressed && event.key == Key.F -> {
+                            state.isFocusMode = !state.isFocusMode
+                            true
+                        }
+                        matchesAction("new_tab") -> {
                             state.openNewTab()
                             true
                         }
@@ -556,36 +572,32 @@ private fun TabYouBrowserContent(
                             WebAppShortcutHelper.openNewTabYouWindow(ctx)
                             true
                         }
-                        event.key == Key.W -> {
+                        matchesAction("close_tab") -> {
                             state.focusedTab?.let { state.closeTab(it.id) }
                             true
                         }
-                        event.key == Key.K -> {
+                        matchesAction("command_palette") -> {
                             state.isCommandPaletteOpen = !state.isCommandPaletteOpen
                             true
                         }
-                        event.key == Key.L -> {
+                        matchesAction("focus_address") -> {
                             state.requestAddressFocus()
                             true
                         }
-                        event.key == Key.B -> {
+                        matchesAction("toggle_sidebar") -> {
                             state.isSidebarVisible = !state.isSidebarVisible
                             true
                         }
-                        event.key == Key.Backslash -> {
+                        matchesAction("toggle_split") -> {
                             state.toggleSplitView()
                             true
                         }
-                        event.key == Key.D -> {
+                        matchesAction("bookmark") -> {
                             state.toggleBookmarkCurrent()
                             true
                         }
-                        event.key == Key.F -> {
-                            if (event.isShiftPressed) {
-                                state.isFocusMode = !state.isFocusMode
-                            } else {
-                                isFindBarOpen = true
-                            }
+                        matchesAction("find") -> {
+                            isFindBarOpen = !isFindBarOpen
                             true
                         }
                         event.key == Key.R -> {
@@ -703,6 +715,8 @@ private fun TabYouBrowserContent(
                     onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
                     splitLayoutMode = state.splitLayoutMode,
                     onSelectSplitLayoutMode = { mode -> state.setSplitLayoutMode(mode) },
+                    isCompareScrollSync = state.isCompareScrollSync,
+                    onToggleCompareScrollSync = { state.isCompareScrollSync = !state.isCompareScrollSync },
                     onClickExtensionAction = { extId, fallbackAction ->
                         extManager?.triggerExtensionAction(extId, focusedTab?.session, fallbackAction)
                     },
@@ -887,37 +901,60 @@ private fun TabYouBrowserContent(
 
                 when {
                     state.paneCount == 2 && p0 != null && p1 != null -> {
-                        if (state.splitLayoutMode == SplitLayoutMode.TOP_BOTTOM) {
-                            Column(modifier = Modifier.fillMaxSize()) {
-                                PaneHost(
-                                    p0, 0,
-                                    Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxWidth(),
-                                    splitMode = true
-                                )
-                                VerticalSplitDivider(totalHeightPx) { delta ->
-                                    state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            if (state.splitLayoutMode == SplitLayoutMode.TOP_BOTTOM) {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    PaneHost(
+                                        p0, 0,
+                                        Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxWidth(),
+                                        splitMode = true
+                                    )
+                                    VerticalSplitDivider(totalHeightPx) { delta ->
+                                        state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                                    }
+                                    PaneHost(
+                                        p1, 1,
+                                        Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxWidth(),
+                                        splitMode = true
+                                    )
                                 }
-                                PaneHost(
-                                    p1, 1,
-                                    Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxWidth(),
-                                    splitMode = true
-                                )
+                            } else {
+                                Row(modifier = Modifier.fillMaxSize()) {
+                                    PaneHost(
+                                        p0, 0,
+                                        Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxHeight(),
+                                        splitMode = true
+                                    )
+                                    SplitDivider(totalWidthPx) { delta ->
+                                        state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                                    }
+                                    PaneHost(
+                                        p1, 1,
+                                        Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxHeight(),
+                                        splitMode = true
+                                    )
+                                }
                             }
-                        } else {
-                            Row(modifier = Modifier.fillMaxSize()) {
-                                PaneHost(
-                                    p0, 0,
-                                    Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxHeight(),
-                                    splitMode = true
-                                )
-                                SplitDivider(totalWidthPx) { delta ->
-                                    state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                            if (state.isCompareScrollSync) {
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 12.dp)
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(c.bgSidebar.copy(alpha = 0.94f))
+                                        .border(1.dp, c.accent, RoundedCornerShape(20.dp))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text("Compare Sync", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    TextButton(onClick = { state.scrollSplitCompare(-320) }) {
+                                        Text("▲ Up", color = c.textPrimary, fontSize = 11.sp)
+                                    }
+                                    TextButton(onClick = { state.scrollSplitCompare(320) }) {
+                                        Text("▼ Down", color = c.textPrimary, fontSize = 11.sp)
+                                    }
                                 }
-                                PaneHost(
-                                    p1, 1,
-                                    Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxHeight(),
-                                    splitMode = true
-                                )
                             }
                         }
                     }
@@ -2172,6 +2209,8 @@ private fun TopCommandBar(
     onSelectPaneCount: (Int) -> Unit,
     splitLayoutMode: SplitLayoutMode,
     onSelectSplitLayoutMode: (SplitLayoutMode) -> Unit,
+    isCompareScrollSync: Boolean,
+    onToggleCompareScrollSync: () -> Unit,
     onClickExtensionAction: (String, org.mozilla.geckoview.WebExtension.Action) -> Unit,
     onOpenExtensions: () -> Unit,
     onRequestDefaultBrowser: () -> Unit,
@@ -2477,6 +2516,23 @@ private fun TopCommandBar(
                         onClick = {
                             splitMenuExpanded = false
                             onSelectPaneCount(count)
+                        }
+                    )
+                }
+                if (paneCount == 2) {
+                    HorizontalDivider(color = c.divider)
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Compare Scroll Sync: ${if (isCompareScrollSync) "ON" else "OFF"}",
+                                color = if (isCompareScrollSync) c.accent else c.textPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = if (isCompareScrollSync) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        onClick = {
+                            splitMenuExpanded = false
+                            onToggleCompareScrollSync()
                         }
                     )
                 }
