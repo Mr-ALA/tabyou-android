@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.2.5] - 2026-12-19
+### Added
+- **Site Favicon Icons for PWA Shortcuts:** Pinned standalone Web App shortcuts now fetch and embed the site's actual high-res favicon on the home screen (falling back cleanly to the TabYou icon if offline).
+- **`v0.2.x` Stabilization & Unit Tests:** Added unit test coverage for `.user.js` metadata parsing, download size formatting, split layout modes, and login save/update classification.
+
 ## [0.2.4] - 2026-12-19
 ### Added
 - **Smart Save & Password Update Prompt (TabYou Vault):** Automatically prompts to save new usernames/passwords directly into TabYou's hardware-backed Keystore Vault, auto-detects password updates on existing saved accounts (**Update Saved Password in TabYou?**), lets you edit the username before saving, and skips redundant prompts when already saved.

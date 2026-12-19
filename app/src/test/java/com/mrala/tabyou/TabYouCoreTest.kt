@@ -188,4 +188,34 @@ class TabYouCoreTest {
         assertEquals("Research", ws.name)
         assertEquals(0xFF34D399, ws.colorHex)
     }
+
+    @Test
+    fun userScriptMetadataParserExtractsNameAndMatch() {
+        assertTrue(UserScriptMetadataParser.isUserScriptUrl("https://greasyfork.org/scripts/123/code/test.user.js?v=1"))
+        assertFalse(UserScriptMetadataParser.isUserScriptUrl("https://example.com/app.js"))
+
+        val script = """
+            // ==UserScript==
+            // @name         Dark GitHub Tweaks
+            // @match        https://github.com/*
+            // ==/UserScript==
+            console.log('ok');
+        """.trimIndent()
+        val parsed = UserScriptMetadataParser.parse("https://example.com/dark.user.js", script)
+        assertEquals("Dark GitHub Tweaks", parsed.name)
+        assertEquals("github.com", parsed.hostPattern)
+    }
+
+    @Test
+    fun downloadSizeFormattingAndSplitLayoutModesWork() {
+        assertEquals("", DownloadManagerHelper.formatSize(0L))
+        assertEquals("512 B", DownloadManagerHelper.formatSize(512L))
+        assertEquals("24 KB", DownloadManagerHelper.formatSize(24_576L))
+
+        val unit = SplitUnit(initialTabIds = listOf("a", "b"))
+        assertEquals(SplitLayoutMode.SIDE_BY_SIDE, unit.layoutMode)
+        unit.layoutMode = SplitLayoutMode.TOP_BOTTOM
+        assertEquals(SplitLayoutMode.TOP_BOTTOM, unit.layoutMode)
+        assertEquals(3, LoginSaveAction.entries.size)
+    }
 }
