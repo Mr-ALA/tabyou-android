@@ -41,6 +41,18 @@ data class ContextMenuData(
     val title: String?
 )
 
+data class PendingLoginSelectPrompt(
+    val options: List<Autocomplete.LoginSelectOption>,
+    val prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>,
+    val result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>
+)
+
+data class PendingLoginSavePrompt(
+    val options: List<Autocomplete.LoginSaveOption>,
+    val prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>,
+    val result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>
+)
+
 data class OmniboxSuggestion(
     val title: String,
     val subtitle: String,
@@ -158,6 +170,8 @@ class TabYouState(
     var isUserScriptsDialogOpen by mutableStateOf(false)
     var isSettingsDialogOpen by mutableStateOf(false)
     var pendingContextMenu by mutableStateOf<ContextMenuData?>(null)
+    var pendingLoginSelectPrompt by mutableStateOf<PendingLoginSelectPrompt?>(null)
+    var pendingLoginSavePrompt by mutableStateOf<PendingLoginSavePrompt?>(null)
     var isFullscreenVideo by mutableStateOf(false)
     var isFocusMode by mutableStateOf(false)
     var maximizedSplitPaneIndex by mutableStateOf<Int?>(null)
@@ -525,24 +539,22 @@ class TabYouState(
                 session: GeckoSession,
                 prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>
             ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
-                val first = prompt.options.firstOrNull()
-                return if (first != null) {
-                    GeckoResult.fromValue(prompt.confirm(first))
-                } else {
-                    GeckoResult.fromValue(prompt.dismiss())
-                }
+                val opts = prompt.options.toList()
+                if (opts.isEmpty()) return GeckoResult.fromValue(prompt.dismiss())
+                val res = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                pendingLoginSelectPrompt = PendingLoginSelectPrompt(opts, prompt, res)
+                return res
             }
 
             override fun onLoginSave(
                 session: GeckoSession,
                 prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>
             ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
-                val first = prompt.options.firstOrNull()
-                return if (first != null) {
-                    GeckoResult.fromValue(prompt.confirm(first))
-                } else {
-                    GeckoResult.fromValue(prompt.dismiss())
-                }
+                val opts = prompt.options.toList()
+                if (opts.isEmpty()) return GeckoResult.fromValue(prompt.dismiss())
+                val res = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                pendingLoginSavePrompt = PendingLoginSavePrompt(opts, prompt, res)
+                return res
             }
         }
 

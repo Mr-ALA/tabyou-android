@@ -326,6 +326,91 @@ private fun TabYouBrowserContent(
         )
     }
 
+    state.pendingLoginSelectPrompt?.let { loginPrompt ->
+        AlertDialog(
+            onDismissRequest = {
+                state.pendingLoginSelectPrompt = null
+                loginPrompt.result.complete(loginPrompt.prompt.dismiss())
+            },
+            containerColor = c.bgSidebar,
+            title = { Text("Autofill Saved Login?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Choose an account to fill on this page:", color = c.textSecondary, fontSize = 12.sp)
+                    loginPrompt.options.forEach { opt ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(c.bgSurface)
+                                .clickable {
+                                    state.pendingLoginSelectPrompt = null
+                                    loginPrompt.result.complete(loginPrompt.prompt.confirm(opt))
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Lock, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(opt.value.username.ifBlank { "(No username)" }, color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(opt.value.origin, color = c.textMuted, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = {
+                    state.pendingLoginSelectPrompt = null
+                    loginPrompt.result.complete(loginPrompt.prompt.dismiss())
+                }) {
+                    Text("Not Now", color = c.textSecondary)
+                }
+            }
+        )
+    }
+
+    state.pendingLoginSavePrompt?.let { savePrompt ->
+        val entry = savePrompt.options.firstOrNull()?.value
+        AlertDialog(
+            onDismissRequest = {
+                state.pendingLoginSavePrompt = null
+                savePrompt.result.complete(savePrompt.prompt.dismiss())
+            },
+            containerColor = c.bgSidebar,
+            title = { Text("Save Login to Keystore Vault?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Site: ${entry?.origin.orEmpty()}", color = c.textSecondary, fontSize = 12.sp)
+                    Text("Username: ${entry?.username.orEmpty()}", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val opt = savePrompt.options.firstOrNull()
+                    state.pendingLoginSavePrompt = null
+                    if (opt != null) {
+                        savePrompt.result.complete(savePrompt.prompt.confirm(opt))
+                    } else {
+                        savePrompt.result.complete(savePrompt.prompt.dismiss())
+                    }
+                }) {
+                    Text("Save", color = c.accent)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    state.pendingLoginSavePrompt = null
+                    savePrompt.result.complete(savePrompt.prompt.dismiss())
+                }) {
+                    Text("Not Now", color = c.textSecondary)
+                }
+            }
+        )
+    }
+
     val sidebarOnRight = state.settings?.sidebarOnRight == true
     val bottomAddressBar = state.settings?.bottomAddressBar == true
     val showHomeButton = state.settings?.showHomeButton != false

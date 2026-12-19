@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.1.12] - 2026-12-19
+### Fixed
+- **Interactive Autofill & Save Prompts:** Replaced automatic `onLoginSelect` / `onLoginSave` confirmation with explicit **Autofill Saved Login?** and **Save Login to Keystore Vault?** dialogs so you choose which account to fill (or dismiss) instead of forcing a fill without asking.
+
 ## [0.1.11] - 2026-12-19
 ### Fixed & Added
 - **In-Page Console (Eruda) Init Fix:** Attached `MessageDelegate` to already-open tabs when `ensureBuiltIn` finishes so the first tab's In-Page Console works immediately.
