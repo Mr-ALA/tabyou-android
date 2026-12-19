@@ -1,11 +1,13 @@
 package com.mrala.tabyou
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +22,10 @@ data class DownloadEntry(
     val fileName: String,
     val url: String,
     val destinationLabel: String,
-    val status: String
+    val status: String,
+    val mimeType: String = "application/octet-stream",
+    val bytesWritten: Long = 0L,
+    val localUri: String? = null
 )
 
 /**
@@ -60,11 +65,14 @@ class DownloadManagerHelper(
             fileName = fileName,
             url = sourceUrl,
             destinationLabel = if (downloadFolderUri != null) "SAF Folder" else "App Downloads",
-            status = "Downloading…"
+            status = "Downloading…",
+            mimeType = mimeType
         )
         downloads.add(0, entry)
 
         CoroutineScope(Dispatchers.IO).launch {
+            var writtenBytes = 0L
+            var savedUri: String? = null
             val resultStatus = runCatching {
                 val safUriStr = downloadFolderUri
                 if (safUriStr != null) {
@@ -73,13 +81,18 @@ class DownloadManagerHelper(
                     val doc = tree.createFile(mimeType, fileName)
                         ?: error("Could not create SAF file")
                     context.contentResolver.openOutputStream(doc.uri)?.use { out ->
-                        input.copyTo(out)
+                        writtenBytes = input.copyTo(out)
                     } ?: error("Cannot open SAF output stream")
+                    savedUri = doc.uri.toString()
                 } else {
                     val dir = File(context.getExternalFilesDir(null), "Downloads").apply { mkdirs() }
-                    File(dir, fileName).outputStream().use { out ->
-                        input.copyTo(out)
+                    val outFile = File(dir, fileName)
+                    outFile.outputStream().use { out ->
+                        writtenBytes = input.copyTo(out)
                     }
+                    savedUri = runCatching {
+                        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile).toString()
+                    }.getOrNull()
                 }
                 "Completed"
             }.getOrElse { err ->
@@ -88,9 +101,25 @@ class DownloadManagerHelper(
 
             val idx = downloads.indexOfFirst { it.id == id }
             if (idx >= 0) {
-                downloads[idx] = downloads[idx].copy(status = resultStatus)
+                downloads[idx] = downloads[idx].copy(
+                    status = resultStatus,
+                    bytesWritten = writtenBytes,
+                    localUri = savedUri
+                )
             }
         }
+    }
+
+    fun openDownload(entry: DownloadEntry): Boolean {
+        val uriStr = entry.localUri ?: return false
+        return runCatching {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(Uri.parse(uriStr), entry.mimeType.ifBlank { "*/*" })
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
     }
 
     fun clearCompleted() {
@@ -98,6 +127,15 @@ class DownloadManagerHelper(
     }
 
     companion object {
+        fun formatSize(bytes: Long): String {
+            if (bytes <= 0L) return ""
+            return when {
+                bytes < 1024L -> "$bytes B"
+                bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
+                else -> String.format("%.1f MB", bytes / (1024f * 1024f))
+            }
+        }
+
         fun extractFileName(url: String, contentDisposition: String?): String {
             if (!contentDisposition.isNullOrBlank()) {
                 val match = Regex("""filename="?([^";]+)"?""", RegexOption.IGNORE_CASE)

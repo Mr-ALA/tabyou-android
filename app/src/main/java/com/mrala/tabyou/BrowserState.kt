@@ -1077,6 +1077,25 @@ class TabYouState(
         extensionManager?.injectUserCodeForTab(tab.id, css, "")
     }
 
+    val screenshotCapturers = mutableMapOf<String, ((android.graphics.Bitmap?) -> Unit) -> Unit>()
+
+    fun captureCurrentTabScreenshot() {
+        val tab = focusedTab ?: return
+        val capturer = screenshotCapturers[tab.id] ?: return
+        val safeTitle = tab.title.replace(Regex("[^a-zA-Z0-9._-]+"), "_").trim('_').ifBlank { "tabyou" }
+        val fileName = "${safeTitle.take(40)}_${System.currentTimeMillis() % 100000}.png"
+        capturer { bitmap ->
+            if (bitmap != null) {
+                val baos = java.io.ByteArrayOutputStream()
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, baos)
+                val bais = java.io.ByteArrayInputStream(baos.toByteArray())
+                downloadManager?.saveInputStream(fileName, "image/png", tab.url, bais)
+                activeSidebarPanel = SidebarPanel.DOWNLOADS
+                isSidebarVisible = true
+            }
+        }
+    }
+
     fun saveCurrentPageAsPdf() {
         val tab = focusedTab ?: return
         val session = tab.session ?: return

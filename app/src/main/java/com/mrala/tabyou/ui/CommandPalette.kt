@@ -182,6 +182,10 @@ fun CommandPaletteDialog(
                     state.saveCurrentPageAsPdf()
                     onDismiss()
                 },
+                PaletteEntry("act-screenshot", "Capture Viewport Screenshot", "Save visible page as PNG to Downloads/SAF", "Action", Icons.Default.Public) {
+                    state.captureCurrentTabScreenshot()
+                    onDismiss()
+                },
                 PaletteEntry("act-bookmark", "Bookmark Current Page", "Save or remove bookmark (Ctrl+D)", "Action", Icons.Default.Bookmark) {
                     state.toggleBookmarkCurrent()
                     onDismiss()

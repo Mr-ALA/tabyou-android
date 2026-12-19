@@ -134,6 +134,7 @@ import com.mrala.tabyou.AppThemeMode
 import com.mrala.tabyou.AppUpdater
 import com.mrala.tabyou.BuildConfig
 import com.mrala.tabyou.ContextMenuData
+import com.mrala.tabyou.DownloadManagerHelper
 import com.mrala.tabyou.FaviconCache
 import com.mrala.tabyou.SidebarCollapseMode
 import com.mrala.tabyou.SidebarPanel
@@ -610,6 +611,7 @@ private fun TabYouBrowserContent(
                     onToggleReader = { state.toggleReaderCurrentTab() },
                     onApplyReaderStyle = { theme, px -> state.applyReaderStyle(theme, px) },
                     onSaveAsPdf = { state.saveCurrentPageAsPdf() },
+                    onCaptureScreenshot = { state.captureCurrentTabScreenshot() },
                     onAddToHomeScreen = {
                         focusedTab?.let { t ->
                             WebAppShortcutHelper.pinSiteToHomeScreen(ctx, t.title, t.url)
@@ -1487,11 +1489,26 @@ private fun VerticalTabSidebar(
                         }
                     } else {
                         items(downloads, key = { it.id }) { dl ->
+                            val isCompleted = dl.status == "Completed"
+                            val isFailed = dl.status.startsWith("Failed")
+                            val sizeLabel = DownloadManagerHelper.formatSize(dl.bytesWritten)
+                            val metaText = buildString {
+                                append(dl.destinationLabel)
+                                if (sizeLabel.isNotEmpty()) append(" · $sizeLabel")
+                                append(" · ${dl.status}")
+                            }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(c.bgSurface)
+                                    .then(
+                                        if (isCompleted && dl.localUri != null) {
+                                            Modifier.clickable { state.downloadManager?.openDownload(dl) }
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                                     .padding(horizontal = 10.dp, vertical = 8.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1499,7 +1516,30 @@ private fun VerticalTabSidebar(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(dl.fileName, color = c.textPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("${dl.destinationLabel} · ${dl.status}", color = c.textSecondary, fontSize = 10.sp, maxLines = 1)
+                                        Text(metaText, color = c.textSecondary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    if (isCompleted && dl.localUri != null) {
+                                        Text(
+                                            text = "Open",
+                                            color = c.accent,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .clickable { state.downloadManager?.openDownload(dl) }
+                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    } else if (isFailed) {
+                                        Text(
+                                            text = "Retry",
+                                            color = c.accent,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .clickable { state.openNewTab(dl.url, makePrimary = true) }
+                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
                                     }
                                 }
                                 if (dl.status.startsWith("Downloading")) {
@@ -1943,6 +1983,7 @@ private fun TopCommandBar(
     onToggleReader: () -> Unit,
     onApplyReaderStyle: (String, Int) -> Unit,
     onSaveAsPdf: () -> Unit,
+    onCaptureScreenshot: () -> Unit,
     onAddToHomeScreen: () -> Unit,
     onSetPlaybackSpeed: (Float) -> Unit,
     onSetVolumeBoost: (Int) -> Unit,
@@ -2321,6 +2362,14 @@ private fun TopCommandBar(
                     onClick = {
                         moreMenuExpanded = false
                         onSaveAsPdf()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Screenshot Viewport (PNG)", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onCaptureScreenshot()
                     }
                 )
                 DropdownMenuItem(
@@ -2733,6 +2782,12 @@ private fun GeckoPane(
                     update = { geckoView ->
                         if (geckoView.session !== session) {
                             geckoView.setSession(session)
+                        }
+                        state.screenshotCapturers[tab.id] = { cb ->
+                            geckoView.capturePixels().accept(
+                                { bmp -> cb(bmp) },
+                                { _ -> cb(null) }
+                            )
                         }
                     },
                     modifier = Modifier.fillMaxSize()

@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.2.2] - 2026-12-19
+### Added
+- **Viewport Screenshot Capture:** Added **Screenshot Viewport** to the `⋮` menu and Command Palette (`Ctrl+K`) to capture the active `GeckoView` viewport as a `.png` directly into your Downloads / SAF folder.
+- **Downloads Manager v2:** Tracks downloaded file sizes (`KB` / `MB`), enables **Tap to Open** on completed downloads via `FileProvider` / SAF URI, and adds **Retry** on failed downloads.
+
 ## [0.2.1] - 2026-12-19
 ### Added
 - **Split Layout Presets:** Added **Side-by-Side** and **Top / Bottom** 2-pane split layouts selectable from the Split View toolbar menu.
