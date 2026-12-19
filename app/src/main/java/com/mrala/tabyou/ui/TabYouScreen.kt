@@ -13,6 +13,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -136,6 +137,7 @@ import com.mrala.tabyou.ContextMenuData
 import com.mrala.tabyou.FaviconCache
 import com.mrala.tabyou.SidebarCollapseMode
 import com.mrala.tabyou.SidebarPanel
+import com.mrala.tabyou.SplitLayoutMode
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.TabletGuard
@@ -618,6 +620,8 @@ private fun TabYouBrowserContent(
                     onOpenUserScripts = { state.isUserScriptsDialogOpen = true },
                     onToggleConsole = { state.toggleConsoleCurrentTab() },
                     onSelectPaneCount = { count -> state.setSplitPaneCount(count) },
+                    splitLayoutMode = state.splitLayoutMode,
+                    onSelectSplitLayoutMode = { mode -> state.setSplitLayoutMode(mode) },
                     onClickExtensionAction = { extId, fallbackAction ->
                         extManager?.triggerExtensionAction(extId, focusedTab?.session, fallbackAction)
                     },
@@ -754,6 +758,7 @@ private fun TabYouBrowserContent(
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val totalWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
+                val totalHeightPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
                 val p0 = state.getPaneTab(0)
                 val p1 = state.getPaneTab(1)
                 val p2 = state.getPaneTab(2)
@@ -798,20 +803,38 @@ private fun TabYouBrowserContent(
 
                 when {
                     state.paneCount == 2 && p0 != null && p1 != null -> {
-                        Row(modifier = Modifier.fillMaxSize()) {
-                            PaneHost(
-                                p0, 0,
-                                Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxHeight(),
-                                splitMode = true
-                            )
-                            SplitDivider(totalWidthPx) { delta ->
-                                state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                        if (state.splitLayoutMode == SplitLayoutMode.TOP_BOTTOM) {
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                PaneHost(
+                                    p0, 0,
+                                    Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxWidth(),
+                                    splitMode = true
+                                )
+                                VerticalSplitDivider(totalHeightPx) { delta ->
+                                    state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                                }
+                                PaneHost(
+                                    p1, 1,
+                                    Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxWidth(),
+                                    splitMode = true
+                                )
                             }
-                            PaneHost(
-                                p1, 1,
-                                Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxHeight(),
-                                splitMode = true
-                            )
+                        } else {
+                            Row(modifier = Modifier.fillMaxSize()) {
+                                PaneHost(
+                                    p0, 0,
+                                    Modifier.weight(state.splitRatio.coerceIn(0.2f, 0.8f)).fillMaxHeight(),
+                                    splitMode = true
+                                )
+                                SplitDivider(totalWidthPx) { delta ->
+                                    state.splitRatio = (state.splitRatio + delta).coerceIn(0.2f, 0.8f)
+                                }
+                                PaneHost(
+                                    p1, 1,
+                                    Modifier.weight((1f - state.splitRatio).coerceIn(0.2f, 0.8f)).fillMaxHeight(),
+                                    splitMode = true
+                                )
+                            }
                         }
                     }
 
@@ -1046,11 +1069,55 @@ private fun VerticalTabSidebar(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+
+                var tabSearchQuery by remember { mutableStateOf("") }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(c.bgSurface)
+                        .border(1.dp, c.divider, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = c.textMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (tabSearchQuery.isEmpty()) {
+                            Text("Filter tabs…", color = c.textMuted, fontSize = 12.sp)
+                        }
+                        BasicTextField(
+                            value = tabSearchQuery,
+                            onValueChange = { tabSearchQuery = it },
+                            singleLine = true,
+                            textStyle = TextStyle(color = c.textPrimary, fontSize = 12.sp),
+                            cursorBrush = SolidColor(c.accent),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if (tabSearchQuery.isNotEmpty()) {
+                        IconButton(onClick = { tabSearchQuery = "" }, modifier = Modifier.size(20.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "Clear filter", tint = c.textMuted, modifier = Modifier.size(13.dp))
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val qLower = tabSearchQuery.trim().lowercase()
+                fun matchesTabQuery(t: TabEntry): Boolean =
+                    qLower.isEmpty() || t.title.lowercase().contains(qLower) || t.url.lowercase().contains(qLower)
 
                 val splitMemberIds = state.splitUnits.flatMap { it.tabIds }.toSet()
-                val pinnedTabs = state.tabs.filter { it.isPinned && it.id !in splitMemberIds }
-                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null && it.id !in splitMemberIds }
+                val pinnedTabs = state.tabs.filter { it.isPinned && it.id !in splitMemberIds && matchesTabQuery(it) }
+                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null && it.id !in splitMemberIds && matchesTabQuery(it) }
 
                 val tabBounds = remember { mutableStateMapOf<String, Rect>() }
                 val groupBounds = remember { mutableStateMapOf<String, Rect>() }
@@ -1142,7 +1209,7 @@ private fun VerticalTabSidebar(
                     }
 
                     state.groups.forEach { group ->
-                        val groupTabs = state.tabs.filter { !it.isPinned && it.groupId == group.id && it.id !in splitMemberIds }
+                        val groupTabs = state.tabs.filter { !it.isPinned && it.groupId == group.id && it.id !in splitMemberIds && matchesTabQuery(it) }
                         item(key = "grp-${group.id}") {
                             var groupMenuExpanded by remember { mutableStateOf(false) }
                             var renameDialogOpen by remember { mutableStateOf(false) }
@@ -1882,6 +1949,8 @@ private fun TopCommandBar(
     onOpenUserScripts: () -> Unit,
     onToggleConsole: () -> Unit,
     onSelectPaneCount: (Int) -> Unit,
+    splitLayoutMode: SplitLayoutMode,
+    onSelectSplitLayoutMode: (SplitLayoutMode) -> Unit,
     onClickExtensionAction: (String, org.mozilla.geckoview.WebExtension.Action) -> Unit,
     onOpenExtensions: () -> Unit,
     onRequestDefaultBrowser: () -> Unit,
@@ -2101,9 +2170,53 @@ private fun TopCommandBar(
                 onDismissRequest = { splitMenuExpanded = false },
                 containerColor = c.bgSidebar
             ) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = "Single Pane",
+                            color = if (paneCount == 1) c.accent else c.textPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = if (paneCount == 1) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                    },
+                    onClick = {
+                        splitMenuExpanded = false
+                        onSelectPaneCount(1)
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        val selected = paneCount == 2 && splitLayoutMode == SplitLayoutMode.SIDE_BY_SIDE
+                        Text(
+                            text = "2 Panes (Side-by-Side)",
+                            color = if (selected) c.accent else c.textPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                    },
+                    onClick = {
+                        splitMenuExpanded = false
+                        onSelectSplitLayoutMode(SplitLayoutMode.SIDE_BY_SIDE)
+                        onSelectPaneCount(2)
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        val selected = paneCount == 2 && splitLayoutMode == SplitLayoutMode.TOP_BOTTOM
+                        Text(
+                            text = "2 Panes (Top / Bottom)",
+                            color = if (selected) c.accent else c.textPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                    },
+                    onClick = {
+                        splitMenuExpanded = false
+                        onSelectSplitLayoutMode(SplitLayoutMode.TOP_BOTTOM)
+                        onSelectPaneCount(2)
+                    }
+                )
                 listOf(
-                    1 to "Single Pane",
-                    2 to "2 Panes (Side-by-Side)",
                     3 to "3 Panes (1 + 2 Grid)",
                     4 to "4 Panes (2×2 Grid)"
                 ).forEach { (count, label) ->
@@ -2342,6 +2455,33 @@ private fun SplitDivider(
             modifier = Modifier
                 .width(3.dp)
                 .height(40.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(c.divider)
+        )
+    }
+}
+
+@Composable
+private fun VerticalSplitDivider(
+    totalHeightPx: Float,
+    onDragDelta: (Float) -> Unit
+) {
+    val c = LocalTabYouColors.current
+    Box(
+        modifier = Modifier
+            .height(8.dp)
+            .fillMaxWidth()
+            .pointerInput(totalHeightPx) {
+                detectVerticalDragGestures { _, dragAmount ->
+                    if (totalHeightPx > 0f) onDragDelta(dragAmount / totalHeightPx)
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .height(3.dp)
+                .width(40.dp)
                 .clip(RoundedCornerShape(2.dp))
                 .background(c.divider)
         )

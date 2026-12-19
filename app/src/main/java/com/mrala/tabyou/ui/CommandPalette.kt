@@ -170,6 +170,18 @@ fun CommandPaletteDialog(
                     state.toggleSplitView()
                     onDismiss()
                 },
+                PaletteEntry("act-focus", "Toggle Focus Mode", "Real full-screen mode (F11)", "Action", Icons.Default.Public) {
+                    state.isFocusMode = !state.isFocusMode
+                    onDismiss()
+                },
+                PaletteEntry("act-console", "In-Page Console (Eruda)", "Toggle DevTools console (Ctrl+Shift+I)", "Action", Icons.Default.Public) {
+                    state.toggleConsoleCurrentTab()
+                    onDismiss()
+                },
+                PaletteEntry("act-pdf", "Save Page as PDF", "Export active page to Downloads", "Action", Icons.Default.Public) {
+                    state.saveCurrentPageAsPdf()
+                    onDismiss()
+                },
                 PaletteEntry("act-bookmark", "Bookmark Current Page", "Save or remove bookmark (Ctrl+D)", "Action", Icons.Default.Bookmark) {
                     state.toggleBookmarkCurrent()
                     onDismiss()
@@ -179,6 +191,25 @@ fun CommandPaletteDialog(
                     onDismiss()
                 }
             )
+            state.extensionManager?.installedExtensions?.forEach { ext ->
+                if (ext.metaData.optionsPageUrl != null &&
+                    CommandPaletteFilter.matches(query, ext.metaData.name ?: ext.id, "Extension Options")
+                ) {
+                    add(
+                        PaletteEntry(
+                            id = "ext-${ext.id}",
+                            title = "${ext.metaData.name ?: ext.id} Options",
+                            subtitle = "Open extension settings page",
+                            badge = "Ext",
+                            icon = Icons.Default.Extension,
+                            onSelect = {
+                                state.extensionManager.openOptionsPage(ext)
+                                onDismiss()
+                            }
+                        )
+                    )
+                }
+            }
             actions.filter { CommandPaletteFilter.matches(query, it.title, it.subtitle) }.forEach { add(it) }
         }
     }

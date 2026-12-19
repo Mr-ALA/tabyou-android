@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.2.1] - 2026-12-19
+### Added
+- **Split Layout Presets:** Added **Side-by-Side** and **Top / Bottom** 2-pane split layouts selectable from the Split View toolbar menu.
+- **Instant Sidebar Tab Search:** Added a live **Filter tabs…** search box at the top of the tab rail.
+- **Command Palette v2 (`Ctrl+K`):** Added quick actions for **Focus Mode (`F11`)**, **In-Page Console**, **Save Page as PDF**, and installed **Extension Options** pages.
+
 ## [0.2.0] - 2026-12-19
 ### Added
 - **Standalone Web App (PWA) Windows (`WebAppActivity`):** Pinned home-screen Web Apps now launch in their own independent Android Recents task (`documentLaunchMode="intoExisting"`) with full Focus Mode, extensions, PiP, autofill, and hold/right-click support.

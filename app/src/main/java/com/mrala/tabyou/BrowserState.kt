@@ -69,6 +69,11 @@ class TabGroup(
     var isCollapsed by mutableStateOf(isCollapsed)
 }
 
+enum class SplitLayoutMode(val label: String) {
+    SIDE_BY_SIDE("Side-by-Side"),
+    TOP_BOTTOM("Top / Bottom")
+}
+
 /**
  * A merged multi-pane Split View unit (2-4 tabs) that behaves as a single switchable workspace item.
  */
@@ -78,6 +83,7 @@ class SplitUnit(
 ) {
     val tabIds = mutableStateListOf<String>().apply { addAll(initialTabIds) }
     var splitRatio by mutableFloatStateOf(0.5f)
+    var layoutMode by mutableStateOf(SplitLayoutMode.SIDE_BY_SIDE)
 }
 
 /**
@@ -207,6 +213,9 @@ class TabYouState(
         set(value) {
             activeSplitUnit?.splitRatio = value
         }
+
+    val splitLayoutMode: SplitLayoutMode
+        get() = activeSplitUnit?.layoutMode ?: SplitLayoutMode.SIDE_BY_SIDE
 
     val activeWorkspace: WorkspaceProfile
         get() = workspaces.firstOrNull { it.id == activeWorkspaceId } ?: workspaces.first()
@@ -1325,6 +1334,10 @@ class TabYouState(
         } else {
             setSplitPaneCount(2)
         }
+    }
+
+    fun setSplitLayoutMode(mode: SplitLayoutMode) {
+        activeSplitUnit?.layoutMode = mode
     }
 
     fun sleepInactiveTabs(timeoutMinutes: Int) {
