@@ -263,4 +263,29 @@ class TabYouCoreTest {
         assertEquals("= 100 c", OmniboxCalculator.tryEvaluate("212 f to c"))
         assertEquals(null, OmniboxCalculator.tryEvaluate("hello world"))
     }
+
+    @Test
+    fun profileVaultFileDeletionTargetsOnlySelectedProfileAndLegacyFile() {
+        val tempDir = java.nio.file.Files.createTempDirectory("tabyou_vault_test").toFile()
+        try {
+            assertEquals("passwords.ks.enc", EncryptedPasswordVault.vaultFileName("default"))
+            assertEquals("passwords_work.ks.enc", EncryptedPasswordVault.vaultFileName("work"))
+
+            val defaultVault = EncryptedPasswordVault.vaultFile(tempDir, "default").apply { writeText("def") }
+            val workVault = EncryptedPasswordVault.vaultFile(tempDir, "work").apply { writeText("work") }
+            val workLegacy = java.io.File(tempDir, "tabyou_passwords_work.enc").apply { writeText("legacy") }
+            val personalVault = EncryptedPasswordVault.vaultFile(tempDir, "personal").apply { writeText("pers") }
+
+            assertFalse(EncryptedPasswordVault.deleteVaultFiles(tempDir, "default"))
+            assertTrue(defaultVault.exists())
+
+            assertTrue(EncryptedPasswordVault.deleteVaultFiles(tempDir, "work"))
+            assertFalse(workVault.exists())
+            assertFalse(workLegacy.exists())
+            assertTrue(defaultVault.exists())
+            assertTrue(personalVault.exists())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
 }

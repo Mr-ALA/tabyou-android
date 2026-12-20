@@ -105,7 +105,7 @@ class ProfileManager(private val context: Context) {
             }
             runCatching {
                 File(context.filesDir, "profiles/$id").deleteRecursively()
-                File(context.filesDir, "tabyou_passwords_$id.enc").delete()
+                EncryptedPasswordVault.deleteVaultFiles(context.filesDir, id)
                 context.deleteSharedPreferences("tabyou_settings_$id")
             }
             saveProfiles()

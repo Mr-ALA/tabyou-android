@@ -29,15 +29,32 @@ enum class LoginSaveAction {
 class EncryptedPasswordVault(context: Context, val profileId: String = "default") : Autocomplete.StorageDelegate {
     companion object {
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
+        // Shared hardware-backed Keystore alias across profiles for backward compatibility.
+        // Profile separation at rest is enforced via per-profile vault files and ProfileManager.
         private const val KEY_ALIAS = "tabyou_password_vault_key"
         private const val GCM_TAG_BITS = 128
         private const val IV_LEN = 12
+
+        /** Single source of truth for per-profile encrypted vault filenames. */
+        fun vaultFileName(profileId: String): String =
+            if (profileId == "default") "passwords.ks.enc" else "passwords_${profileId}.ks.enc"
+
+        /** Resolves the encrypted vault file for [profileId] inside [filesDir]. */
+        fun vaultFile(filesDir: File, profileId: String): File =
+            File(filesDir, vaultFileName(profileId))
+
+        /** Deletes the encrypted vault file (and any legacy filename) for a non-default profile. */
+        fun deleteVaultFiles(filesDir: File, profileId: String): Boolean {
+            if (profileId == "default") return false
+            val current = vaultFile(filesDir, profileId)
+            val legacy = File(filesDir, "tabyou_passwords_${profileId}.enc")
+            val deletedCurrent = if (current.exists()) current.delete() else false
+            val deletedLegacy = if (legacy.exists()) legacy.delete() else false
+            return deletedCurrent || deletedLegacy
+        }
     }
 
-    private val vaultFile = File(
-        context.filesDir,
-        if (profileId == "default") "passwords.ks.enc" else "passwords_${profileId}.ks.enc"
-    )
+    private val vaultFile = vaultFile(context.filesDir, profileId)
     val entries = mutableStateListOf<SavedLoginEntry>()
 
     init {
