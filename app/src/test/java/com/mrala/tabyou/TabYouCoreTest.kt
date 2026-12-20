@@ -288,4 +288,46 @@ class TabYouCoreTest {
             tempDir.deleteRecursively()
         }
     }
+
+    @Test
+    fun syncUrlValidationEnforcesHttpsAndBlocksCredentialDowngrades() {
+        assertEquals(
+            "https://dav.example.com/tabyou",
+            VaultSyncManager.requireHttpsSyncUrl("  https://dav.example.com/tabyou  ")
+        )
+        assertEquals(
+            "https://dav.example.com/v2/tabyou-vault.enc",
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/tabyou-vault.enc", "/v2/tabyou-vault.enc")
+        )
+        assertEquals(
+            "https://cdn.example.com/tabyou-vault.enc",
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/tabyou-vault.enc", "https://cdn.example.com/tabyou-vault.enc")
+        )
+
+        val rejected = listOf(
+            "",
+            "http://dav.example.com/tabyou",
+            "ftp://dav.example.com/tabyou",
+            "https://",
+            "https://user:pass@dav.example.com/tabyou",
+            "not a url"
+        )
+        for (bad in rejected) {
+            var threw = false
+            try {
+                VaultSyncManager.requireHttpsSyncUrl(bad)
+            } catch (_: IllegalArgumentException) {
+                threw = true
+            }
+            assertTrue("Expected rejection for '$bad'", threw)
+        }
+
+        var downgradeRejected = false
+        try {
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/vault.enc", "http://evil.example.com/vault.enc")
+        } catch (_: IllegalArgumentException) {
+            downgradeRejected = true
+        }
+        assertTrue("Expected redirect downgrade to HTTP to be rejected", downgradeRejected)
+    }
 }

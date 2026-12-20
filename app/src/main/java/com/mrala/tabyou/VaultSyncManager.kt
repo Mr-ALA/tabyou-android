@@ -11,6 +11,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.nio.charset.StandardCharsets
 
@@ -23,6 +24,38 @@ class VaultSyncManager(
 ) {
     companion object {
         const val VAULT_FILENAME = "tabyou-vault.enc"
+        private const val MAX_HTTPS_REDIRECTS = 3
+
+        /**
+         * Ensures sync endpoints (WebDAV/Git) use HTTPS with a valid host and no embedded credentials.
+         */
+        fun requireHttpsSyncUrl(rawUrl: String): String {
+            val trimmed = rawUrl.trim()
+            require(trimmed.isNotEmpty()) { "Sync URL must not be empty" }
+            val uri = try {
+                URI(trimmed)
+            } catch (e: Exception) {
+                throw IllegalArgumentException("Invalid sync URL: ${e.message}")
+            }
+            require(uri.scheme.equals("https", ignoreCase = true)) {
+                "Refusing to send sync credentials over non-HTTPS URL (scheme=${uri.scheme ?: "none"})"
+            }
+            require(!uri.host.isNullOrBlank()) { "Sync URL must include a valid host" }
+            require(uri.rawUserInfo == null) {
+                "Sync URL must not embed credentials in the URL; use the dedicated credential fields"
+            }
+            return trimmed
+        }
+
+        /**
+         * Resolves a redirect target against [currentUrl] and rejects any downgrade away from HTTPS.
+         */
+        fun resolveHttpsRedirect(currentUrl: String, location: String?): String {
+            val cleanLoc = location?.trim().orEmpty()
+            require(cleanLoc.isNotEmpty()) { "Server returned redirect without a Location header" }
+            val resolved = URI(currentUrl).resolve(cleanLoc).toString()
+            return requireHttpsSyncUrl(resolved)
+        }
     }
 
     fun exportSnapshotJson(state: TabYouState): String {
@@ -288,44 +321,75 @@ class VaultSyncManager(
         state: TabYouState
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val targetUrl = baseUrl.trimEnd('/') + "/" + VAULT_FILENAME
+            val safeBaseUrl = requireHttpsSyncUrl(baseUrl)
+            val targetUrl = safeBaseUrl.trimEnd('/') + "/" + VAULT_FILENAME
             val authHeader = "Basic " + Base64.encodeToString(
                 "$username:$password".toByteArray(StandardCharsets.UTF_8),
                 Base64.NO_WRAP
             )
 
-            // 1. Pull remote vault if present
-            val getConn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                setRequestProperty("Authorization", authHeader)
-                connectTimeout = 15000
-                readTimeout = 15000
-            }
-            if (getConn.responseCode in 200..299) {
-                val remoteBytes = getConn.inputStream.use { it.readBytes() }
-                val remoteJson = String(VaultCrypto.decrypt(remoteBytes, passphrase), StandardCharsets.UTF_8)
-                withContext(Dispatchers.Main) {
-                    mergeSnapshotJson(state, remoteJson)
+            // 1. Pull remote vault if present (HTTPS-only, manual redirect validation)
+            var getUrl = targetUrl
+            var getRedirects = 0
+            var getConn: HttpURLConnection
+            while (true) {
+                getConn = (URL(getUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    instanceFollowRedirects = false
+                    setRequestProperty("Authorization", authHeader)
+                    connectTimeout = 15000
+                    readTimeout = 15000
                 }
+                val code = getConn.responseCode
+                if (code in setOf(301, 302, 303, 307, 308)) {
+                    val location = getConn.getHeaderField("Location")
+                    getConn.disconnect()
+                    require(++getRedirects <= MAX_HTTPS_REDIRECTS) { "Too many WebDAV redirects" }
+                    getUrl = resolveHttpsRedirect(getUrl, location)
+                    continue
+                }
+                if (code in 200..299) {
+                    val remoteBytes = getConn.inputStream.use { it.readBytes() }
+                    val remoteJson = String(VaultCrypto.decrypt(remoteBytes, passphrase), StandardCharsets.UTF_8)
+                    withContext(Dispatchers.Main) {
+                        mergeSnapshotJson(state, remoteJson)
+                    }
+                }
+                getConn.disconnect()
+                break
             }
-            getConn.disconnect()
 
-            // 2. Push merged encrypted vault
+            // 2. Push merged encrypted vault (HTTPS-only, reject cross-scheme redirects)
             val mergedBytes = VaultCrypto.encrypt(
                 exportSnapshotJson(state).toByteArray(StandardCharsets.UTF_8),
                 passphrase
             )
-            val putConn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "PUT"
-                doOutput = true
-                setRequestProperty("Authorization", authHeader)
-                setRequestProperty("Content-Type", "application/octet-stream")
-                connectTimeout = 15000
-                readTimeout = 15000
+            var putUrl = targetUrl
+            var putRedirects = 0
+            val putCode: Int
+            while (true) {
+                val putConn = (URL(putUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "PUT"
+                    instanceFollowRedirects = false
+                    doOutput = true
+                    setRequestProperty("Authorization", authHeader)
+                    setRequestProperty("Content-Type", "application/octet-stream")
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                }
+                putConn.outputStream.use { it.write(mergedBytes) }
+                val code = putConn.responseCode
+                if (code in setOf(301, 302, 303, 307, 308)) {
+                    val location = putConn.getHeaderField("Location")
+                    putConn.disconnect()
+                    require(++putRedirects <= MAX_HTTPS_REDIRECTS) { "Too many WebDAV redirects" }
+                    putUrl = resolveHttpsRedirect(putUrl, location)
+                    continue
+                }
+                putCode = code
+                putConn.disconnect()
+                break
             }
-            putConn.outputStream.use { it.write(mergedBytes) }
-            val putCode = putConn.responseCode
-            putConn.disconnect()
             require(putCode in 200..299) { "WebDAV PUT failed with HTTP $putCode" }
             "WebDAV sync complete (${mergedBytes.size} bytes)"
         }
@@ -338,17 +402,20 @@ class VaultSyncManager(
         state: TabYouState
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
+            val safeRepoUrl = requireHttpsSyncUrl(repoUrl)
             val repoDir = File(context.filesDir, "sync_git_repo")
             val creds = UsernamePasswordCredentialsProvider("git", pat)
 
             val git = if (File(repoDir, ".git").exists()) {
                 Git.open(repoDir).also { g ->
+                    val remoteUrl = g.repository.config.getString("remote", "origin", "url").orEmpty()
+                    requireHttpsSyncUrl(remoteUrl)
                     g.pull().setCredentialsProvider(creds).call()
                 }
             } else {
                 repoDir.deleteRecursively()
                 Git.cloneRepository()
-                    .setURI(repoUrl.trim())
+                    .setURI(safeRepoUrl)
                     .setDirectory(repoDir)
                     .setCredentialsProvider(creds)
                     .call()
