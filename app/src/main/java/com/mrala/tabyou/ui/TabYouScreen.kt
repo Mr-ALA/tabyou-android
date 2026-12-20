@@ -525,6 +525,8 @@ private fun TabYouBrowserContent(
     BackHandler(
         enabled = state.quickPeekSession != null ||
             state.pendingContextMenu != null ||
+            state.isProfilesDialogOpen ||
+            state.isShieldInspectorOpen ||
             state.isCommandPaletteOpen ||
             state.isFocusMode ||
             isFindBarOpen ||
@@ -533,6 +535,8 @@ private fun TabYouBrowserContent(
         when {
             state.quickPeekSession != null -> state.closeQuickPeek()
             state.pendingContextMenu != null -> state.pendingContextMenu = null
+            state.isProfilesDialogOpen -> state.isProfilesDialogOpen = false
+            state.isShieldInspectorOpen -> state.isShieldInspectorOpen = false
             state.isCommandPaletteOpen -> state.isCommandPaletteOpen = false
             state.isFocusMode -> state.isFocusMode = false
             isFindBarOpen -> {

@@ -14,6 +14,12 @@ import androidx.fragment.app.FragmentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -170,6 +176,35 @@ open class MainActivity : FragmentActivity() {
         tabState.ensureInitialTab(incomingUrl)
         if (intent?.getBooleanExtra(WebAppShortcutHelper.EXTRA_WEBAPP_MODE, false) == true) {
             tabState.isFocusMode = true
+        }
+
+        // Foldable hinge awareness: align 2-pane split view along the physical crease when half-opened
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WindowInfoTracker.getOrCreate(this@MainActivity)
+                    .windowLayoutInfo(this@MainActivity)
+                    .collect { layoutInfo ->
+                        val fold = layoutInfo.displayFeatures
+                            .filterIsInstance<FoldingFeature>()
+                            .firstOrNull { it.state == FoldingFeature.State.HALF_OPENED }
+                            ?: return@collect
+                        if (tabState.paneCount == 2) {
+                            val metrics = resources.displayMetrics
+                            val targetMode = if (fold.orientation == FoldingFeature.Orientation.HORIZONTAL) {
+                                SplitLayoutMode.TOP_BOTTOM
+                            } else {
+                                SplitLayoutMode.SIDE_BY_SIDE
+                            }
+                            tabState.setSplitLayoutMode(targetMode)
+                            val hingeRatio = if (targetMode == SplitLayoutMode.TOP_BOTTOM) {
+                                (fold.bounds.centerY().toFloat() / metrics.heightPixels.coerceAtLeast(1))
+                            } else {
+                                (fold.bounds.centerX().toFloat() / metrics.widthPixels.coerceAtLeast(1))
+                            }.coerceIn(0.3f, 0.7f)
+                            tabState.splitRatio = hingeRatio
+                        }
+                    }
+            }
         }
 
         setContent {

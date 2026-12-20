@@ -12,8 +12,8 @@ android {
         applicationId = "com.mrala.tabyou"
         minSdk = 31
         targetSdk = 35
-        versionCode = 64
-        versionName = "0.5.1"
+        versionCode = 65
+        versionName = "0.5.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -95,6 +95,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.window:window:1.3.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.85")
     implementation("org.eclipse.jgit:org.eclipse.jgit:6.10.0.202406032230-r")
     implementation(libs.geckoview.omni.arm64)

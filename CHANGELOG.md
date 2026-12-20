@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.2] - 2026-12-20
+### Added / Fixed
+- **Predictive Back Enabled:** Added `android:enableOnBackInvokedCallback="true"` in `AndroidManifest.xml` (clears the `WindowOnBackDispatcher` warning observed in live Galaxy Z Fold 3 logs) and expanded `BackHandler` priority in `TabYouScreen.kt` to close **Profiles** and **Shield Inspector** dialogs before exiting Focus Mode or navigating back.
+- **Foldable Hinge Awareness (`androidx.window:window:1.3.0`):** Observes `FoldingFeature` posture in `MainActivity.kt`; when half-folded (`HALF_OPENED`) with 2-pane Split View active, automatically aligns the split direction (`SIDE_BY_SIDE` / `TOP_BOTTOM`) and snaps `splitRatio` to the physical hinge crease.
+
 ## [0.5.1] - 2026-12-20
 ### Added / Polished
 - **Unified Design Tokens (`TabYouTokens`):** Standardized corner radii, hairline borders, and spacing constants in `TabYouTheme.kt`.
