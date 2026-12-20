@@ -107,6 +107,12 @@ class WorkspaceStorage(context: Context, val profileId: String = "default") {
         prefs.edit().putString("download_folder_uri", uri).apply()
     }
 
+    fun loadDownloadsHistory(): String = prefs.getString("downloads_history_v1", "") ?: ""
+
+    fun saveDownloadsHistory(encoded: String) {
+        prefs.edit().putString("downloads_history_v1", encoded).apply()
+    }
+
     fun hasOpenedExtensionPage(url: String): Boolean {
         val set = prefs.getStringSet("opened_ext_pages", emptySet()) ?: emptySet()
         return url in set

@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.0] - 2026-12-20
+### Added
+- **Persistent Downloads History (Per Profile):** Downloads now persist across app restarts in profile-scoped `WorkspaceStorage` via a pure-Kotlin Base64 codec (`DownloadHistoryCodec`). Interrupted in-flight downloads are safely marked `Failed: interrupted` on reload.
+- **Android System Download Notifications:** Added `NotificationChannel` (`tabyou_downloads`) and `POST_NOTIFICATIONS` permission with ongoing progress notifications, failure alerts, and tap-to-open completion notifications (`FileProvider` / `ACTION_VIEW`).
+- **Filename Deduplication & Clean Missing:** Automatically renames colliding downloads (`report (1).pdf`, `report (2).pdf`) and adds a **Clean Missing** button to `tabyou://downloads` to prune records whose files were deleted outside TabYou.
+
 ## [0.4.6] - 2026-12-20
 ### Fixed
 - **Download Feedback & Quick Access:** Added instant **Toast** notifications on download start, completion, and failure in `DownloadManagerHelper`, fixed `deleteDownload()` to target the active profile's download subfolder, and added **Downloads**, **Bookmarks**, and **History** shortcuts directly at the top of the `⋮` options menu (works on both phone and tablet/foldable layouts).

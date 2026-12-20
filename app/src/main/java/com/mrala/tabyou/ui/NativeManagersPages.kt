@@ -344,10 +344,15 @@ internal fun DownloadsManagerPage(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Downloads (${all.size})", color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
-            OutlinedButton(onClick = onPickDownloadFolder) {
-                Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("SAF Folder", fontSize = 12.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { state.downloadManager?.pruneMissingFiles() }) {
+                    Text("Clean Missing", fontSize = 12.sp)
+                }
+                OutlinedButton(onClick = onPickDownloadFolder) {
+                    Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("SAF Folder", fontSize = 12.sp)
+                }
             }
         }
         Spacer(modifier = Modifier.height(10.dp))

@@ -424,4 +424,40 @@ class TabYouCoreTest {
         assertEquals(null, OmniboxCalculator.tryEvaluate("10 / 0"))
         assertEquals(null, OmniboxCalculator.tryEvaluate("10 foo to bar"))
     }
+
+    @Test
+    fun downloadHistoryCodecAndFilenameDeduplicationWorkAccurately() {
+        val entries = listOf(
+            DownloadEntry(
+                id = "dl_1",
+                fileName = "report.pdf",
+                url = "https://example.com/report.pdf",
+                destinationLabel = "Downloads",
+                status = "Completed",
+                mimeType = "application/pdf",
+                bytesWritten = 4096L,
+                localUri = "content://com.mrala.tabyou.fileprovider/downloads/report.pdf"
+            ),
+            DownloadEntry(
+                id = "dl_2",
+                fileName = "partial.bin",
+                url = "https://example.com/partial.bin",
+                destinationLabel = "Downloads",
+                status = "Downloading…",
+                mimeType = "application/octet-stream"
+            )
+        )
+        val encoded = DownloadHistoryCodec.encode(entries)
+        val decoded = DownloadHistoryCodec.decode(encoded)
+        assertEquals(2, decoded.size)
+        assertEquals("report.pdf", decoded[0].fileName)
+        assertEquals(4096L, decoded[0].bytesWritten)
+        assertEquals("Failed: interrupted", decoded[1].status)
+        assertTrue(DownloadHistoryCodec.decode("bad|row").isEmpty())
+
+        assertEquals("notes.txt", DownloadManagerHelper.deduplicateFileName(emptySet(), "notes.txt"))
+        assertEquals("notes (1).txt", DownloadManagerHelper.deduplicateFileName(setOf("notes.txt"), "notes.txt"))
+        assertEquals("notes (2).txt", DownloadManagerHelper.deduplicateFileName(setOf("notes.txt", "notes (1).txt"), "notes.txt"))
+        assertEquals("archive (1)", DownloadManagerHelper.deduplicateFileName(setOf("archive"), "archive"))
+    }
 }
