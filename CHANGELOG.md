@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.7] - 2026-12-20
+### Changed / Optimized
+- **R8 Minification & Resource Shrinking (`proguard-rules.pro`):** Enabled `isMinifyEnabled = true` and `isShrinkResources = true` on release builds with conservative keep rules for GeckoView, BouncyCastle, JGit, WorkManager, Biometric, and TabYou activities/autofill.
+- **Measured APK Size Drop:** Release APK shrunk from **`222.58 MB` → `181.8 MB`** (**−40.78 MB / −18.3%**).
+- **Wrap-Up of `v0.5.x`:** Synced `architecture.md` and `README.md` (EN + RTL AR + direct sideload URL).
+
 ## [0.5.6] - 2026-12-20
 ### Added / Changed
 - **Instrumented Android Tests (`androidTest`):** Added `androidx.test:runner:1.6.2`, `androidx.test.ext:junit:1.2.1`, and `EncryptedPasswordVaultInstrumentedTest` exercising real Android Keystore vault create/reload/update/exact-host-match/profile-deletion isolation and download missing-file pruning (using throwaway profile IDs).

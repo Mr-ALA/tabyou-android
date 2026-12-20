@@ -1,6 +1,6 @@
 # TabYou Architecture
 
-Current architecture as of **`v0.4.5`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
+Current architecture as of **`v0.5.7`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
 
 ## Stack
 - **UI Shell:** Jetpack Compose + Material 3 with 17 paired Light/Dark palettes (including Chrome Material & Brave palettes) and adaptive phone (`< 600.dp`) / tablet & foldable (`>= 600.dp`) layouts.
@@ -35,12 +35,16 @@ Current architecture as of **`v0.4.5`** (`arm64-v8a`, Android 12+ / API 31+, tar
 - `TabYouTheme.kt` — 17 paired Light/Dark color palettes.
 
 ## Distribution & Build Notes
-- Release APKs are built via `.github/workflows/build.yml` (`arm64-v8a` only, signed when keystore secrets are configured) and are ~221 MB primarily due to bundled `geckoview-omni-arm64` native libraries.
-- `isMinifyEnabled` is currently `false` pending device-verified ProGuard/R8 keep rules for JGit, BouncyCastle, and GeckoView reflection.
+- Release APKs are built via `.github/workflows/build.yml` (`arm64-v8a` only, signed when keystore secrets are configured) with **R8 minification and resource shrinking enabled** (`app/proguard-rules.pro`), measuring **~181.8 MB** (down from 222.58 MB pre-R8; remaining size is primarily bundled `geckoview-omni-arm64` native libraries).
+- Instrumented Keystore/download tests live in `app/src/androidTest/` and run on weekly/manual `.github/workflows/android-test.yml`.
 - Automated security scanning is defined in `.github/workflows/security-scan.yml` (Gitleaks + Gradle dependency graph submission + PR dependency review).
 
-## Status (`v0.4.x` Complete)
-- `v0.4.2` — Per-site permissions center, URL tracking parameter stripper, optional cookie banner auto-dismiss.
-- `v0.4.3` — Named session templates, export/share split group, collapsible tree-tab branches.
-- `v0.4.4` — Global media mini-controller, video download/cast helper, per-profile download folders.
-- `v0.4.5` — Conflict-free Sync v3 (`schema = 3`), full-page screenshot sticky-header hiding, expanded unit tests.
+## Status (`v0.5.x` Complete)
+- `v0.5.0` — Persistent per-profile downloads history, Android download notifications, filename deduplication, Clean Missing.
+- `v0.5.1` — UI polish pass (`TabYouTokens`, rounded phone `⋮` bottom sheet, integrated address-bar loading hairline, icon-driven empty states, `animateItem()`).
+- `v0.5.2` — Predictive back (`enableOnBackInvokedCallback="true"`), improved `BackHandler` priority, foldable hinge awareness (`androidx.window`).
+- `v0.5.3` — Sync v3 diff summary (`SyncDiffCalculator`), auto-sync / Wi-Fi-only toggles, status & error banners.
+- `v0.5.4` — Visual Tab Switcher Grid (`TabSwitcherDialog`), `[N]` tab badge, opt-in safe address-bar gestures, persistent recently closed tabs.
+- `v0.5.5` — System media notification (`MediaNotificationHelper`), `ReaderTools`, and `ReadAloudHelper` (`TextToSpeech`).
+- `v0.5.6` — Instrumented Android Keystore tests, emulator CI workflow, Node 24-ready GitHub Actions.
+- `v0.5.7` — R8 minification & resource shrinking (**−40.78 MB / −18.3%** APK reduction).
