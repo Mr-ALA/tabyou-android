@@ -40,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -84,7 +85,11 @@ import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.VersionHelper
 import com.mrala.tabyou.ui.settings.SelectableChip
 import com.mrala.tabyou.ui.settings.SettingsCard
+import com.mrala.tabyou.ui.settings.SettingsSearchBar
+import com.mrala.tabyou.ui.settings.SettingsSearchIndex
+import com.mrala.tabyou.ui.settings.SettingsSummaryRow
 import com.mrala.tabyou.ui.settings.ToggleRow
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -126,7 +131,28 @@ fun TabYouSettingsPage(
     var gitRepoUrl by remember { mutableStateOf(settings?.syncGitRepoUrl.orEmpty()) }
     var gitPat by remember { mutableStateOf("") }
     var latestRelease by remember { mutableStateOf<ReleaseInfo?>(null) }
+    var settingsSearchQuery by remember { mutableStateOf("") }
+    var showMobileCategoryDetail by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    fun categorySubtitle(cat: SettingsCategory): String = when (cat) {
+        SettingsCategory.APPEARANCE -> "${settings?.themeMode?.label ?: "Dark"} • ${settings?.themePalette?.label ?: "Cobalt"}"
+        SettingsCategory.STARTUP -> settings?.startupBehavior?.label ?: "Open Start Page"
+        SettingsCategory.SEARCH -> settings?.searchEnginePreset?.label ?: "DuckDuckGo"
+        SettingsCategory.PRIVACY -> "${settings?.trackingLevel?.label ?: "Strict"} • HTTPS-Only"
+        SettingsCategory.PERFORMANCE -> if (settings?.desktopUserAgent != false) "Desktop default • ${settings?.autoSleepMinutes ?: 30}m sleep" else "Mobile default • ${settings?.autoSleepMinutes ?: 30}m sleep"
+        SettingsCategory.BACKUP_SYNC -> settings?.lastSyncLabel ?: "Never synced"
+        SettingsCategory.EXTENSIONS -> "${state.extensionManager?.installedExtensions?.size ?: 0} add-ons • ${state.userScripts.size} scripts"
+        SettingsCategory.PASSWORDS -> "${state.passwordVault?.entries?.size ?: 0} saved logins"
+        SettingsCategory.UPDATES -> "TabYou v${BuildConfig.VERSION_NAME}"
+    }
+
+    val matchingCategoryIds = remember(settingsSearchQuery) {
+        SettingsSearchIndex.filter(settingsSearchQuery).map { it.categoryId }.toSet()
+    }
+    val visibleCategories = remember(matchingCategoryIds) {
+        SettingsCategory.entries.filter { it.name in matchingCategoryIds }
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -136,54 +162,49 @@ fun TabYouSettingsPage(
         val isCompact = maxWidth < 600.dp
 
         @Composable
-        fun CategoryListHorizontal() {
+        fun SettingsMobileHub() {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(c.bgFrame)
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .fillMaxSize()
+                    .background(c.bgSidebar)
+                    .padding(14.dp)
             ) {
                 Text(
                     text = "Settings",
                     color = c.textPrimary,
-                    fontSize = 18.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
+                Spacer(modifier = Modifier.height(10.dp))
+                SettingsSearchBar(
+                    query = settingsSearchQuery,
+                    onQueryChange = { settingsSearchQuery = it }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SettingsCategory.entries.forEach { cat ->
-                        val active = selectedCategory == cat
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (active) c.accent.copy(alpha = 0.2f) else c.bgSurface)
-                                .border(
-                                    width = 1.dp,
-                                    color = if (active) c.accent else c.divider,
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                                .clickable { selectedCategory = cat }
-                                .padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = cat.icon,
-                                contentDescription = null,
-                                tint = if (active) c.accent else c.textSecondary,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = cat.label,
-                                color = if (active) c.textPrimary else c.textSecondary,
-                                fontSize = 12.sp,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                                maxLines = 1
+                    if (visibleCategories.isEmpty()) {
+                        Text(
+                            text = "No matching settings found.",
+                            color = c.textMuted,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(vertical = 24.dp)
+                        )
+                    } else {
+                        visibleCategories.forEach { cat ->
+                            SettingsSummaryRow(
+                                icon = cat.icon,
+                                title = cat.label,
+                                subtitle = categorySubtitle(cat),
+                                onClick = {
+                                    selectedCategory = cat
+                                    showMobileCategoryDetail = true
+                                    settingsSearchQuery = ""
+                                }
                             )
                         }
                     }
@@ -195,7 +216,7 @@ fun TabYouSettingsPage(
         fun CategoryRailVertical() {
             Column(
                 modifier = Modifier
-                    .width(220.dp)
+                    .width(250.dp)
                     .fillMaxHeight()
                     .background(c.bgFrame)
                     .padding(16.dp)
@@ -206,33 +227,51 @@ fun TabYouSettingsPage(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+                SettingsSearchBar(
+                    query = settingsSearchQuery,
+                    onQueryChange = { settingsSearchQuery = it }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
 
-                SettingsCategory.entries.forEach { cat ->
-                    val active = selectedCategory == cat
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 2.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (active) c.bgSurface else Color.Transparent)
-                            .clickable { selectedCategory = cat }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = cat.icon,
-                            contentDescription = null,
-                            tint = if (active) c.accent else c.textSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = cat.label,
-                            color = if (active) c.textPrimary else c.textSecondary,
-                            fontSize = 13.sp,
-                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
-                        )
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    visibleCategories.forEach { cat ->
+                        val active = selectedCategory == cat
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) c.bgSurface else Color.Transparent)
+                                .clickable { selectedCategory = cat }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = cat.icon,
+                                contentDescription = null,
+                                tint = if (active) c.accent else c.textSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = cat.label,
+                                    color = if (active) c.textPrimary else c.textSecondary,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = categorySubtitle(cat),
+                                    color = c.textMuted,
+                                    fontSize = 10.sp,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -243,12 +282,23 @@ fun TabYouSettingsPage(
             Column(
                 modifier = contentModifier.padding(if (isCompact) 14.dp else 24.dp)
             ) {
-            Text(
-                text = selectedCategory.label,
-                color = c.textPrimary,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isCompact) {
+                    IconButton(onClick = { showMobileCategoryDetail = false }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to Settings",
+                            tint = c.textPrimary
+                        )
+                    }
+                }
+                Text(
+                    text = selectedCategory.label,
+                    color = c.textPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider(color = c.divider)
             Spacer(modifier = Modifier.height(16.dp))
@@ -1820,9 +1870,10 @@ fun TabYouSettingsPage(
         }
 
         if (isCompact) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                CategoryListHorizontal()
-                SettingsContentPane(Modifier.weight(1f).fillMaxWidth())
+            if (showMobileCategoryDetail) {
+                SettingsContentPane(Modifier.fillMaxSize())
+            } else {
+                SettingsMobileHub()
             }
         } else {
             Row(modifier = Modifier.fillMaxSize()) {

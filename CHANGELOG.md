@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.1] - 2026-12-20
+### Added / Redesigned
+- **Clean Phone Settings Hub (`< 600dp`):** Replaced horizontal scrolling category pills with a single-column Chrome/Android-style **Settings Hub** featuring live summary subtitles (e.g., active theme, search engine, saved login count, app version) and a full-width detail view with a **Back** arrow.
+- **Instant Settings Search (EN & AR):** Added `SettingsSearchBar` powered by `SettingsSearchIndex` on both phone hub and the tablet/foldable left navigation rail.
+- **Refined Tablet Navigation Rail (`>= 600dp`):** Widened to `250.dp` with live subtitles under each category and scrollable search results.
+
 ## [0.6.0] - 2026-12-20
 ### Added / Refactored
 - **Modular Settings Foundation (`ui/settings/`):** Extracted shared `SettingsCard`, `ToggleRow`, and `SelectableChip` into `SettingsComponents.kt` alongside new reusable Chrome/Android-style building blocks: `SettingsSummaryRow`, `SettingsExpandableCard`, `SettingsSearchBar`, and `SettingsStatusBadge`.
