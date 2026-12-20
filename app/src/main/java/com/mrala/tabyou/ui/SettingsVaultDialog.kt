@@ -492,6 +492,65 @@ fun TabYouSettingsPage(
                                     fontSize = 13.sp
                                 )
                             }
+                            SettingsCard("Custom Search Bangs (!bang)") {
+                                var bangKey by remember { mutableStateOf("") }
+                                var bangUrl by remember { mutableStateOf("") }
+                                val customBangs = settings.getCustomBangsMap()
+                                if (customBangs.isNotEmpty()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        customBangs.forEach { (k, v) ->
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(c.bgSurface)
+                                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(k, color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(v, color = c.textSecondary, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                                                TextButton(onClick = { settings.removeCustomBang(k) }) {
+                                                    Text("Remove", color = Color(0xFFF87171), fontSize = 11.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                                OutlinedTextField(
+                                    value = bangKey,
+                                    onValueChange = { bangKey = it },
+                                    label = { Text("Bang (e.g. !r)") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                OutlinedTextField(
+                                    value = bangUrl,
+                                    onValueChange = { bangUrl = it },
+                                    label = { Text("URL template with %s (e.g. https://reddit.com/search/?q=%s)") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Button(
+                                    onClick = {
+                                        if (bangKey.isNotBlank() && bangUrl.contains("%s")) {
+                                            settings.setCustomBang(bangKey, bangUrl)
+                                            statusText = "Saved custom bang ${bangKey.trim()}"
+                                            bangKey = ""
+                                            bangUrl = ""
+                                        } else {
+                                            statusText = "Include %s in the URL template"
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.accent),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Add Custom Bang")
+                                }
+                            }
                         }
                     }
 

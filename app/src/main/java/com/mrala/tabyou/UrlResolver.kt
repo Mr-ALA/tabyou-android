@@ -26,7 +26,8 @@ object UrlResolver {
 
     fun resolveInputToUrl(
         rawInput: String,
-        searchTemplate: String = DEFAULT_SEARCH_TEMPLATE
+        searchTemplate: String = DEFAULT_SEARCH_TEMPLATE,
+        customBangs: Map<String, String> = emptyMap()
     ): String {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) return DEFAULT_HOME_URL
@@ -34,7 +35,7 @@ object UrlResolver {
         val spaceIdx = trimmed.indexOfFirst { it.isWhitespace() }
         if (trimmed.startsWith("!")) {
             val bang = (if (spaceIdx > 0) trimmed.substring(0, spaceIdx) else trimmed).lowercase()
-            val template = BANG_TEMPLATES[bang]
+            val template = customBangs[bang] ?: BANG_TEMPLATES[bang]
             if (template != null) {
                 val query = if (spaceIdx > 0) trimmed.substring(spaceIdx + 1).trim() else ""
                 val encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
@@ -70,5 +71,106 @@ object UrlResolver {
 
         val encoded = URLEncoder.encode(trimmed, StandardCharsets.UTF_8.name())
         return searchTemplate.replace("%s", encoded)
+    }
+}
+
+/**
+ * Pure Kotlin instant calculator & unit converter for the Omnibox dropdown.
+ */
+object OmniboxCalculator {
+    private val UNIT_REGEX = Regex("""^\s*(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s+(?:to|in)\s+([a-zA-Z]+)\s*$""", RegexOption.IGNORE_CASE)
+    private val MATH_CHARS = Regex("""^[0-9+\-*/().\s]+$""")
+
+    fun tryEvaluate(raw: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isBlank()) return null
+
+        val unitMatch = UNIT_REGEX.matchEntire(trimmed)
+        if (unitMatch != null) {
+            val value = unitMatch.groupValues[1].toDoubleOrNull() ?: return null
+            val from = unitMatch.groupValues[2].lowercase()
+            val to = unitMatch.groupValues[3].lowercase()
+            val converted = convertUnit(value, from, to) ?: return null
+            return "= ${formatNum(converted)} $to"
+        }
+
+        if (MATH_CHARS.matches(trimmed) && trimmed.any { it in "+-*/" } && trimmed.any { it.isDigit() }) {
+            val result = runCatching { evalArithmetic(trimmed) }.getOrNull() ?: return null
+            if (result.isFinite()) return "= ${formatNum(result)}"
+        }
+        return null
+    }
+
+    private fun convertUnit(v: Double, from: String, to: String): Double? = when ("$from->$to") {
+        "km->mi" -> v * 0.621371
+        "mi->km" -> v * 1.60934
+        "m->ft" -> v * 3.28084
+        "ft->m" -> v / 3.28084
+        "cm->in" -> v / 2.54
+        "in->cm" -> v * 2.54
+        "kg->lb" -> v * 2.20462
+        "lb->kg" -> v / 2.20462
+        "c->f" -> (v * 9.0 / 5.0) + 32.0
+        "f->c" -> (v - 32.0) * 5.0 / 9.0
+        else -> null
+    }
+
+    private fun formatNum(n: Double): String {
+        val rounded = Math.round(n * 100.0) / 100.0
+        return if (rounded == rounded.toLong().toDouble()) rounded.toLong().toString() else rounded.toString()
+    }
+
+    private fun evalArithmetic(expr: String): Double {
+        var pos = -1
+        var ch = 0
+        fun nextChar() { ch = if (++pos < expr.length) expr[pos].code else -1 }
+        fun eat(charToEat: Int): Boolean {
+            while (ch == ' '.code) nextChar()
+            if (ch == charToEat) { nextChar(); return true }
+            return false
+        }
+        lateinit var parseExpression: () -> Double
+        fun parseFactor(): Double {
+            if (eat('+'.code)) return parseFactor()
+            if (eat('-'.code)) return -parseFactor()
+            val startPos = pos
+            val x: Double = if (eat('('.code)) {
+                val inner = parseExpression()
+                if (!eat(')'.code)) error("Missing closing paren")
+                inner
+            } else if ((ch in '0'.code..'9'.code) || ch == '.'.code) {
+                while ((ch in '0'.code..'9'.code) || ch == '.'.code) nextChar()
+                expr.substring(startPos, pos).toDouble()
+            } else {
+                error("Unexpected char")
+            }
+            return x
+        }
+        fun parseTerm(): Double {
+            var x = parseFactor()
+            while (true) {
+                when {
+                    eat('*'.code) -> x *= parseFactor()
+                    eat('/'.code) -> x /= parseFactor()
+                    else -> return x
+                }
+            }
+        }
+        parseExpression = {
+            var x = parseTerm()
+            while (true) {
+                when {
+                    eat('+'.code) -> x += parseTerm()
+                    eat('-'.code) -> x -= parseTerm()
+                    else -> break
+                }
+            }
+            x
+        }
+        nextChar()
+        val result = parseExpression()
+        while (ch == ' '.code) nextChar()
+        if (pos < expr.length) error("Trailing input")
+        return result
     }
 }

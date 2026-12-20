@@ -837,7 +837,7 @@ class TabYouState(
             isSidebarVisible = false
         }
         val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
-        val resolved = UrlResolver.resolveInputToUrl(rawUrl, template)
+        val resolved = UrlResolver.resolveInputToUrl(rawUrl, template, settings?.getCustomBangsMap().orEmpty())
         tab.url = resolved
         when (resolved) {
             UrlResolver.DEFAULT_HOME_URL -> {
@@ -1503,6 +1503,16 @@ class TabYouState(
         if (q.isBlank()) return emptyList()
         val results = mutableListOf<OmniboxSuggestion>()
         val seenUrls = mutableSetOf<String>()
+
+        OmniboxCalculator.tryEvaluate(query)?.let { calcResult ->
+            results.add(
+                OmniboxSuggestion(
+                    title = calcResult,
+                    subtitle = "Instant Answer · $query",
+                    url = query
+                )
+            )
+        }
 
         tabs.filter {
             !it.url.startsWith("tabyou://") &&

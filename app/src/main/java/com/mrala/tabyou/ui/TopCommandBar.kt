@@ -411,6 +411,23 @@ internal fun TopCommandBar(
                     .focusRequester(addressFocusRequester)
                     .onFocusChanged { onAddressFocusChanged(it.isFocused) }
             )
+            if (siteZoomPercent != 100) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(c.accent.copy(alpha = 0.2f))
+                        .clickable(onClick = onResetZoom)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "$siteZoomPercent%",
+                        color = c.accent,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+            }
             IconButton(onClick = onOpenCommandPalette, modifier = Modifier.size(24.dp)) {
                 Icon(Icons.Default.Search, contentDescription = "Command Palette", tint = c.textMuted, modifier = Modifier.size(16.dp))
             }

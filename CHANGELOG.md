@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.1] - 2026-12-19
+### Added
+- **Custom Search Bangs (`!bang`):** Add, view, and remove custom keyword bangs (e.g., `!r` → `https://www.reddit.com/search/?q=%s`) in **Settings → Search Engine**.
+- **Omnibox Instant Calculator & Unit Converter:** Typing math (e.g., `245*1.15`) or unit conversions (e.g., `50 km to mi`, `212 f to c`) shows an instant answer at the top of the address bar suggestions.
+- **Per-Site Zoom Badge:** Displays a clickable zoom pill (e.g., `115%`) inside the address bar whenever a site is zoomed away from `100%`; tap to reset.
+
 ## [0.4.0] - 2026-12-19
 ### Added
 - **Native Full-Page Bookmarks Manager (`tabyou://bookmarks`):** Searchable full-page manager with add, delete, and **Export `bookmarks.html`**.

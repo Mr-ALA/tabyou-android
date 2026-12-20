@@ -163,6 +163,39 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     var requireBiometricForVault by mutableStateOf(prefs.getBoolean("require_biometric_vault", false))
     var scheduledSyncHours by mutableIntStateOf(prefs.getInt("scheduled_sync_hours", 0))
     var customShortcutsJson by mutableStateOf(prefs.getString("custom_shortcuts_json", "") ?: "")
+    var customBangsJson by mutableStateOf(prefs.getString("custom_bangs_json", "") ?: "")
+
+    fun getCustomBangsMap(): Map<String, String> {
+        if (customBangsJson.isBlank()) return emptyMap()
+        return runCatching {
+            val obj = org.json.JSONObject(customBangsJson)
+            buildMap {
+                obj.keys().forEach { k -> put(k.lowercase(), obj.optString(k)) }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun setCustomBang(rawBang: String, rawTemplate: String) {
+        val cleanBang = rawBang.trim().lowercase().let { if (it.startsWith("!")) it else "!$it" }
+        val cleanTemplate = rawTemplate.trim()
+        if (cleanBang.length < 2 || !cleanTemplate.contains("%s")) return
+        val map = getCustomBangsMap().toMutableMap()
+        map[cleanBang] = cleanTemplate
+        val obj = org.json.JSONObject()
+        map.forEach { (k, v) -> obj.put(k, v) }
+        customBangsJson = obj.toString()
+        prefs.edit().putString("custom_bangs_json", customBangsJson).apply()
+    }
+
+    fun removeCustomBang(bang: String) {
+        val map = getCustomBangsMap().toMutableMap()
+        if (map.remove(bang.lowercase()) != null) {
+            val obj = org.json.JSONObject()
+            map.forEach { (k, v) -> obj.put(k, v) }
+            customBangsJson = obj.toString()
+            prefs.edit().putString("custom_bangs_json", customBangsJson).apply()
+        }
+    }
 
     fun getShortcutKey(actionId: String): String {
         val map = parseShortcutsMap()
@@ -242,6 +275,7 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
             .putBoolean("require_biometric_vault", requireBiometricForVault)
             .putInt("scheduled_sync_hours", scheduledSyncHours)
             .putString("custom_shortcuts_json", customShortcutsJson)
+            .putString("custom_bangs_json", customBangsJson)
             .apply()
 
         applyToRuntime(runtime)

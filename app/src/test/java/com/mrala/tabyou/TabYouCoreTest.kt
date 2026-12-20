@@ -249,4 +249,18 @@ class TabYouCoreTest {
         assertTrue(ThemePalette.entries.any { it == ThemePalette.BRAVE_CLASSIC })
         assertEquals(17, ThemePalette.entries.size)
     }
+
+    @Test
+    fun customBangsAndOmniboxCalculatorWorkAccurately() {
+        val custom = mapOf("!r" to "https://www.reddit.com/search/?q=%s")
+        assertEquals(
+            "https://www.reddit.com/search/?q=android",
+            UrlResolver.resolveInputToUrl("!r android", customBangs = custom)
+        )
+        assertEquals("= 281.75", OmniboxCalculator.tryEvaluate("245*1.15"))
+        assertEquals("= 14", OmniboxCalculator.tryEvaluate("2 + 3 * 4"))
+        assertEquals("= 31.07 mi", OmniboxCalculator.tryEvaluate("50 km to mi"))
+        assertEquals("= 100 c", OmniboxCalculator.tryEvaluate("212 f to c"))
+        assertEquals(null, OmniboxCalculator.tryEvaluate("hello world"))
+    }
 }
