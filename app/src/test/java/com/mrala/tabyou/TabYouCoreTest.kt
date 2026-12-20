@@ -460,4 +460,33 @@ class TabYouCoreTest {
         assertEquals("notes (2).txt", DownloadManagerHelper.deduplicateFileName(setOf("notes.txt", "notes (1).txt"), "notes.txt"))
         assertEquals("archive (1)", DownloadManagerHelper.deduplicateFileName(setOf("archive"), "archive"))
     }
+
+    @Test
+    fun syncDiffCalculatorReportsExactNewItemCounts() {
+        val diff = SyncDiffCalculator.compute(
+            localBookmarkUrls = setOf("https://a.com"),
+            remoteBookmarkUrls = setOf("https://a.com", "https://b.com", "https://c.com"),
+            localLoginKeys = setOf("https://a.com\u0000alice"),
+            remoteLoginKeys = setOf("https://a.com\u0000alice", "https://b.com\u0000bob"),
+            localProfileNames = setOf("Default"),
+            remoteProfileNames = setOf("default", "Work"),
+            localTemplateKeys = emptySet(),
+            remoteTemplateKeys = setOf("morning\u0000https://a.com"),
+            localBangs = setOf("!yt"),
+            remoteBangs = setOf("!YT", "!gh")
+        )
+        assertEquals(2, diff.newBookmarks)
+        assertEquals(1, diff.newLogins)
+        assertEquals(1, diff.newProfiles)
+        assertEquals(1, diff.newTemplates)
+        assertEquals(1, diff.newBangs)
+        assertEquals(6, diff.totalNew)
+        assertTrue(diff.formatSummary().contains("+2 bookmarks"))
+
+        val empty = SyncDiffCalculator.compute(
+            emptySet(), emptySet(), emptySet(), emptySet(), emptySet(),
+            emptySet(), emptySet(), emptySet(), emptySet(), emptySet()
+        )
+        assertEquals("Already up to date (0 new items)", empty.formatSummary())
+    }
 }

@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.3] - 2026-12-20
+### Added
+- **Sync v3 Diff Summary (`SyncDiffCalculator`):** SAF vault imports now compute and display exact merge counts (`+N bookmarks`, `+N logins`, `+N profiles`, `+N templates`, `+N bangs`, or `Already up to date`).
+- **Auto-Sync & Wi-Fi-Only Preferences + Status Banner:** Added `Auto-Sync on Changes` and `Sync on Wi-Fi Only` toggles, an `HTTPS-only • Argon2id` security badge, and a persistent red **Last sync error** banner in **Settings → Backup & Sync** (auto-clears on next successful sync).
+- **Tests:** Added `syncDiffCalculatorReportsExactNewItemCounts()` in `TabYouCoreTest.kt`.
+
 ## [0.5.2] - 2026-12-20
 ### Added / Fixed
 - **Predictive Back Enabled:** Added `android:enableOnBackInvokedCallback="true"` in `AndroidManifest.xml` (clears the `WindowOnBackDispatcher` warning observed in live Galaxy Z Fold 3 logs) and expanded `BackHandler` priority in `TabYouScreen.kt` to close **Profiles** and **Shield Inspector** dialogs before exiting Focus Mode or navigating back.

@@ -15,6 +15,51 @@ import java.net.URI
 import java.net.URL
 import java.nio.charset.StandardCharsets
 
+data class SyncDiffSummary(
+    val newBookmarks: Int = 0,
+    val newLogins: Int = 0,
+    val newProfiles: Int = 0,
+    val newTemplates: Int = 0,
+    val newBangs: Int = 0
+) {
+    val totalNew: Int
+        get() = newBookmarks + newLogins + newProfiles + newTemplates + newBangs
+
+    fun formatSummary(): String {
+        if (totalNew == 0) return "Already up to date (0 new items)"
+        val parts = buildList {
+            if (newBookmarks > 0) add("+$newBookmarks bookmarks")
+            if (newLogins > 0) add("+$newLogins logins")
+            if (newProfiles > 0) add("+$newProfiles profiles")
+            if (newTemplates > 0) add("+$newTemplates templates")
+            if (newBangs > 0) add("+$newBangs bangs")
+        }
+        return "Merged: ${parts.joinToString(", ")}"
+    }
+}
+
+/** Pure-Kotlin diff calculator for conflict-free Sync v3 summaries (JVM test safe). */
+object SyncDiffCalculator {
+    fun compute(
+        localBookmarkUrls: Set<String>,
+        remoteBookmarkUrls: Set<String>,
+        localLoginKeys: Set<String>,
+        remoteLoginKeys: Set<String>,
+        localProfileNames: Set<String>,
+        remoteProfileNames: Set<String>,
+        localTemplateKeys: Set<String>,
+        remoteTemplateKeys: Set<String>,
+        localBangs: Set<String>,
+        remoteBangs: Set<String>
+    ): SyncDiffSummary = SyncDiffSummary(
+        newBookmarks = remoteBookmarkUrls.count { it.isNotBlank() && it !in localBookmarkUrls },
+        newLogins = remoteLoginKeys.count { it.isNotBlank() && it !in localLoginKeys },
+        newProfiles = remoteProfileNames.count { it.isNotBlank() && it.lowercase() !in localProfileNames.map(String::lowercase).toSet() },
+        newTemplates = remoteTemplateKeys.count { it.isNotBlank() && it !in localTemplateKeys },
+        newBangs = remoteBangs.count { it.isNotBlank() && it.lowercase() !in localBangs.map(String::lowercase).toSet() }
+    )
+}
+
 /**
  * Handles encrypted local SAF backup/restore and WebDAV / Git encrypted blob sync.
  */
@@ -359,6 +404,49 @@ class VaultSyncManager(
         }
     }
 
+    fun computeSnapshotDiff(state: TabYouState, json: String): SyncDiffSummary = runCatching {
+        val root = JSONObject(json)
+        val remoteBookmarks = buildSet {
+            val arr = root.optJSONArray("bookmarks") ?: return@buildSet
+            for (i in 0 until arr.length()) add(arr.getJSONObject(i).optString("url", ""))
+        }
+        val remoteLogins = buildSet {
+            val arr = root.optJSONArray("vaultLogins") ?: return@buildSet
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                val o = obj.optString("origin", "")
+                val u = obj.optString("username", "")
+                if (o.isNotBlank() && u.isNotBlank()) add("$o\u0000$u")
+            }
+        }
+        val remoteProfiles = buildSet {
+            val arr = root.optJSONArray("profiles") ?: return@buildSet
+            for (i in 0 until arr.length()) add(arr.getJSONObject(i).optString("name", ""))
+        }
+        val remoteTemplates = SessionTemplateCodec.decode(root.optString("sessionTemplatesEncoded", ""))
+            .map { "${it.name.lowercase()}\u0000${it.urls.joinToString(",")}" }.toSet()
+        val remoteBangs = buildSet {
+            val raw = root.optString("customBangsJson", "")
+            if (raw.isNotBlank()) {
+                val obj = JSONObject(raw)
+                obj.keys().forEach { add(it.lowercase()) }
+            }
+        }
+        val settings = state.settings
+        SyncDiffCalculator.compute(
+            localBookmarkUrls = state.bookmarks.map { it.url }.toSet(),
+            remoteBookmarkUrls = remoteBookmarks,
+            localLoginKeys = state.passwordVault?.entries?.map { "${it.origin}\u0000${it.username}" }?.toSet().orEmpty(),
+            remoteLoginKeys = remoteLogins,
+            localProfileNames = state.profileManager?.profiles?.map { it.name }?.toSet().orEmpty(),
+            remoteProfileNames = remoteProfiles,
+            localTemplateKeys = settings?.getSessionTemplates()?.map { "${it.name.lowercase()}\u0000${it.urls.joinToString(",")}" }?.toSet().orEmpty(),
+            remoteTemplateKeys = remoteTemplates,
+            localBangs = settings?.getCustomBangsMap()?.keys.orEmpty(),
+            remoteBangs = remoteBangs
+        )
+    }.getOrDefault(SyncDiffSummary())
+
     suspend fun exportToSaf(uri: Uri, passphrase: String, state: TabYouState): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -378,10 +466,11 @@ class VaultSyncManager(
                     ?: error("Could not read SAF file")
                 val plaintext = VaultCrypto.decrypt(encrypted, passphrase)
                 val json = String(plaintext, StandardCharsets.UTF_8)
+                val diff = computeSnapshotDiff(state, json)
                 withContext(Dispatchers.Main) {
                     mergeSnapshotJson(state, json)
                 }
-                "Imported & merged vault successfully"
+                "Imported vault — ${diff.formatSummary()}"
             }
         }
 

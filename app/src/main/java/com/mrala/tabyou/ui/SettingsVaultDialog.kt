@@ -1234,6 +1234,17 @@ fun TabYouSettingsPage(
                                             s.lastSyncLabel = "Last synced: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())}"
                                             s.saveAndApply(state.runtime)
                                         }
+                                        res.onSuccess {
+                                            settings?.let { s ->
+                                                s.lastSyncError = ""
+                                                s.saveAndApply(state.runtime)
+                                            }
+                                        }.onFailure { err ->
+                                            settings?.let { s ->
+                                                s.lastSyncError = err.message ?: "Sync failed"
+                                                s.saveAndApply(state.runtime)
+                                            }
+                                        }
                                         statusText = res.fold(onSuccess = { it }, onFailure = { "Sync error: ${it.message}" })
                                     }
                                 },
@@ -1243,11 +1254,52 @@ fun TabYouSettingsPage(
                                 Text("Sync Encrypted Vault Now")
                             }
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = settings?.lastSyncLabel ?: "Never synced",
-                                color = c.textMuted,
-                                fontSize = 11.sp
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = settings?.lastSyncLabel ?: "Never synced",
+                                    color = c.textMuted,
+                                    fontSize = 11.sp
+                                )
+                                Text(
+                                    text = "HTTPS-only • Argon2id",
+                                    color = Color(0xFF34D399),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            val syncErr = settings?.lastSyncError.orEmpty()
+                            if (syncErr.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Last sync error: $syncErr",
+                                    color = Color(0xFFF87171),
+                                    fontSize = 11.sp
+                                )
+                            }
+                            if (settings != null) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Auto-Sync on Changes",
+                                    subtitle = "Automatically keep encrypted vault synced in background",
+                                    checked = settings.autoSyncEnabled
+                                ) {
+                                    settings.autoSyncEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                ToggleRow(
+                                    title = "Sync on Wi-Fi Only",
+                                    subtitle = "Pause automatic vault sync on metered cellular data",
+                                    checked = settings.syncWifiOnly
+                                ) {
+                                    settings.syncWifiOnly = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                            }
                             Spacer(modifier = Modifier.height(10.dp))
                             Text("Scheduled Auto-Backup Interval", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                             Spacer(modifier = Modifier.height(6.dp))
