@@ -72,6 +72,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Splitscreen
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Whatshot
@@ -146,6 +147,7 @@ import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.TabletGuard
 import com.mrala.tabyou.ThemePalette
 import com.mrala.tabyou.UrlResolver
+import com.mrala.tabyou.isHiddenByCollapsedParent
 import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.WebAppShortcutHelper
 import org.mozilla.geckoview.GeckoView
@@ -186,7 +188,22 @@ internal fun IconRailSidebar(
         ) {
             items(state.tabs, key = { "rail-${it.id}" }) { tab ->
                 val active = state.focusedTab?.id == tab.id
-                val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
+                val childCount = if (state.settings?.treeStyleTabsEnabled != false) state.childCountOf(tab.id) else 0
+            if (childCount > 0) {
+                IconButton(
+                    onClick = { tab.isBranchCollapsed = !tab.isBranchCollapsed },
+                    modifier = Modifier.size(18.dp)
+                ) {
+                    Icon(
+                        imageVector = if (tab.isBranchCollapsed) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Default.ExpandMore,
+                        contentDescription = if (tab.isBranchCollapsed) "Expand branch" else "Collapse branch",
+                        tint = c.textMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(2.dp))
+            }
+            val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
                 Box(
                     modifier = Modifier
                         .size(38.dp)
@@ -385,9 +402,13 @@ internal fun VerticalTabSidebar(
                 fun matchesTabQuery(t: TabEntry): Boolean =
                     qLower.isEmpty() || t.title.lowercase().contains(qLower) || t.url.lowercase().contains(qLower)
 
+                val treeEnabled = state.settings?.treeStyleTabsEnabled != false
+                fun isVisibleInTree(t: TabEntry): Boolean =
+                    qLower.isNotEmpty() || !treeEnabled || !isHiddenByCollapsedParent(t, state.tabs)
+
                 val splitMemberIds = state.splitUnits.flatMap { it.tabIds }.toSet()
                 val pinnedTabs = state.tabs.filter { it.isPinned && it.id !in splitMemberIds && matchesTabQuery(it) }
-                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null && it.id !in splitMemberIds && matchesTabQuery(it) }
+                val ungroupedTabs = state.tabs.filter { !it.isPinned && it.groupId == null && it.id !in splitMemberIds && matchesTabQuery(it) && isVisibleInTree(it) }
 
                 val tabBounds = remember { mutableStateMapOf<String, Rect>() }
                 val groupBounds = remember { mutableStateMapOf<String, Rect>() }
@@ -454,6 +475,36 @@ internal fun VerticalTabSidebar(
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold
                                         )
+                                    }
+                                    val splitCtx = androidx.compose.ui.platform.LocalContext.current
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(
+                                            onClick = {
+                                                state.saveSplitGroupAsTemplate(unit.id, "Split (${unit.tabIds.size} tabs)")
+                                                android.widget.Toast.makeText(splitCtx, "Saved as session template", android.widget.Toast.LENGTH_SHORT).show()
+                                            },
+                                            modifier = Modifier.size(22.dp)
+                                        ) {
+                                            Icon(Icons.Default.BookmarkBorder, contentDescription = "Save split as template", tint = c.textMuted, modifier = Modifier.size(13.dp))
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                val urls = unit.tabIds.mapNotNull { tid -> state.tabs.firstOrNull { it.id == tid }?.url }
+                                                val shareText = com.mrala.tabyou.SessionTemplateCodec.formatSplitGroupShareText(
+                                                    title = "TabYou Split Group",
+                                                    layoutLabel = unit.layoutMode.label,
+                                                    urls = urls
+                                                )
+                                                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                                                }
+                                                splitCtx.startActivity(android.content.Intent.createChooser(sendIntent, "Share Split Group"))
+                                            },
+                                            modifier = Modifier.size(22.dp)
+                                        ) {
+                                            Icon(Icons.Default.Share, contentDescription = "Share split group", tint = c.textMuted, modifier = Modifier.size(13.dp))
+                                        }
                                     }
                                 }
                                 unit.tabIds.forEach { tid ->
@@ -1251,6 +1302,21 @@ private fun SidebarTabRow(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
             }
+            val childCount = if (state.settings?.treeStyleTabsEnabled != false) state.childCountOf(tab.id) else 0
+            if (childCount > 0) {
+                IconButton(
+                    onClick = { tab.isBranchCollapsed = !tab.isBranchCollapsed },
+                    modifier = Modifier.size(18.dp)
+                ) {
+                    Icon(
+                        imageVector = if (tab.isBranchCollapsed) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Default.ExpandMore,
+                        contentDescription = if (tab.isBranchCollapsed) "Expand branch" else "Collapse branch",
+                        tint = c.textMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(2.dp))
+            }
             val favicon = if (!tab.isSleeping) FaviconCache.getOrFetch(tab.url) else null
             if (favicon != null) {
                 Image(
@@ -1280,6 +1346,19 @@ private fun SidebarTabRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
+            if (tab.isBranchCollapsed && childCount > 0) {
+                Text(
+                    text = "+$childCount",
+                    color = c.accent,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(c.accent.copy(alpha = 0.14f))
+                        .padding(horizontal = 4.dp, vertical = 1.dp)
+                )
+            }
             if (tab.isAudioPlaying) {
                 IconButton(
                     onClick = { state.toggleMuteTab(tab.id) },

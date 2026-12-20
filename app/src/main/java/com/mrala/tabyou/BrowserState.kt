@@ -173,6 +173,7 @@ class TabEntry(
     var isSleeping by mutableStateOf(session == null)
     var groupId by mutableStateOf<String?>(null)
     var parentTabId by mutableStateOf<String?>(null)
+    var isBranchCollapsed by mutableStateOf(false)
     var isDesktopMode by mutableStateOf(true)
     var isAudioPlaying by mutableStateOf(false)
     var isMuted by mutableStateOf(false)
@@ -183,6 +184,22 @@ class TabEntry(
     val blockedUrls = mutableStateListOf<String>()
     var playbackSpeed by mutableFloatStateOf(1.0f)
     var volumeGainPercent by mutableIntStateOf(100)
+}
+
+/**
+ * Returns true if any ancestor of [tab] in [allTabs] has [TabEntry.isBranchCollapsed] set.
+ * Uses a visited set to remain safe against cyclic parent pointers.
+ */
+fun isHiddenByCollapsedParent(tab: TabEntry, allTabs: List<TabEntry>): Boolean {
+    val byId = allTabs.associateBy { it.id }
+    val visited = mutableSetOf(tab.id)
+    var curParentId = tab.parentTabId
+    while (curParentId != null && visited.add(curParentId)) {
+        val parent = byId[curParentId] ?: return false
+        if (parent.isBranchCollapsed) return true
+        curParentId = parent.parentTabId
+    }
+    return false
 }
 
 /**
@@ -304,6 +321,33 @@ class TabYouState(
 
     fun findSplitUnitForTab(tabId: String): SplitUnit? {
         return splitUnits.firstOrNull { tabId in it.tabIds }
+    }
+
+    fun childCountOf(parentId: String): Int =
+        tabs.count { it.parentTabId == parentId }
+
+    fun saveCurrentSessionAsTemplate(name: String): Boolean {
+        val clean = name.trim()
+        val urls = tabs.map { it.url }.filter { it.isNotBlank() && !it.startsWith("tabyou://settings") }
+        if (clean.isBlank() || urls.isEmpty()) return false
+        settings?.saveSessionTemplate(clean, urls) ?: return false
+        return true
+    }
+
+    fun saveSplitGroupAsTemplate(unitId: String, name: String): Boolean {
+        val unit = splitUnits.firstOrNull { it.id == unitId } ?: return false
+        val urls = unit.tabIds.mapNotNull { tid -> tabs.firstOrNull { it.id == tid }?.url }.filter { it.isNotBlank() }
+        val clean = name.trim().ifBlank { "Split (${urls.size} tabs)" }
+        if (urls.isEmpty()) return false
+        settings?.saveSessionTemplate(clean, urls) ?: return false
+        return true
+    }
+
+    fun openSessionTemplate(template: SessionTemplate) {
+        if (template.urls.isEmpty()) return
+        template.urls.forEachIndexed { idx, url ->
+            openNewTab(url = url, makePrimary = idx == 0)
+        }
     }
 
     fun ensureInitialTab(incomingUrl: String? = null) {

@@ -99,6 +99,54 @@ enum class SitePermissionMode(val label: String) {
     DENY("Block")
 }
 
+data class SessionTemplate(
+    val id: String,
+    val name: String,
+    val urls: List<String>,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+object SessionTemplateCodec {
+    private fun b64Enc(s: String): String =
+        java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(s.toByteArray(Charsets.UTF_8))
+
+    private fun b64Dec(s: String): String =
+        String(java.util.Base64.getUrlDecoder().decode(s), Charsets.UTF_8)
+
+    fun encode(templates: List<SessionTemplate>): String =
+        templates.joinToString("\n") { t ->
+            val encodedUrls = t.urls.joinToString(",") { b64Enc(it) }
+            "${b64Enc(t.id)}|${b64Enc(t.name)}|${t.createdAt}|$encodedUrls"
+        }
+
+    fun decode(encoded: String): List<SessionTemplate> {
+        if (encoded.isBlank()) return emptyList()
+        return runCatching {
+            encoded.lineSequence()
+                .filter { it.isNotBlank() }
+                .mapNotNull { line ->
+                    val parts = line.split('|')
+                    if (parts.size < 4) return@mapNotNull null
+                    val id = b64Dec(parts[0])
+                    val name = b64Dec(parts[1])
+                    val createdAt = parts[2].toLongOrNull() ?: 0L
+                    val urls = parts[3].split(',').filter { it.isNotBlank() }.map { b64Dec(it) }
+                    if (urls.isEmpty()) null else SessionTemplate(id = id, name = name, urls = urls, createdAt = createdAt)
+                }
+                .toList()
+        }.getOrDefault(emptyList())
+    }
+
+    /** Formats a split group's URLs and layout into a clean shareable text block. */
+    fun formatSplitGroupShareText(title: String, layoutLabel: String, urls: List<String>): String =
+        buildString {
+            appendLine("$title ($layoutLabel)")
+            urls.forEachIndexed { idx, url ->
+                appendLine("${idx + 1}. $url")
+            }
+        }.trimEnd()
+}
+
 /**
  * Reactive, persisted browser settings matching Chrome/Brave Desktop categories,
  * applied live to [GeckoRuntimeSettings].
@@ -232,6 +280,25 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     var scheduledSyncHours by mutableIntStateOf(prefs.getInt("scheduled_sync_hours", 0))
     var customShortcutsJson by mutableStateOf(prefs.getString("custom_shortcuts_json", "") ?: "")
     var customBangsJson by mutableStateOf(prefs.getString("custom_bangs_json", "") ?: "")
+    var sessionTemplatesJson by mutableStateOf(prefs.getString("session_templates_json", "") ?: "")
+
+    fun getSessionTemplates(): List<SessionTemplate> = SessionTemplateCodec.decode(sessionTemplatesJson)
+
+    fun saveSessionTemplate(name: String, urls: List<String>) {
+        val cleanName = name.trim()
+        val cleanUrls = urls.map { it.trim() }.filter { it.isNotBlank() }
+        if (cleanName.isBlank() || cleanUrls.isEmpty()) return
+        val current = getSessionTemplates().toMutableList()
+        current.add(0, SessionTemplate(id = "tpl_${System.currentTimeMillis()}", name = cleanName, urls = cleanUrls))
+        sessionTemplatesJson = SessionTemplateCodec.encode(current)
+        prefs.edit().putString("session_templates_json", sessionTemplatesJson).apply()
+    }
+
+    fun deleteSessionTemplate(id: String) {
+        val filtered = getSessionTemplates().filterNot { it.id == id }
+        sessionTemplatesJson = SessionTemplateCodec.encode(filtered)
+        prefs.edit().putString("session_templates_json", sessionTemplatesJson).apply()
+    }
 
     fun getCustomBangsMap(): Map<String, String> {
         if (customBangsJson.isBlank()) return emptyMap()
@@ -347,6 +414,7 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
             .putInt("scheduled_sync_hours", scheduledSyncHours)
             .putString("custom_shortcuts_json", customShortcutsJson)
             .putString("custom_bangs_json", customBangsJson)
+            .putString("session_templates_json", sessionTemplatesJson)
             .apply()
 
         applyToRuntime(runtime)

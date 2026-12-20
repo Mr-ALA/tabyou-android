@@ -352,4 +352,30 @@ class TabYouCoreTest {
             UrlResolver.stripTrackingParameters("tabyou://settings")
         )
     }
+
+    @Test
+    fun sessionTemplateCodecAndSplitShareTextWorkAccurately() {
+        val sample = listOf(
+            SessionTemplate(
+                id = "tpl_1",
+                name = "Morning",
+                urls = listOf("https://news.ycombinator.com", "https://github.com"),
+                createdAt = 1_700_000_000_000L
+            )
+        )
+        val encoded = SessionTemplateCodec.encode(sample)
+        val decoded = SessionTemplateCodec.decode(encoded)
+        assertEquals(1, decoded.size)
+        assertEquals("Morning", decoded[0].name)
+        assertEquals(sample[0].urls, decoded[0].urls)
+
+        val shared = SessionTemplateCodec.formatSplitGroupShareText(
+            title = "TabYou Split Group",
+            layoutLabel = "Side-by-Side",
+            urls = sample[0].urls
+        )
+        assertTrue(shared.contains("TabYou Split Group (Side-by-Side)"))
+        assertTrue(shared.contains("1. https://news.ycombinator.com"))
+        assertTrue(shared.contains("2. https://github.com"))
+    }
 }

@@ -454,6 +454,75 @@ fun TabYouSettingsPage(
                                     )
                                 }
                             }
+                            SettingsCard("Named Session Templates") {
+                                var templateName by remember { mutableStateOf("") }
+                                Text(
+                                    text = "Save your current open tabs as a reusable session template and reopen them anytime.",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = templateName,
+                                        onValueChange = { templateName = it },
+                                        placeholder = { Text("e.g. Morning Research") },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Button(onClick = {
+                                        if (state.saveCurrentSessionAsTemplate(templateName)) {
+                                            statusText = "Saved template '${templateName.trim()}'"
+                                            templateName = ""
+                                        }
+                                    }) {
+                                        Text("Save Tabs")
+                                    }
+                                }
+                                val templates = settings.getSessionTemplates()
+                                if (templates.isEmpty()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = "No session templates saved yet.",
+                                        color = c.textMuted,
+                                        fontSize = 12.sp
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        templates.forEach { tpl ->
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(c.bgSurface)
+                                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(tpl.name, color = c.textPrimary, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                                    Text("${tpl.urls.size} tabs", color = c.textMuted, fontSize = 11.sp)
+                                                }
+                                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                    OutlinedButton(onClick = {
+                                                        state.openSessionTemplate(tpl)
+                                                        statusText = "Opened template '${tpl.name}'"
+                                                    }) {
+                                                        Text("Open", fontSize = 11.sp)
+                                                    }
+                                                    TextButton(onClick = { settings.deleteSessionTemplate(tpl.id) }) {
+                                                        Text("Delete", color = Color(0xFFF87171), fontSize = 11.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
 

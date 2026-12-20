@@ -2,6 +2,15 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.3] - 2026-12-20
+### Added
+- **Named Session Templates:** Save open tabs (or any Split Group) as reusable named templates in **Settings → On Startup**, reopen them anytime, or delete them.
+- **Export / Share Split Group:** Added **Share** and **Save as Template** buttons directly on every `Split Group` header in the sidebar to share layout + URLs via Android's share sheet.
+- **Collapsible Tree-Tab Branches:** Parent tabs with nested children now display an expand/collapse chevron and a hidden-count badge (`+N`) when collapsed (automatically expands during tab search).
+
+### Security
+- Bumped runtime cryptography dependency `org.bouncycastle:bcprov-jdk18on` from `1.79` → `1.85` (the only Dependabot-flagged dependency shipped in `releaseRuntimeClasspath`).
+
 ## [0.4.2] - 2026-12-20
 ### Added
 - **URL Tracking Parameter Stripper:** Automatically removes common tracking query parameters (`utm_*`, `fbclid`, `gclid`, `si`, `igshid`, `msclkid`, `mc_cid`, `mc_eid`, `mkt_tok`, `_ga`, `_gl`, etc.) on navigation while preserving functional query params and fragments (toggleable in **Settings → Privacy & Security**).
