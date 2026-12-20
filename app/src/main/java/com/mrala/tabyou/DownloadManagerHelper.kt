@@ -34,7 +34,8 @@ data class DownloadEntry(
  */
 class DownloadManagerHelper(
     private val context: Context,
-    private val storage: WorkspaceStorage
+    private val storage: WorkspaceStorage,
+    val profileId: String = "default"
 ) {
     val downloads = mutableStateListOf<DownloadEntry>()
     var downloadFolderUri by mutableStateOf(storage.loadDownloadFolderUri())
@@ -43,6 +44,11 @@ class DownloadManagerHelper(
     fun setSafFolder(uri: Uri) {
         downloadFolderUri = uri.toString()
         storage.saveDownloadFolderUri(uri.toString())
+    }
+
+    fun clearSafFolder() {
+        downloadFolderUri = null
+        storage.saveDownloadFolderUri("")
     }
 
     fun enqueueWebResponse(response: WebResponse) {
@@ -64,7 +70,7 @@ class DownloadManagerHelper(
             id = id,
             fileName = fileName,
             url = sourceUrl,
-            destinationLabel = if (downloadFolderUri != null) "SAF Folder" else "App Downloads",
+            destinationLabel = if (!downloadFolderUri.isNullOrBlank()) "SAF Folder" else profileDownloadSubfolder(profileId),
             status = "Downloading…",
             mimeType = mimeType
         )
@@ -74,7 +80,7 @@ class DownloadManagerHelper(
             var writtenBytes = 0L
             var savedUri: String? = null
             val resultStatus = runCatching {
-                val safUriStr = downloadFolderUri
+                val safUriStr = downloadFolderUri?.takeIf { it.isNotBlank() }
                 if (safUriStr != null) {
                     val tree = DocumentFile.fromTreeUri(context, Uri.parse(safUriStr))
                         ?: error("Invalid SAF folder")
@@ -85,7 +91,7 @@ class DownloadManagerHelper(
                     } ?: error("Cannot open SAF output stream")
                     savedUri = doc.uri.toString()
                 } else {
-                    val dir = File(context.getExternalFilesDir(null), "Downloads").apply { mkdirs() }
+                    val dir = File(context.getExternalFilesDir(null), profileDownloadSubfolder(profileId)).apply { mkdirs() }
                     val outFile = File(dir, fileName)
                     outFile.outputStream().use { out ->
                         writtenBytes = input.copyTo(out)
@@ -154,6 +160,12 @@ class DownloadManagerHelper(
     }
 
     companion object {
+        /** Computes the isolated app-private download subfolder path for [profileId]. */
+        fun profileDownloadSubfolder(profileId: String): String {
+            val clean = profileId.trim().replace(Regex("[^a-zA-Z0-9_-]"), "_")
+            return if (clean.isBlank() || clean == "default") "Downloads" else "Downloads/profile_$clean"
+        }
+
         fun formatSize(bytes: Long): String {
             if (bytes <= 0L) return ""
             return when {

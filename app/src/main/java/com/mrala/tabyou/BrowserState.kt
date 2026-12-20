@@ -326,6 +326,36 @@ class TabYouState(
     fun childCountOf(parentId: String): Int =
         tabs.count { it.parentTabId == parentId }
 
+    fun togglePlayPauseTab(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        extensionManager?.injectUserCodeForTab(
+            tab.id,
+            "",
+            "(function(){var m=document.querySelector('video,audio');if(m){if(m.paused){m.play();}else{m.pause();}}})();"
+        )
+    }
+
+    fun triggerVideoDownloadHelper(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        extensionManager?.injectUserCodeForTab(
+            tab.id,
+            "",
+            """
+            (function(){
+              try {
+                var els = Array.from(document.querySelectorAll('video,audio'));
+                var src = els.map(function(e){ return e.currentSrc || e.src || (e.querySelector('source') && e.querySelector('source').src) || ''; }).filter(Boolean)[0];
+                if (src) {
+                  prompt('Direct media URL (copy to download or cast):', src);
+                } else {
+                  alert('No direct HTML5 video/audio stream found on this page. Use Share / Cast Link for external apps.');
+                }
+              } catch (_) {}
+            })();
+            """.trimIndent()
+        )
+    }
+
     fun saveCurrentSessionAsTemplate(name: String): Boolean {
         val clean = name.trim()
         val urls = tabs.map { it.url }.filter { it.isNotBlank() && !it.startsWith("tabyou://settings") }

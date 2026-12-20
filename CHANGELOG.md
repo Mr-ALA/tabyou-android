@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.4] - 2026-12-20
+### Added
+- **Global Media Mini-Controller:** Displays a compact media bar in the sidebar footer whenever a tab is playing audio, with tap-to-jump, **Play/Pause**, **Mute/Unmute**, **Cast / Share Link**, and **Video Download Helper** buttons.
+- **Video Download Helper / Cast Link Share:** Detects direct HTML5 `<video>` / `<audio>` stream URLs for copying/downloading and shares media links to external players or casting apps via Android's share sheet.
+- **Per-Profile Download Folders:** Default app-private downloads are now isolated per profile (`Downloads/` for `default`, `Downloads/profile_<id>/` for other profiles) with a **Reset** button when a custom SAF folder is active.
+
 ## [0.4.3] - 2026-12-20
 ### Added
 - **Named Session Templates:** Save open tabs (or any Split Group) as reusable named templates in **Settings → On Startup**, reopen them anytime, or delete them.

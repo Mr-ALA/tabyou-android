@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
@@ -62,11 +63,13 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
@@ -956,6 +959,75 @@ internal fun VerticalTabSidebar(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        val activeMediaTab = state.tabs.firstOrNull { it.isAudioPlaying }
+        if (activeMediaTab != null) {
+            val mediaCtx = androidx.compose.ui.platform.LocalContext.current
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(c.bgSurface)
+                    .border(1.dp, c.accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .clickable { state.selectTab(activeMediaTab.id) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.GraphicEq,
+                    contentDescription = null,
+                    tint = c.accent,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = activeMediaTab.title.ifBlank { "Playing Media" },
+                    color = c.textPrimary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = { state.togglePlayPauseTab(activeMediaTab.id) },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Play / Pause", tint = c.textPrimary, modifier = Modifier.size(15.dp))
+                }
+                IconButton(
+                    onClick = { state.toggleMuteTab(activeMediaTab.id) },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(
+                        if (activeMediaTab.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = if (activeMediaTab.isMuted) "Unmute" else "Mute",
+                        tint = if (activeMediaTab.isMuted) Color(0xFFF87171) else c.textSecondary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(android.content.Intent.EXTRA_SUBJECT, activeMediaTab.title)
+                            putExtra(android.content.Intent.EXTRA_TEXT, activeMediaTab.url)
+                        }
+                        mediaCtx.startActivity(android.content.Intent.createChooser(sendIntent, "Cast / Share Media Link"))
+                    },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(Icons.Default.Cast, contentDescription = "Cast or share link", tint = c.textSecondary, modifier = Modifier.size(14.dp))
+                }
+                IconButton(
+                    onClick = { state.triggerVideoDownloadHelper(activeMediaTab.id) },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(Icons.Default.Download, contentDescription = "Detect media stream URL", tint = c.textSecondary, modifier = Modifier.size(14.dp))
                 }
             }
         }

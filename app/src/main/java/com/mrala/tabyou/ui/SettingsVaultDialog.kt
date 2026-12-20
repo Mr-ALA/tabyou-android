@@ -1004,17 +1004,32 @@ fun TabYouSettingsPage(
                                     Text("Reset Shortcut Defaults")
                                 }
                             }
-                            SettingsCard("Downloads (SAF)") {
-                                val folder = state.downloadManager?.downloadFolderUri ?: "App-private Downloads (default)"
+                            SettingsCard("Downloads (Per-Profile / SAF)") {
+                                val dm = state.downloadManager
+                                val activeProfileId = state.profileManager?.activeProfileId ?: "default"
+                                val defaultLabel = com.mrala.tabyou.DownloadManagerHelper.profileDownloadSubfolder(activeProfileId)
+                                val folder = dm?.downloadFolderUri?.takeIf { it.isNotBlank() } ?: "App-private $defaultLabel (per-profile default)"
+                                Text("Profile: $activeProfileId", color = c.textMuted, fontSize = 11.sp)
                                 Text("Destination: $folder", color = c.textSecondary, fontSize = 12.sp)
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Button(
-                                    onClick = onPickDownloadFolder,
-                                    colors = ButtonDefaults.buttonColors(containerColor = c.accent)
-                                ) {
-                                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Choose SAF Download Folder")
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = onPickDownloadFolder,
+                                        colors = ButtonDefaults.buttonColors(containerColor = c.accent),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Choose SAF Folder")
+                                    }
+                                    if (!dm?.downloadFolderUri.isNullOrBlank()) {
+                                        OutlinedButton(onClick = {
+                                            dm?.clearSafFolder()
+                                            statusText = "Reset downloads to $defaultLabel"
+                                        }) {
+                                            Text("Reset")
+                                        }
+                                    }
                                 }
                             }
                         }

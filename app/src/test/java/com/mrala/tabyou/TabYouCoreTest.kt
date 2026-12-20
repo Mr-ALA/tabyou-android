@@ -378,4 +378,12 @@ class TabYouCoreTest {
         assertTrue(shared.contains("1. https://news.ycombinator.com"))
         assertTrue(shared.contains("2. https://github.com"))
     }
+
+    @Test
+    fun profileDownloadSubfolderIsolatesAndSanitizesProfileIds() {
+        assertEquals("Downloads", DownloadManagerHelper.profileDownloadSubfolder("default"))
+        assertEquals("Downloads", DownloadManagerHelper.profileDownloadSubfolder("   "))
+        assertEquals("Downloads/profile_work", DownloadManagerHelper.profileDownloadSubfolder("work"))
+        assertEquals("Downloads/profile_p_1_a", DownloadManagerHelper.profileDownloadSubfolder("p 1/a"))
+    }
 }

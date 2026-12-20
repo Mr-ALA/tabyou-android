@@ -145,7 +145,7 @@ open class MainActivity : FragmentActivity() {
         settingsState = BrowserSettingsState(applicationContext, activePid).also { it.applyToRuntime(runtime) }
         passwordVault = EncryptedPasswordVault(applicationContext, activePid)
         runtime.autocompleteStorageDelegate = passwordVault
-        downloadManager = DownloadManagerHelper(applicationContext, storage)
+        downloadManager = DownloadManagerHelper(applicationContext, storage, activePid)
         vaultManager = VaultSyncManager(applicationContext, storage)
         appUpdater = AppUpdater(applicationContext)
 
