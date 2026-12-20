@@ -186,6 +186,13 @@ class TabEntry(
     var volumeGainPercent by mutableIntStateOf(100)
 }
 
+/** Computes wrapped adjacent tab index for safe address-bar swipe switching. */
+fun adjacentTabIndex(currentIndex: Int, size: Int, delta: Int): Int? {
+    if (size <= 1 || currentIndex !in 0 until size) return null
+    val raw = (currentIndex + delta) % size
+    return if (raw < 0) raw + size else raw
+}
+
 /**
  * Returns true if any ancestor of [tab] in [allTabs] has [TabEntry.isBranchCollapsed] set.
  * Uses a visited set to remain safe against cyclic parent pointers.
@@ -245,6 +252,7 @@ class TabYouState(
     var isSidebarVisible by mutableStateOf(true)
     var activeSidebarPanel by mutableStateOf(SidebarPanel.TABS)
     var isCommandPaletteOpen by mutableStateOf(false)
+    var isTabSwitcherOpen by mutableStateOf(false)
     var isExtensionsDialogOpen by mutableStateOf(false)
     var isUserScriptsDialogOpen by mutableStateOf(false)
     var isProfilesDialogOpen by mutableStateOf(false)
@@ -268,6 +276,7 @@ class TabYouState(
             bookmarks.addAll(it.loadBookmarks())
             history.addAll(it.loadHistory())
             userScripts.addAll(it.loadUserScripts())
+            closedTabUrls.addAll(it.loadClosedTabUrls())
             val customWs = it.loadCustomWorkspaces()
             if (customWs.isNotEmpty()) {
                 workspaces.addAll(customWs)
@@ -985,7 +994,14 @@ class TabYouState(
 
     fun reopenLastClosedTab() {
         val url = closedTabUrls.removeLastOrNull() ?: return
+        storage?.saveClosedTabUrls(closedTabUrls.toList())
         openNewTab(url = url, makePrimary = true)
+    }
+
+    fun switchAdjacentTab(delta: Int) {
+        val curId = focusedTab?.id ?: return
+        val nextIdx = adjacentTabIndex(tabs.indexOfFirst { it.id == curId }, tabs.size, delta) ?: return
+        selectTab(tabs[nextIdx].id)
     }
 
     fun navigateTab(tab: TabEntry, rawUrl: String) {
@@ -1967,6 +1983,7 @@ class TabYouState(
         if (!removed.isPrivate && !removed.url.startsWith("tabyou://") && removed.url.isNotBlank()) {
             closedTabUrls.add(removed.url)
             if (closedTabUrls.size > 25) closedTabUrls.removeAt(0)
+            storage?.saveClosedTabUrls(closedTabUrls.toList())
         }
         extensionManager?.detachSessionConsole(tabId)
         removed.session?.close()

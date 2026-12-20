@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.4] - 2026-12-20
+### Added
+- **Visual Tab Switcher Grid (`TabSwitcherDialog`):** Full-screen adaptive grid (`GridCells.Adaptive(150.dp)`) accessible via the new `[N]` tab-count badge in `TopCommandBar`, featuring **All / Private** filters, split-group badges, **+ New Tab**, close buttons, and **Reopen** closed tab.
+- **Safe Address-Bar Gestures (Opt-In, Default OFF):** Toggle in **Settings → Appearance** to swipe left/right on the address bar pill to switch tabs and swipe down to open the Tab Switcher — never touches the bottom system gesture edge.
+- **Persistent Recently Closed Tabs:** Up to 25 recently closed non-private tab URLs now persist across app restarts in `WorkspaceStorage` (`closed_tabs_v1`).
+
 ## [0.5.3] - 2026-12-20
 ### Added
 - **Sync v3 Diff Summary (`SyncDiffCalculator`):** SAF vault imports now compute and display exact merge counts (`+N bookmarks`, `+N logins`, `+N profiles`, `+N templates`, `+N bangs`, or `Already up to date`).

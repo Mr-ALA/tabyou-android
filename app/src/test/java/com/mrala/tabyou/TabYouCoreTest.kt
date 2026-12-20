@@ -489,4 +489,14 @@ class TabYouCoreTest {
         )
         assertEquals("Already up to date (0 new items)", empty.formatSummary())
     }
+
+    @Test
+    fun adjacentTabIndexWrapsCleanlyAcrossBoundaries() {
+        assertEquals(null, adjacentTabIndex(0, 0, 1))
+        assertEquals(null, adjacentTabIndex(0, 1, 1))
+        assertEquals(1, adjacentTabIndex(0, 3, 1))
+        assertEquals(2, adjacentTabIndex(0, 3, -1))
+        assertEquals(0, adjacentTabIndex(2, 3, 1))
+        assertEquals(1, adjacentTabIndex(2, 3, -1))
+    }
 }

@@ -269,6 +269,13 @@ private fun TabYouBrowserContent(
         )
     }
 
+    if (state.isTabSwitcherOpen) {
+        TabSwitcherDialog(
+            state = state,
+            onDismiss = { state.isTabSwitcherOpen = false }
+        )
+    }
+
     val extManager = state.extensionManager
     extManager?.pendingInstallPrompt?.let { pending ->
         InstallExtensionDialog(
@@ -527,6 +534,7 @@ private fun TabYouBrowserContent(
             state.pendingContextMenu != null ||
             state.isProfilesDialogOpen ||
             state.isShieldInspectorOpen ||
+            state.isTabSwitcherOpen ||
             state.isCommandPaletteOpen ||
             state.isFocusMode ||
             isFindBarOpen ||
@@ -537,6 +545,7 @@ private fun TabYouBrowserContent(
             state.pendingContextMenu != null -> state.pendingContextMenu = null
             state.isProfilesDialogOpen -> state.isProfilesDialogOpen = false
             state.isShieldInspectorOpen -> state.isShieldInspectorOpen = false
+            state.isTabSwitcherOpen -> state.isTabSwitcherOpen = false
             state.isCommandPaletteOpen -> state.isCommandPaletteOpen = false
             state.isFocusMode -> state.isFocusMode = false
             isFindBarOpen -> {
@@ -762,6 +771,10 @@ private fun TabYouBrowserContent(
                     onClearSiteData = { focusedTab?.let { state.clearCurrentSiteData(it) } },
                     onReopenClosedTab = { state.reopenLastClosedTab() },
                     onEnterPip = onEnterPip,
+                    tabCount = state.tabs.size,
+                    addressBarGesturesEnabled = state.settings?.addressBarGesturesEnabled == true,
+                    onOpenTabSwitcher = { state.isTabSwitcherOpen = true },
+                    onSwitchAdjacentTab = { delta -> state.switchAdjacentTab(delta) },
                     onOpenSettings = { state.openSettingsTab() }
                 )
             }

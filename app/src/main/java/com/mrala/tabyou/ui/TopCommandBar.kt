@@ -14,6 +14,8 @@ import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -180,6 +182,10 @@ internal fun TopCommandBar(
     onOpenCommandPalette: () -> Unit,
     onOpenFindInPage: () -> Unit,
     onOpenNewWindow: () -> Unit = {},
+    tabCount: Int = 1,
+    addressBarGesturesEnabled: Boolean = false,
+    onOpenTabSwitcher: () -> Unit = {},
+    onSwitchAdjacentTab: (Int) -> Unit = {},
     onToggleFocusMode: () -> Unit,
     onToggleReader: () -> Unit,
     onApplyReaderStyle: (String, Int) -> Unit,
@@ -292,6 +298,34 @@ internal fun TopCommandBar(
                 .height(36.dp)
                 .clip(RoundedCornerShape(TabYouTokens.RadiusMd))
                 .background(c.bgSurface)
+                .then(
+                    if (addressBarGesturesEnabled) {
+                        Modifier
+                            .pointerInput(Unit) {
+                                var dragX = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { dragX = 0f },
+                                    onDragEnd = {
+                                        if (dragX > 70f) onSwitchAdjacentTab(-1)
+                                        else if (dragX < -70f) onSwitchAdjacentTab(1)
+                                        dragX = 0f
+                                    },
+                                    onHorizontalDrag = { _, delta -> dragX += delta }
+                                )
+                            }
+                            .pointerInput(Unit) {
+                                var dragY = 0f
+                                detectVerticalDragGestures(
+                                    onDragStart = { dragY = 0f },
+                                    onDragEnd = {
+                                        if (dragY > 60f) onOpenTabSwitcher()
+                                        dragY = 0f
+                                    },
+                                    onVerticalDrag = { _, delta -> dragY += delta }
+                                )
+                            }
+                    } else Modifier
+                )
                 .dragAndDropTarget(
                     shouldStartDragAndDrop = { event ->
                         event.mimeTypes().any { it == android.content.ClipDescription.MIMETYPE_TEXT_PLAIN || it == "text/uri-list" }
@@ -461,6 +495,23 @@ internal fun TopCommandBar(
         }
 
         Spacer(modifier = Modifier.width(6.dp))
+
+        // Tab-count badge opening the Visual Tab Switcher Grid
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(TabYouTokens.RadiusSm))
+                .border(1.5.dp, c.textSecondary, RoundedCornerShape(TabYouTokens.RadiusSm))
+                .clickable { onOpenTabSwitcher() },
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (tabCount > 99) "∞" else "$tabCount",
+                color = c.textPrimary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
 
         Box {
             IconButton(onClick = { splitMenuExpanded = true }, modifier = Modifier.size(36.dp)) {

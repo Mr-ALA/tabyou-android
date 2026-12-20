@@ -385,6 +385,15 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
+                                    title = "Address-Bar Gestures (Safe, Opt-In)",
+                                    subtitle = "Swipe left/right on address bar to switch tabs, swipe down for Tab Switcher",
+                                    checked = settings.addressBarGesturesEnabled
+                                ) {
+                                    settings.addressBarGesturesEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
                                     title = "Show Home Button",
                                     subtitle = "Display quick Start Page button in the top bar",
                                     checked = settings.showHomeButton

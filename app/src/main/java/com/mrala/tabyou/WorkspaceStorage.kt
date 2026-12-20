@@ -113,6 +113,17 @@ class WorkspaceStorage(context: Context, val profileId: String = "default") {
         prefs.edit().putString("downloads_history_v1", encoded).apply()
     }
 
+    fun loadClosedTabUrls(): List<String> {
+        val raw = prefs.getString("closed_tabs_v1", "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return raw.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.toList()
+    }
+
+    fun saveClosedTabUrls(urls: List<String>) {
+        val payload = urls.takeLast(25).joinToString("\n")
+        prefs.edit().putString("closed_tabs_v1", payload).apply()
+    }
+
     fun hasOpenedExtensionPage(url: String): Boolean {
         val set = prefs.getStringSet("opened_ext_pages", emptySet()) ?: emptySet()
         return url in set
