@@ -1,4 +1,4 @@
-# TabYou — Desktop-Grade Adaptive Browser (`v0.4.4`)
+# TabYou — Desktop-Grade Adaptive Browser (`v0.4.5`)
 
 **[English](#tabyou--desktop-grade-adaptive-browser-v041) | [العربية](#arabic-section)**
 
@@ -14,7 +14,7 @@
 - **Obtainium (Recommended):**
   1. In Obtainium → **Add app** → paste `https://github.com/Mr-ALA/tabyou-android`
   2. Or import [`obtainium.json`](https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json) directly.
-- **Direct Sideload APK (`v0.4.4`):** [`TabYou-v0.4.4.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.4.4/TabYou-v0.4.4.apk)
+- **Direct Sideload APK (`v0.4.5`):** [`TabYou-v0.4.5.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.4.5/TabYou-v0.4.5.apk)
 - **GitHub Releases:** Download any release from [**Releases**](https://github.com/Mr-ALA/tabyou-android/releases/latest).
 - **In-App Self-Updater:** Built into **Settings → Updates & About → Check for Updates** (with live download progress bar).
 
@@ -35,7 +35,7 @@
 | **Media, Reading & Tools** | **Global Media Mini-Controller** (sidebar footer: Play/Pause, Mute, Cast/Share, Video Helper), Picture-in-Picture, Per-Tab Mute/Speaker badge, Playback Speed (`1.0x–2.0x`), Volume Boost (`100%–200%`), Reader Mode v2, **Offline Reading List**, **1-Tap Page Translation**, Save as PDF, **Full-Page Screenshot (scroll & stitch `.png`)**, Downloads Manager v2 with **Per-Profile Download Folders** (`FileProvider` tap-to-open & Retry) | `v0.2.2`, `v0.3.4`, `v0.3.5`, `v0.3.12`, `v0.4.4` |
 | **Performance & Shortcuts** | Auto-Sleep Background Tabs + **Never Sleep Domains** allowlist, **Custom Search Bangs (`!bang`)**, **Omnibox Calculator & Unit Converter**, **Per-Site Zoom Badge**, **Keyboard Shortcut Customizer** (`Ctrl+<Key>`), Command Palette v2 (`Ctrl+K`) | `v0.2.1`, `v0.3.4`, `v0.3.6`, `v0.4.1` |
 | **Native Managers** | Full-page responsive **Bookmarks** (`tabyou://bookmarks` + HTML export), **History** (`tabyou://history` grouped by date + range clear), and **Downloads** (`tabyou://downloads` with filters, Open, Share, Retry, Delete) | `v0.4.0` |
-| **Backup & Sync v2** | **Argon2id + AES-256-GCM** encrypted `.tabyou.enc` SAF backup, WebDAV / Git sync (`schema = 2`: Bookmarks, Userscripts, Speed Dial, Custom Workspaces, Reading List, Profiles, Keystore logins & TOTP secrets), and **Scheduled Background Backup** (`WorkManager`) | `v0.2.4`, `v0.3.7` |
+| **Backup & Sync v3** | **Argon2id + AES-256-GCM** encrypted `.tabyou.enc` SAF backup, HTTPS-enforced WebDAV / Git sync (`schema = 3`: Bookmarks, Userscripts, Speed Dial, Workspaces, Reading List, Profiles, Keystore logins & TOTP, **Session Templates**, **Per-Site Permissions**, and **Custom Bangs**), and **Scheduled Background Backup** (`WorkManager`) | `v0.2.4`, `v0.3.7`, `v0.4.5` |
 
 ---
 
@@ -60,7 +60,7 @@
 
 <div dir="rtl" align="right">
 
-<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.4.4</code>)</h1>
+<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.4.5</code>)</h1>
 
 <blockquote dir="rtl" align="right">
 <p dir="rtl" align="right"><strong>متوافق تلقائياً مع الهواتف والأجهزة القابلة للطي والأجهزة اللوحية (<code>arm64-v8a</code> / Android 12+ / API 31+):</strong> يتكيف TabYou تلقائياً حسب عرض الشاشة <strong>بدون حذف أي ميزة</strong>:</p>
@@ -81,7 +81,7 @@
       <li>أو استورد ملف <a href="https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json"><code>obtainium.json</code></a> مباشرة.</li>
     </ol>
   </li>
-  <li><strong>التحميل المباشر لملف APK (<code>v0.4.4</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.4.4/TabYou-v0.4.4.apk"><code>TabYou-v0.4.4.apk</code></a></li>
+  <li><strong>التحميل المباشر لملف APK (<code>v0.4.5</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.4.5/TabYou-v0.4.5.apk"><code>TabYou-v0.4.5.apk</code></a></li>
   <li><strong>إصدارات GitHub:</strong> حمّل أي إصدار من <a href="https://github.com/Mr-ALA/tabyou-android/releases/latest"><strong>الإصدارات (Releases)</strong></a>.</li>
   <li><strong>التحديث من داخل التطبيق:</strong> من خلال <strong>الإعدادات ← التحديثات وحول التطبيق ← التحقق من التحديثات</strong> (مع شريط تقدم التحميل).</li>
 </ul>
@@ -97,7 +97,7 @@
   <li><strong>الإضافات وأدوات المطورين:</strong> دعم إضافات Firefox <code>.xpi</code> من متجر AMO، مثبّت سكريبتات <code>.user.js</code> بنقرة واحدة، ووحدة تحكم <strong>Eruda</strong> مدمجة تعمل بدون إنترنت.</li>
   <li><strong>الوسائط والقراءة:</strong> <strong>متحكم وسائط مصغّر شامل</strong> في أسفل الشريط الجانبي (تشغيل/إيقاف مؤقت، كتم، بث/مشاركة رابط، ومساعد تنزيل الفيديو)، وضع صورة داخل صورة (<code>PiP</code>)، كتم صوت التبويب بنقرة، التحكم بسرعة الفيديو ومستوى الصوت حتى <code>200%</code>، وضع القراءة، <strong>قائمة قراءة بدون إنترنت</strong>، ترجمة الصفحات، حفظ كملف PDF، <strong>التقاط لقطة شاشة كاملة للصفحة (<code>PNG</code>)</strong>، خيار <strong>موقع سطح المكتب</strong> بمربع اختيار، ومدير تنزيلات محسّن مع <strong>مجلدات تنزيل مستقلة لكل ملف شخصي</strong>.</li>
   <li><strong>صفحات إدارة كاملة ومتجاوبة:</strong> مدير <strong>المفضلة</strong> (<code>tabyou://bookmarks</code> مع تصدير HTML)، مدير <strong>السجل</strong> (<code>tabyou://history</code> مقسّم بالتاريخ مع مسح بالساعة/24 ساعة/الكل)، ومدير <strong>التنزيلات</strong> (<code>tabyou://downloads</code> مع فلاتر وفتح ومشاركة وإعادة محاولة وحذف)، بالإضافة إلى <strong>اختصارات بحث مخصصة (<code>!bang</code>)</strong> وحاسبة ومحول وحدات فوري وشارة تكبير الموقع.</li>
-  <li><strong>النسخ الاحتياطي والمزامنة المشفرة (<code>v2</code>):</strong> نسخ احتياطي واستعادة مشفرة (<code>Argon2id + AES-256-GCM</code>) عبر SAF أو WebDAV / Git، مع جدولة نسخ احتياطي تلقائي في الخلفية (<code>WorkManager</code>).</li>
+  <li><strong>النسخ الاحتياطي والمزامنة المشفرة (<code>v3</code>):</strong> نسخ احتياطي واستعادة مشفرة (<code>Argon2id + AES-256-GCM</code>) عبر SAF أو WebDAV / Git (بإلزام <code>HTTPS</code>)، تشمل المفضلة، الخزنة، الملفات الشخصية، <strong>قوالب الجلسات</strong>، <strong>أذونات المواقع</strong>، و<strong>اختصارات البحث المخصصة</strong>، مع جدولة نسخ تلقائي (<code>WorkManager</code>).</li>
 </ul>
 
 </div>

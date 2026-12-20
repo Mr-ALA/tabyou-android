@@ -386,4 +386,34 @@ class TabYouCoreTest {
         assertEquals("Downloads/profile_work", DownloadManagerHelper.profileDownloadSubfolder("work"))
         assertEquals("Downloads/profile_p_1_a", DownloadManagerHelper.profileDownloadSubfolder("p 1/a"))
     }
+
+    @Test
+    fun treeCollapseHandlesNestedBranchesAndCyclesSafely() {
+        val root = TabEntry(id = "r", session = null, initialUrl = "https://example.com").apply {
+            isBranchCollapsed = true
+        }
+        val child = TabEntry(id = "c", session = null, initialUrl = "https://example.com/1").apply {
+            parentTabId = "r"
+        }
+        val grandChild = TabEntry(id = "g", session = null, initialUrl = "https://example.com/2").apply {
+            parentTabId = "c"
+        }
+        assertTrue(isHiddenByCollapsedParent(child, listOf(root, child, grandChild)))
+        assertTrue(isHiddenByCollapsedParent(grandChild, listOf(root, child, grandChild)))
+        assertFalse(isHiddenByCollapsedParent(root, listOf(root, child, grandChild)))
+
+        // Cycle safety check
+        val a = TabEntry(id = "a", session = null).apply { parentTabId = "b" }
+        val b = TabEntry(id = "b", session = null).apply { parentTabId = "a" }
+        assertFalse(isHiddenByCollapsedParent(a, listOf(a, b)))
+    }
+
+    @Test
+    fun codecAndCalculatorHandleEdgeCasesGracefully() {
+        assertTrue(SessionTemplateCodec.decode("").isEmpty())
+        assertTrue(SessionTemplateCodec.decode("corrupt|data").isEmpty())
+        assertEquals("= 20", OmniboxCalculator.tryEvaluate("(2 + 3) * 4"))
+        assertEquals(null, OmniboxCalculator.tryEvaluate("10 / 0"))
+        assertEquals(null, OmniboxCalculator.tryEvaluate("10 foo to bar"))
+    }
 }

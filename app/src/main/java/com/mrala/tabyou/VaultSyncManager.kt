@@ -60,7 +60,7 @@ class VaultSyncManager(
 
     fun exportSnapshotJson(state: TabYouState): String {
         val root = JSONObject()
-        root.put("schema", 2)
+        root.put("schema", 3)
         root.put("exportedAt", System.currentTimeMillis())
 
         val bms = JSONArray()
@@ -148,6 +148,13 @@ class VaultSyncManager(
             )
         }
         root.put("profiles", profArr)
+
+        // Schema v3 additions: session templates, site permissions, and custom search bangs
+        state.settings?.let { s ->
+            root.put("sessionTemplatesEncoded", s.sessionTemplatesJson)
+            root.put("sitePermissionsJson", s.sitePermissionsJson)
+            root.put("customBangsJson", s.customBangsJson)
+        }
         return root.toString()
     }
 
@@ -282,6 +289,57 @@ class VaultSyncManager(
                         colorHex = obj.optLong("colorHex", 0xFF4C8DFFL),
                         requireBiometric = obj.optBoolean("requireBiometric", false)
                     )
+                }
+            }
+        }
+
+        // Schema v3 conflict-free merges (backward-compatible with v1/v2 blobs)
+        val settings = state.settings
+        if (settings != null) {
+            val remoteTplEncoded = root.optString("sessionTemplatesEncoded", "")
+            if (remoteTplEncoded.isNotBlank()) {
+                val remoteTpls = SessionTemplateCodec.decode(remoteTplEncoded)
+                val existingKeys = settings.getSessionTemplates()
+                    .map { "${it.name.lowercase()}\u0000${it.urls.joinToString(",")}" }
+                    .toMutableSet()
+                remoteTpls.forEach { tpl ->
+                    val key = "${tpl.name.lowercase()}\u0000${tpl.urls.joinToString(",")}"
+                    if (existingKeys.add(key)) {
+                        settings.saveSessionTemplate(tpl.name, tpl.urls)
+                    }
+                }
+            }
+
+            val remotePermsStr = root.optString("sitePermissionsJson", "")
+            if (remotePermsStr.isNotBlank()) {
+                runCatching {
+                    val remotePerms = JSONObject(remotePermsStr)
+                    remotePerms.keys().forEach { host ->
+                        val siteObj = remotePerms.optJSONObject(host) ?: return@forEach
+                        SitePermissionType.entries.forEach { pType ->
+                            val rawMode = siteObj.optString(pType.key, "")
+                            if (rawMode.isNotBlank() && settings.getSitePermission(host, pType) == SitePermissionMode.ASK) {
+                                val mode = SitePermissionMode.entries.firstOrNull { it.name == rawMode }
+                                if (mode != null && mode != SitePermissionMode.ASK) {
+                                    settings.setSitePermission(host, pType, mode)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            val remoteBangsStr = root.optString("customBangsJson", "")
+            if (remoteBangsStr.isNotBlank()) {
+                runCatching {
+                    val remoteBangs = JSONObject(remoteBangsStr)
+                    val existing = settings.getCustomBangsMap()
+                    remoteBangs.keys().forEach { bang ->
+                        val tpl = remoteBangs.optString(bang, "")
+                        if (tpl.isNotBlank() && !existing.containsKey(bang.lowercase())) {
+                            settings.setCustomBang(bang, tpl)
+                        }
+                    }
                 }
             }
         }

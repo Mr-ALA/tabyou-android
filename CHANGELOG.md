@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.5] - 2026-12-20
+### Added / Improved
+- **Conflict-Free Sync v3 (`schema = 3`):** Extends encrypted `.tabyou.enc` / WebDAV / Git sync to include **Named Session Templates**, **Per-Site Permission Overrides**, and **Custom Search Bangs (`!bang`)**, while remaining backward-compatible with `v1`/`v2` backups.
+- **Full-Page Screenshot Polish:** Automatically hides `position: fixed` / `sticky` headers after the first frame during scroll-and-stitch capture so navbars don't repeat down the stitched PNG, then restores them cleanly.
+- **Expanded Regression Tests:** Added unit tests for tree-branch collapsing (including cycle safety), corrupt/empty template decoding, and calculator edge cases (`31` total JVM unit tests across `TabYouCoreTest` & `SecurityHardeningTest`).
+
 ## [0.4.4] - 2026-12-20
 ### Added
 - **Global Media Mini-Controller:** Displays a compact media bar in the sidebar footer whenever a tab is playing audio, with tap-to-jump, **Play/Pause**, **Mute/Unmute**, **Cast / Share Link**, and **Video Download Helper** buttons.

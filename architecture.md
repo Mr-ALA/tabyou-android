@@ -1,6 +1,6 @@
 # TabYou Architecture
 
-Current architecture as of **`v0.4.1`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
+Current architecture as of **`v0.4.5`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
 
 ## Stack
 - **UI Shell:** Jetpack Compose + Material 3 with 17 paired Light/Dark palettes (including Chrome Material & Brave palettes) and adaptive phone (`< 600.dp`) / tablet & foldable (`>= 600.dp`) layouts.
@@ -39,8 +39,8 @@ Current architecture as of **`v0.4.1`** (`arm64-v8a`, Android 12+ / API 31+, tar
 - `isMinifyEnabled` is currently `false` pending device-verified ProGuard/R8 keep rules for JGit, BouncyCastle, and GeckoView reflection.
 - Automated security scanning is defined in `.github/workflows/security-scan.yml` (Gitleaks + Gradle dependency graph submission + PR dependency review).
 
-## Planned (`v0.4.2+`)
+## Status (`v0.4.x` Complete)
 - `v0.4.2` — Per-site permissions center, URL tracking parameter stripper, optional cookie banner auto-dismiss.
 - `v0.4.3` — Named session templates, export/share split group, collapsible tree-tab branches.
 - `v0.4.4` — Global media mini-controller, video download/cast helper, per-profile download folders.
-- `v0.4.5` — Automatic live conflict-free sync v3, full-page screenshot polish, expanded tests (including instrumented Keystore tests).
+- `v0.4.5` — Conflict-free Sync v3 (`schema = 3`), full-page screenshot sticky-header hiding, expanded unit tests.

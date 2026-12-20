@@ -1589,8 +1589,11 @@ class TabYouState(
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         val chunks = mutableListOf<android.graphics.Bitmap>()
         val maxPages = 12
+        val hideStickyJs = "(function(){try{document.querySelectorAll('*').forEach(function(el){var p=getComputedStyle(el).position;if(p==='fixed'||p==='sticky'){el.setAttribute('data-ty-vis',el.style.visibility||'');el.setAttribute('data-ty-sticky','1');el.style.visibility='hidden';}});}catch(_){}})();"
+        val restoreStickyJs = "(function(){try{document.querySelectorAll('[data-ty-sticky]').forEach(function(el){el.style.visibility=el.getAttribute('data-ty-vis')||'';el.removeAttribute('data-ty-vis');el.removeAttribute('data-ty-sticky');});}catch(_){}})();"
 
         fun finishAndSave() {
+            session.loadUri("javascript:$restoreStickyJs")
             session.loadUri("javascript:window.scrollTo(0,0);")
             if (chunks.isEmpty()) return
             Thread {
@@ -1636,6 +1639,9 @@ class TabYouState(
                 if (step + 1 >= maxPages) {
                     finishAndSave()
                     return@capturer
+                }
+                if (step == 0) {
+                    session.loadUri("javascript:$hideStickyJs")
                 }
                 session.loadUri("javascript:window.scrollBy(0,window.innerHeight);")
                 handler.postDelayed({ captureStep(step + 1) }, 260L)
