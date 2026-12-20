@@ -12,8 +12,9 @@ android {
         applicationId = "com.mrala.tabyou"
         minSdk = 31
         targetSdk = 35
-        versionCode = 68
-        versionName = "0.5.5"
+        versionCode = 69
+        versionName = "0.5.6"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -101,4 +102,6 @@ dependencies {
     implementation(libs.geckoview.omni.arm64)
 
     testImplementation(libs.junit)
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

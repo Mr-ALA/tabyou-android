@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.6] - 2026-12-20
+### Added / Changed
+- **Instrumented Android Tests (`androidTest`):** Added `androidx.test:runner:1.6.2`, `androidx.test.ext:junit:1.2.1`, and `EncryptedPasswordVaultInstrumentedTest` exercising real Android Keystore vault create/reload/update/exact-host-match/profile-deletion isolation and download missing-file pruning (using throwaway profile IDs).
+- **Emulator CI Workflow:** Added opt-in/weekly `.github/workflows/android-test.yml` running `connectedDebugAndroidTest` on API 34 `arm64-v8a` emulator without slowing down push/tag APK builds.
+- **CI Modernization:** Upgraded `.github/workflows/build.yml` to `actions/checkout@v7`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`, and `softprops/action-gh-release@v3`.
+
 ## [0.5.5] - 2026-12-20
 ### Added
 - **System Media Notification (`MediaNotificationHelper`):** Automatically posts an ongoing Android notification (`tabyou_media` channel) while any tab is playing audio, allowing one-tap return to the browser from the shade or lockscreen (auto-clears when playback stops).
