@@ -2,6 +2,7 @@ package com.mrala.tabyou.ui
 
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.mrala.tabyou.ThemePalette
 
 data class TabYouColors(
@@ -432,6 +433,18 @@ fun paletteToColors(palette: ThemePalette, isDark: Boolean = true): TabYouColors
         isLight = false
     )
     }
+}
+
+object TabYouTokens {
+    val RadiusSm = 8.dp
+    val RadiusMd = 12.dp
+    val RadiusLg = 16.dp
+    val RadiusSheet = 24.dp
+    val BorderHairline = 1.dp
+    val SpaceXs = 4.dp
+    val SpaceSm = 8.dp
+    val SpaceMd = 12.dp
+    val SpaceLg = 16.dp
 }
 
 val LocalTabYouColors = compositionLocalOf { paletteToColors(ThemePalette.MIDNIGHT_COBALT) }

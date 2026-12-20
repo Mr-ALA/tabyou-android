@@ -1,4 +1,4 @@
-# TabYou — Desktop-Grade Adaptive Browser (`v0.5.0`)
+# TabYou — Desktop-Grade Adaptive Browser (`v0.5.1`)
 
 **[English](#tabyou--desktop-grade-adaptive-browser-v041) | [العربية](#arabic-section)**
 
@@ -14,7 +14,7 @@
 - **Obtainium (Recommended):**
   1. In Obtainium → **Add app** → paste `https://github.com/Mr-ALA/tabyou-android`
   2. Or import [`obtainium.json`](https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json) directly.
-- **Direct Sideload APK (`v0.5.0`):** [`TabYou-v0.5.0.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.5.0/TabYou-v0.5.0.apk)
+- **Direct Sideload APK (`v0.5.1`):** [`TabYou-v0.5.1.apk`](https://github.com/Mr-ALA/tabyou-android/releases/download/v0.5.1/TabYou-v0.5.1.apk)
 - **GitHub Releases:** Download any release from [**Releases**](https://github.com/Mr-ALA/tabyou-android/releases/latest).
 - **In-App Self-Updater:** Built into **Settings → Updates & About → Check for Updates** (with live download progress bar).
 
@@ -27,7 +27,7 @@
 | **Platform** | Android 12+ (API 31+), `arm64-v8a`, Adaptive Phone / Foldable / Tablet (`< 600dp` & `≥ 600dp`), checkable **Desktop site** mode | `v0.3.9`–`v0.3.12` |
 | **System Role** | Default Internet Browser (`ROLE_BROWSER`), Standalone Web App Windows (`WebAppActivity` with site favicons), Multi-Window (`SecondaryBrowserActivity`), Share Target (`ACTION_SEND`), Multi-Window Drag & Drop | `v0.2.0`–`v0.2.5` |
 | **Multi-Profile Engine** | True separate users (`ProfileManager`): isolated GeckoView `contextId`, separate Bookmarks, History, Reading List, Speed Dial, Password Vault namespace, Userscripts, Theme/Settings, optional `BiometricPrompt` lock, and Edit/Confirm-Delete on long-press | `v0.3.0`, `v0.3.8` |
-| **Themes & Palettes** | 17 paired **Light** & **Dark** themes including TabYou classics, 7 official **Chrome Material** palettes, and 4 **Brave** palettes | `v0.3.1` |
+| **Themes & Palettes** | 17 paired **Light** & **Dark** themes (TabYou classics, 7 official **Chrome Material** palettes, 4 **Brave** palettes), **unified design tokens**, **phone `⋮` rounded bottom sheet**, **integrated address-bar loading hairline**, icon-driven empty states & sidebar `animateItem()` transitions | `v0.3.1`, `v0.5.1` |
 | **Workspace & Split View** | Collapsible Vertical Tabs (Hidden or 56dp Icon Rail), Auto-Collapse, Instant Tab Search (`Filter tabs…`), Drag-and-Drop Reorder, **Collapsible Tree-Tab Branches** (`+N` badge), Tab Groups, Merged `SplitUnit` 2–4 Pane Grids (`Side-by-Side` & `Top / Bottom`) with **Export/Share Split Group**, **Named Session Templates**, **Compare Scroll Sync**, F11 Focus Mode, Quick-Peek, Burn Workspace (`🔥`) | `v0.2.1`, `v0.3.4`, `v0.3.6`, `v0.4.3` |
 | **Passwords & 2FA Vault** | Hardware-backed Keystore **AES-256-GCM** vault, Auto-Prompt to Save & Auto-Detect Password Updates, optional **Biometric / Device PIN** lock, built-in **RFC 6238 TOTP (2FA)** generator (`otpauth://` / Base32) with 30s countdown & 1-tap copy, local **Password Health Audit** (weak/reused/2FA), Android System Autofill, Installed-Browser Import Wizard (`.html`/`.csv` with auto-delete) | `v0.2.4`, `v0.3.2` |
 | **Privacy & Shields** | Mozilla GeckoView, Strict ETP, Live Tracker Badge, **URL Tracking Parameter Stripper**, **Per-Site Permissions Center** (Camera/Mic/Location/Notifications), optional **Cookie Banner Auto-Dismiss**, **Shield Network Inspector** (blocked request URLs), 1-tap **Visual Element Hider**, Per-Site Shields (Tracking/JS/Site Data), **Site Storage & Cookie Inspector**, 12 DoH Presets + Custom | `v0.2.3`, `v0.3.3`, `v0.4.2` |
@@ -60,7 +60,7 @@
 
 <div dir="rtl" align="right">
 
-<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.5.0</code>)</h1>
+<h1 dir="rtl" align="right">TabYou — متصفح متكامل بمستوى سطح المكتب (<code>v0.5.1</code>)</h1>
 
 <blockquote dir="rtl" align="right">
 <p dir="rtl" align="right"><strong>متوافق تلقائياً مع الهواتف والأجهزة القابلة للطي والأجهزة اللوحية (<code>arm64-v8a</code> / Android 12+ / API 31+):</strong> يتكيف TabYou تلقائياً حسب عرض الشاشة <strong>بدون حذف أي ميزة</strong>:</p>
@@ -81,7 +81,7 @@
       <li>أو استورد ملف <a href="https://raw.githubusercontent.com/Mr-ALA/tabyou-android/main/obtainium.json"><code>obtainium.json</code></a> مباشرة.</li>
     </ol>
   </li>
-  <li><strong>التحميل المباشر لملف APK (<code>v0.5.0</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.5.0/TabYou-v0.5.0.apk"><code>TabYou-v0.5.0.apk</code></a></li>
+  <li><strong>التحميل المباشر لملف APK (<code>v0.5.1</code>):</strong> <a href="https://github.com/Mr-ALA/tabyou-android/releases/download/v0.5.1/TabYou-v0.5.1.apk"><code>TabYou-v0.5.1.apk</code></a></li>
   <li><strong>إصدارات GitHub:</strong> حمّل أي إصدار من <a href="https://github.com/Mr-ALA/tabyou-android/releases/latest"><strong>الإصدارات (Releases)</strong></a>.</li>
   <li><strong>التحديث من داخل التطبيق:</strong> من خلال <strong>الإعدادات ← التحديثات وحول التطبيق ← التحقق من التحديثات</strong> (مع شريط تقدم التحميل).</li>
 </ul>

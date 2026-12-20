@@ -78,11 +78,13 @@ import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -150,7 +152,7 @@ import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.WebAppShortcutHelper
 import org.mozilla.geckoview.GeckoView
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun TopCommandBar(
     isCompact: Boolean = false,
@@ -284,11 +286,11 @@ internal fun TopCommandBar(
                 }
             }
         }
-        Row(
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .height(36.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(TabYouTokens.RadiusMd))
                 .background(c.bgSurface)
                 .dragAndDropTarget(
                     shouldStartDragAndDrop = { event ->
@@ -296,6 +298,10 @@ internal fun TopCommandBar(
                     },
                     target = dropCallback
                 )
+        ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -441,6 +447,18 @@ internal fun TopCommandBar(
                 )
             }
         }
+            if (focusedTab?.isLoading == true) {
+                LinearProgressIndicator(
+                    progress = { (focusedTab.progress / 100f).coerceIn(0.08f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .align(Alignment.BottomCenter),
+                    color = c.accent,
+                    trackColor = Color.Transparent
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.width(6.dp))
 
@@ -565,7 +583,7 @@ internal fun TopCommandBar(
             IconButton(onClick = { moreMenuExpanded = true }, modifier = Modifier.size(36.dp)) {
                 Icon(Icons.Default.MoreVert, contentDescription = "More Tools", tint = c.textSecondary, modifier = Modifier.size(19.dp))
             }
-            DropdownMenu(
+            if (!isCompact) DropdownMenu(
                 expanded = moreMenuExpanded,
                 onDismissRequest = { moreMenuExpanded = false },
                 containerColor = c.bgSidebar
@@ -847,5 +865,103 @@ internal fun TopCommandBar(
             }
         }
     }
+    if (isCompact && moreMenuExpanded) {
+        ModalBottomSheet(
+            onDismissRequest = { moreMenuExpanded = false },
+            containerColor = c.bgSidebar,
+            shape = RoundedCornerShape(topStart = TabYouTokens.RadiusSheet, topEnd = TabYouTokens.RadiusSheet)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SheetQuickTile(Icons.Default.Download, "Downloads", c.accent, Modifier.weight(1f)) {
+                        moreMenuExpanded = false; onDropUrl(UrlResolver.DOWNLOADS_URL)
+                    }
+                    SheetQuickTile(Icons.Default.BookmarkBorder, "Bookmarks", c.textPrimary, Modifier.weight(1f)) {
+                        moreMenuExpanded = false; onDropUrl(UrlResolver.BOOKMARKS_URL)
+                    }
+                    SheetQuickTile(Icons.Default.History, "History", c.textPrimary, Modifier.weight(1f)) {
+                        moreMenuExpanded = false; onDropUrl(UrlResolver.HISTORY_URL)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SheetQuickTile(Icons.Default.Fullscreen, "Focus", c.textPrimary, Modifier.weight(1f)) {
+                        moreMenuExpanded = false; onToggleFocusMode()
+                    }
+                    SheetQuickTile(Icons.Default.Search, "Find", c.textPrimary, Modifier.weight(1f)) {
+                        moreMenuExpanded = false; onOpenFindInPage()
+                    }
+                    SheetQuickTile(Icons.Default.Settings, "Settings", c.accent, Modifier.weight(1f)) {
+                        moreMenuExpanded = false; onOpenSettings()
+                    }
+                }
+                HorizontalDivider(color = c.divider)
+                DropdownMenuItem(
+                    text = { Text("Command Palette", color = c.textPrimary, fontSize = 14.sp) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.accent) },
+                    onClick = { moreMenuExpanded = false; onOpenCommandPalette() }
+                )
+                DropdownMenuItem(
+                    text = { Text("Reader Mode", color = c.textPrimary, fontSize = 14.sp) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = c.textSecondary) },
+                    onClick = { moreMenuExpanded = false; onToggleReader() }
+                )
+                DropdownMenuItem(
+                    text = { Text("Save Page as PDF", color = c.textPrimary, fontSize = 14.sp) },
+                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
+                    onClick = { moreMenuExpanded = false; onSaveAsPdf() }
+                )
+                DropdownMenuItem(
+                    text = { Text("Full-Page Screenshot (PNG)", color = c.textPrimary, fontSize = 14.sp) },
+                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
+                    onClick = { moreMenuExpanded = false; onCaptureScreenshot() }
+                )
+                DropdownMenuItem(
+                    text = { Text(if (focusedTab?.isDesktopMode != false) "✓ Desktop Site" else "Desktop Site", color = c.textPrimary, fontSize = 14.sp) },
+                    leadingIcon = { Icon(Icons.Default.Public, contentDescription = null, tint = c.textSecondary) },
+                    onClick = { moreMenuExpanded = false; onToggleDesktopMode() }
+                )
+                DropdownMenuItem(
+                    text = { Text("Extensions Store", color = c.textPrimary, fontSize = 14.sp) },
+                    leadingIcon = { Icon(Icons.Default.Extension, contentDescription = null, tint = c.textSecondary) },
+                    onClick = { moreMenuExpanded = false; onOpenExtensions() }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun SheetQuickTile(
+    icon: ImageVector,
+    label: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = LocalTabYouColors.current
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(TabYouTokens.RadiusMd))
+            .background(c.bgSurface)
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+        Text(label, color = c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }

@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.1] - 2026-12-20
+### Added / Polished
+- **Unified Design Tokens (`TabYouTokens`):** Standardized corner radii, hairline borders, and spacing constants in `TabYouTheme.kt`.
+- **Phone `⋮` `ModalBottomSheet`:** On compact phone/cover screens, the `⋮` button now opens a rounded Material 3 bottom sheet with a **6-tile quick-actions grid** (**Downloads, Bookmarks, History, Focus, Find, Settings**) and clean tool rows below; tablets/foldables keep the crisp dropdown menu.
+- **Integrated Address Bar Loading Hairline:** Smooth `2.dp` progress indicator tucked along the bottom edge of the address bar pill during page loads.
+- **Icon-Driven Empty States & Tab Micro-Animations:** Added `ManagerEmptyState` cards for empty Bookmarks/History/Downloads pages and `animateItem()` transitions for sidebar tabs.
+
 ## [0.5.0] - 2026-12-20
 ### Added
 - **Persistent Downloads History (Per Profile):** Downloads now persist across app restarts in profile-scoped `WorkspaceStorage` via a pure-Kotlin Base64 codec (`DownloadHistoryCodec`). Interrupted in-flight downloads are safely marked `Failed: interrupted` on reload.

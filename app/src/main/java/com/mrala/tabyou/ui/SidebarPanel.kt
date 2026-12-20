@@ -670,15 +670,17 @@ internal fun VerticalTabSidebar(
                     }
 
                     items(ungroupedTabs, key = { it.id }) { tab ->
-                        SidebarTabRow(
-                            tab = tab,
-                            state = state,
-                            isDragTarget = dragTargetTabId == tab.id,
-                            onBoundsChanged = { tabBounds[tab.id] = it },
-                            onDragStart = { draggingTabId = tab.id },
-                            onDragPosition = { updateSidebarDrag(it) },
-                            onDragEnd = { finishSidebarDrag() }
-                        )
+                        Box(modifier = Modifier.animateItem()) {
+                            SidebarTabRow(
+                                tab = tab,
+                                state = state,
+                                isDragTarget = dragTargetTabId == tab.id,
+                                onBoundsChanged = { tabBounds[tab.id] = it },
+                                onDragStart = { draggingTabId = tab.id },
+                                onDragPosition = { updateSidebarDrag(it) },
+                                onDragEnd = { finishSidebarDrag() }
+                            )
+                        }
                     }
                 }
             }

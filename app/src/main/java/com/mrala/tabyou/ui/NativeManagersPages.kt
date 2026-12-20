@@ -133,7 +133,11 @@ internal fun BookmarksManagerPage(
         ) {
             if (filtered.isEmpty()) {
                 item {
-                    Text("No bookmarks match your search.", color = c.textMuted, fontSize = 13.sp)
+                    ManagerEmptyState(
+                        icon = Icons.Default.Bookmark,
+                        title = "No bookmarks yet",
+                        subtitle = "Tap the bookmark star in the address bar or add one above."
+                    )
                 }
             } else {
                 items(filtered, key = { it.id }) { bm ->
@@ -267,7 +271,13 @@ internal fun HistoryManagerPage(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (grouped.isEmpty()) {
-                item { Text("No history recorded yet.", color = c.textMuted, fontSize = 13.sp) }
+                item {
+                    ManagerEmptyState(
+                        icon = Icons.Default.History,
+                        title = "No browsing history",
+                        subtitle = "Pages you visit outside private workspaces will appear here."
+                    )
+                }
             } else {
                 grouped.forEach { (section, itemsInSection) ->
                     item(key = "hdr-$section") {
@@ -379,7 +389,13 @@ internal fun DownloadsManagerPage(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (filtered.isEmpty()) {
-                item { Text("No downloads in this view.", color = c.textMuted, fontSize = 13.sp) }
+                item {
+                    ManagerEmptyState(
+                        icon = Icons.Default.Download,
+                        title = "No downloads in this view",
+                        subtitle = "Files, PDFs, and full-page screenshots you save will show up here."
+                    )
+                }
             } else {
                 items(filtered, key = { it.id }) { dl ->
                     val isCompleted = dl.status == "Completed"
@@ -430,5 +446,34 @@ internal fun DownloadsManagerPage(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ManagerEmptyState(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String
+) {
+    val c = LocalTabYouColors.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp, horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(TabYouTokens.RadiusLg))
+                .background(c.bgSurface)
+                .border(TabYouTokens.BorderHairline, c.divider, RoundedCornerShape(TabYouTokens.RadiusLg)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(26.dp))
+        }
+        Text(title, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(subtitle, color = c.textMuted, fontSize = 12.sp)
     }
 }
