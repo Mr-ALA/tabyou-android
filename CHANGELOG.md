@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.0] - 2026-12-20
+### Added / Refactored
+- **Modular Settings Foundation (`ui/settings/`):** Extracted shared `SettingsCard`, `ToggleRow`, and `SelectableChip` into `SettingsComponents.kt` alongside new reusable Chrome/Android-style building blocks: `SettingsSummaryRow`, `SettingsExpandableCard`, `SettingsSearchBar`, and `SettingsStatusBadge`.
+- **Searchable Settings Index (`SettingsSearchIndex.kt`):** Pure-Kotlin keyword index supporting both **English and Arabic** search queries across all 9 Settings categories.
+- **Tests:** Added `settingsSearchIndexMatchesEnglishAndArabicKeywords()` in `TabYouCoreTest.kt`.
+
 ## [0.5.7] - 2026-12-20
 ### Changed / Optimized
 - **R8 Minification & Resource Shrinking (`proguard-rules.pro`):** Enabled `isMinifyEnabled = true` and `isShrinkResources = true` on release builds with conservative keep rules for GeckoView, BouncyCastle, JGit, WorkManager, Biometric, and TabYou activities/autofill.

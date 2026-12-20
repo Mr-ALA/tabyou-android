@@ -82,6 +82,9 @@ import com.mrala.tabyou.UrlResolver
 import com.mrala.tabyou.TrackingLevel
 import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.VersionHelper
+import com.mrala.tabyou.ui.settings.SelectableChip
+import com.mrala.tabyou.ui.settings.SettingsCard
+import com.mrala.tabyou.ui.settings.ToggleRow
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -1827,76 +1830,5 @@ fun TabYouSettingsPage(
                 SettingsContentPane(Modifier.weight(1f).fillMaxHeight())
             }
         }
-    }
-}
-
-@Composable
-private fun SettingsCard(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    val c = LocalTabYouColors.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(c.bgFrame)
-            .border(1.dp, c.divider, RoundedCornerShape(12.dp))
-            .padding(16.dp)
-    ) {
-        Text(title, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(modifier = Modifier.height(10.dp))
-        content()
-    }
-}
-
-@Composable
-private fun ToggleRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val c = LocalTabYouColors.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = c.textSecondary, fontSize = 12.sp)
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-@Composable
-private fun SelectableChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val c = LocalTabYouColors.current
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) c.accent.copy(alpha = 0.2f) else c.bgSurface)
-            .border(
-                width = 1.dp,
-                color = if (selected) c.accent else c.divider,
-                shape = RoundedCornerShape(8.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            color = if (selected) c.textPrimary else c.textSecondary,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-        )
     }
 }

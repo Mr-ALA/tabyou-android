@@ -517,4 +517,14 @@ class TabYouCoreTest {
         assertTrue(clampedJs.contains("30px"))
         assertTrue(clampedJs.contains("45ch"))
     }
+
+    @Test
+    fun settingsSearchIndexMatchesEnglishAndArabicKeywords() {
+        val all = com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("")
+        assertEquals(9, all.size)
+        assertTrue(com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("dns").any { it.categoryId == "PRIVACY" })
+        assertTrue(com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("totp").any { it.categoryId == "PASSWORDS" })
+        assertTrue(com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("خصوصية").any { it.categoryId == "PRIVACY" })
+        assertTrue(com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("تحديث").any { it.categoryId == "UPDATES" })
+    }
 }
