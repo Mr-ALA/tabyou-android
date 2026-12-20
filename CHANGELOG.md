@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.5.5] - 2026-12-20
+### Added
+- **System Media Notification (`MediaNotificationHelper`):** Automatically posts an ongoing Android notification (`tabyou_media` channel) while any tab is playing audio, allowing one-tap return to the browser from the shade or lockscreen (auto-clears when playback stops).
+- **Enhanced Reader & Read Aloud Helpers (`MediaAndReaderHelpers.kt`):** Added `ReaderTools` (font picker JS builder for `Sans`/`Serif`/`Mono`, clamped sizing/width/line-height, and reading-time estimator) and `ReadAloudHelper` (`TextToSpeech` wrapper with speed control).
+- **Tests:** Added `readerToolsEstimateReadingTimeAndBuildSafeStyleJs()` in `TabYouCoreTest.kt`.
+
 ## [0.5.4] - 2026-12-20
 ### Added
 - **Visual Tab Switcher Grid (`TabSwitcherDialog`):** Full-screen adaptive grid (`GridCells.Adaptive(150.dp)`) accessible via the new `[N]` tab-count badge in `TopCommandBar`, featuring **All / Private** filters, split-group badges, **+ New Tab**, close buttons, and **Reopen** closed tab.

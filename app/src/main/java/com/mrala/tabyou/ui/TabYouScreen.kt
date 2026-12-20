@@ -209,6 +209,17 @@ private fun TabYouBrowserContent(
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
+    val mediaCtx = androidx.compose.ui.platform.LocalContext.current
+    val mediaNotifier = remember(mediaCtx) { com.mrala.tabyou.MediaNotificationHelper(mediaCtx.applicationContext) }
+    val playingMediaTab = state.tabs.firstOrNull { it.isAudioPlaying }
+    LaunchedEffect(playingMediaTab?.id, playingMediaTab?.title, playingMediaTab?.url) {
+        if (playingMediaTab != null) {
+            val host = runCatching { java.net.URI(playingMediaTab.url).host }.getOrNull().orEmpty()
+            mediaNotifier.showPlaying(playingMediaTab.title, host)
+        } else {
+            mediaNotifier.clear()
+        }
+    }
     val focusedTab = state.focusedTab
     val focusManager = LocalFocusManager.current
     val addressFocusRequester = remember { FocusRequester() }

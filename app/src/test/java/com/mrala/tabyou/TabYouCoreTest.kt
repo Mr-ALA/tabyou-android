@@ -499,4 +499,22 @@ class TabYouCoreTest {
         assertEquals(0, adjacentTabIndex(2, 3, 1))
         assertEquals(1, adjacentTabIndex(2, 3, -1))
     }
+
+    @Test
+    fun readerToolsEstimateReadingTimeAndBuildSafeStyleJs() {
+        assertEquals(0, ReaderTools.estimateReadingMinutes(""))
+        assertEquals(1, ReaderTools.estimateReadingMinutes("one two three four five"))
+        val fourHundredWords = List(400) { "word" }.joinToString(" ")
+        assertEquals(2, ReaderTools.estimateReadingMinutes(fourHundredWords, wordsPerMinute = 200))
+
+        val serifJs = ReaderTools.buildReaderStyleJs(fontFamily = "serif", fontSizePx = 20, lineHeight = 1.8f, maxWidthCh = 70)
+        assertTrue(serifJs.contains("Georgia, serif"))
+        assertTrue(serifJs.contains("20px"))
+        assertTrue(serifJs.contains("70ch"))
+
+        val clampedJs = ReaderTools.buildReaderStyleJs(fontFamily = "mono", fontSizePx = 999, lineHeight = 9f, maxWidthCh = 10)
+        assertTrue(clampedJs.contains("monospace"))
+        assertTrue(clampedJs.contains("30px"))
+        assertTrue(clampedJs.contains("45ch"))
+    }
 }
