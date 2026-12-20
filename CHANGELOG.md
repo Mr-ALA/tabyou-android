@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.2] - 2026-12-20
+### Redesigned / Simplified
+- **Everyday vs. Advanced Split (`SettingsExpandableCard`):** Tucked power-user tools (**Encrypted DNS**, **Site Permissions**, **Custom `!bang` Shortcuts**, **Keyboard Shortcuts**, **Cloud Sync (WebDAV/Git)**, **Password Health Audit**, and **Shortcut Reference**) into clean collapsible **Advanced** cards — 100% of features remain one tap away while every Settings page feels calm and scannable.
+- **Plain-English Copy & Helper Subtitles:** Simplified technical labels (e.g., *Block Trackers & Ads*, *Downloads Folder*, *Encrypted Local Backup*) with concise 1-line helper subtitles under each card.
+
 ## [0.6.1] - 2026-12-20
 ### Added / Redesigned
 - **Clean Phone Settings Hub (`< 600dp`):** Replaced horizontal scrolling category pills with a single-column Chrome/Android-style **Settings Hub** featuring live summary subtitles (e.g., active theme, search engine, saved login count, app version) and a full-width detail view with a **Back** arrow.

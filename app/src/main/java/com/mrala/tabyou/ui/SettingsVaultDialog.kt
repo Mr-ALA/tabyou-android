@@ -85,6 +85,7 @@ import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.VersionHelper
 import com.mrala.tabyou.ui.settings.SelectableChip
 import com.mrala.tabyou.ui.settings.SettingsCard
+import com.mrala.tabyou.ui.settings.SettingsExpandableCard
 import com.mrala.tabyou.ui.settings.SettingsSearchBar
 import com.mrala.tabyou.ui.settings.SettingsSearchIndex
 import com.mrala.tabyou.ui.settings.SettingsSummaryRow
@@ -625,7 +626,10 @@ fun TabYouSettingsPage(
                                     fontSize = 13.sp
                                 )
                             }
-                            SettingsCard("Custom Search Bangs (!bang)") {
+                            SettingsExpandableCard(
+                                title = "Advanced: Custom Search Shortcuts (!bang)",
+                                subtitle = "Create your own !shortcut templates for any site"
+                            ) {
                                 var bangKey by remember { mutableStateOf("") }
                                 var bangUrl by remember { mutableStateOf("") }
                                 val customBangs = settings.getCustomBangsMap()
@@ -689,7 +693,10 @@ fun TabYouSettingsPage(
 
                     SettingsCategory.PRIVACY -> {
                         if (settings != null) {
-                            SettingsCard("Enhanced Tracking Protection") {
+                            SettingsCard(
+                                title = "Block Trackers & Ads",
+                                subtitle = "Stops cross-site trackers and isolates site cookies"
+                            ) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TrackingLevel.entries.forEach { lvl ->
                                         SelectableChip(
@@ -728,7 +735,10 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
-                            SettingsCard("Secure DNS (DNS-over-HTTPS)") {
+                            SettingsExpandableCard(
+                                title = "Advanced: Encrypted DNS",
+                                subtitle = "Choose a private DNS-over-HTTPS provider or custom URL"
+                            ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     DohPreset.entries.forEach { preset ->
                                         SelectableChip(
@@ -858,7 +868,10 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
-                            SettingsCard("Site Permissions Center") {
+                            SettingsExpandableCard(
+                                title = "Advanced: Site Permissions",
+                                subtitle = "Override camera, mic, location & notifications per site"
+                            ) {
                                 var permHostInput by remember { mutableStateOf("") }
                                 val activeHost = runCatching {
                                     android.net.Uri.parse(state.focusedTab?.url.orEmpty()).host?.lowercase()
@@ -1035,7 +1048,10 @@ fun TabYouSettingsPage(
                                     settings.saveAndApply(state.runtime)
                                 }
                             }
-                            SettingsCard("Keyboard Shortcuts (Ctrl + Key)") {
+                            SettingsExpandableCard(
+                                title = "Advanced: Keyboard Shortcuts",
+                                subtitle = "Customize Ctrl+<Key> bindings for external keyboards"
+                            ) {
                                 com.mrala.tabyou.BrowserSettingsState.DEFAULT_SHORTCUTS.keys.forEach { actionId ->
                                     val label = com.mrala.tabyou.BrowserSettingsState.SHORTCUT_LABELS[actionId] ?: actionId
                                     val curKey = settings.getShortcutKey(actionId)
@@ -1066,7 +1082,10 @@ fun TabYouSettingsPage(
                                     Text("Reset Shortcut Defaults")
                                 }
                             }
-                            SettingsCard("Downloads (Per-Profile / SAF)") {
+                            SettingsCard(
+                                title = "Downloads Folder",
+                                subtitle = "Choose where saved files, PDFs, and screenshots are stored"
+                            ) {
                                 val dm = state.downloadManager
                                 val activeProfileId = state.profileManager?.activeProfileId ?: "default"
                                 val defaultLabel = com.mrala.tabyou.DownloadManagerHelper.profileDownloadSubfolder(activeProfileId)
@@ -1186,7 +1205,10 @@ fun TabYouSettingsPage(
                             }
                         }
 
-                        SettingsCard("Zero-Knowledge Local SAF Backup (Argon2id + AES-256-GCM)") {
+                        SettingsCard(
+                            title = "Encrypted Local Backup",
+                            subtitle = "Export or restore an encrypted .tabyou.enc file on your device"
+                        ) {
                             OutlinedTextField(
                                 value = passphrase,
                                 onValueChange = { passphrase = it },
@@ -1225,7 +1247,10 @@ fun TabYouSettingsPage(
                             }
                         }
 
-                        SettingsCard("Encrypted Remote Sync (WebDAV / Git)") {
+                        SettingsExpandableCard(
+                            title = "Advanced: Cloud Sync (WebDAV / Git)",
+                            subtitle = "HTTPS-only end-to-end encrypted sync across devices"
+                        ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SelectableChip("WebDAV", syncModeWebDav, { syncModeWebDav = true }, Modifier.weight(1f))
                                 SelectableChip("Git Repo", !syncModeWebDav, { syncModeWebDav = false }, Modifier.weight(1f))
@@ -1548,7 +1573,10 @@ fun TabYouSettingsPage(
                         val audit = remember(vault?.entries?.toList()) {
                             com.mrala.tabyou.PasswordHealthAuditor.audit(vault?.entries.orEmpty())
                         }
-                        SettingsCard("Local Password Health Audit") {
+                        SettingsExpandableCard(
+                            title = "Password Health Audit",
+                            subtitle = "Check for weak, reused, or 2FA-missing logins locally"
+                        ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${audit.totalCount}", color = c.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -1783,7 +1811,10 @@ fun TabYouSettingsPage(
                                 )
                             }
                         }
-                        SettingsCard("Keyboard Shortcuts") {
+                        SettingsExpandableCard(
+                            title = "Keyboard Shortcut Reference",
+                            subtitle = "Quick reference for Ctrl shortcuts on tablets & desktops"
+                        ) {
                             val shortcuts = listOf(
                                 "Ctrl+T" to "New Tab",
                                 "Ctrl+W" to "Close Tab",
