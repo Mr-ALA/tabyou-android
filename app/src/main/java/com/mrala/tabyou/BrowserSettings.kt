@@ -86,6 +86,19 @@ enum class SidebarCollapseMode(val label: String) {
     ICON_RAIL("Icons Only (56dp)")
 }
 
+enum class SitePermissionType(val label: String, val key: String) {
+    CAMERA("Camera", "camera"),
+    MICROPHONE("Microphone", "microphone"),
+    LOCATION("Location", "location"),
+    NOTIFICATIONS("Notifications", "notifications")
+}
+
+enum class SitePermissionMode(val label: String) {
+    ASK("Ask"),
+    ALLOW("Allow"),
+    DENY("Block")
+}
+
 /**
  * Reactive, persisted browser settings matching Chrome/Brave Desktop categories,
  * applied live to [GeckoRuntimeSettings].
@@ -145,6 +158,61 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     var javaScriptEnabled by mutableStateOf(prefs.getBoolean("js_enabled", true))
     var clearHistoryOnExit by mutableStateOf(prefs.getBoolean("clear_history_on_exit", false))
     var clearSiteDataOnExit by mutableStateOf(prefs.getBoolean("clear_site_data_on_exit", false))
+    var stripTrackingParams by mutableStateOf(prefs.getBoolean("strip_tracking_params", true))
+    var autoDismissCookieBanners by mutableStateOf(prefs.getBoolean("auto_dismiss_cookie_banners", false))
+    var sitePermissionsJson by mutableStateOf(prefs.getString("site_permissions_json", "") ?: "")
+
+    fun getSitePermission(host: String, type: SitePermissionType): SitePermissionMode {
+        val cleanHost = host.trim().lowercase()
+        if (cleanHost.isBlank() || sitePermissionsJson.isBlank()) return SitePermissionMode.ASK
+        return runCatching {
+            val root = org.json.JSONObject(sitePermissionsJson)
+            val siteObj = root.optJSONObject(cleanHost) ?: return SitePermissionMode.ASK
+            enumValueOfOrDefault(siteObj.optString(type.key, ""), SitePermissionMode.ASK)
+        }.getOrDefault(SitePermissionMode.ASK)
+    }
+
+    fun setSitePermission(host: String, type: SitePermissionType, mode: SitePermissionMode) {
+        val cleanHost = host.trim().lowercase()
+        if (cleanHost.isBlank()) return
+        val root = runCatching {
+            if (sitePermissionsJson.isBlank()) org.json.JSONObject() else org.json.JSONObject(sitePermissionsJson)
+        }.getOrDefault(org.json.JSONObject())
+        val siteObj = root.optJSONObject(cleanHost) ?: org.json.JSONObject()
+        if (mode == SitePermissionMode.ASK) {
+            siteObj.remove(type.key)
+        } else {
+            siteObj.put(type.key, mode.name)
+        }
+        if (siteObj.length() == 0) {
+            root.remove(cleanHost)
+        } else {
+            root.put(cleanHost, siteObj)
+        }
+        sitePermissionsJson = root.toString()
+        prefs.edit().putString("site_permissions_json", sitePermissionsJson).apply()
+    }
+
+    fun getAllSitePermissionHosts(): List<String> {
+        if (sitePermissionsJson.isBlank()) return emptyList()
+        return runCatching {
+            val root = org.json.JSONObject(sitePermissionsJson)
+            buildList {
+                root.keys().forEach { add(it) }
+            }.sorted()
+        }.getOrDefault(emptyList())
+    }
+
+    fun clearSitePermissions(host: String) {
+        val cleanHost = host.trim().lowercase()
+        if (cleanHost.isBlank() || sitePermissionsJson.isBlank()) return
+        runCatching {
+            val root = org.json.JSONObject(sitePermissionsJson)
+            root.remove(cleanHost)
+            sitePermissionsJson = root.toString()
+            prefs.edit().putString("site_permissions_json", sitePermissionsJson).apply()
+        }
+    }
 
     // Performance & Input
     var desktopUserAgent by mutableStateOf(prefs.getBoolean("desktop_ua", true))
@@ -261,6 +329,9 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
             .putBoolean("js_enabled", javaScriptEnabled)
             .putBoolean("clear_history_on_exit", clearHistoryOnExit)
             .putBoolean("clear_site_data_on_exit", clearSiteDataOnExit)
+            .putBoolean("strip_tracking_params", stripTrackingParams)
+            .putBoolean("auto_dismiss_cookie_banners", autoDismissCookieBanners)
+            .putString("site_permissions_json", sitePermissionsJson)
             .putBoolean("desktop_ua", desktopUserAgent)
             .putBoolean("double_tap_zoom", doubleTapZoomingEnabled)
             .putBoolean("input_auto_zoom", inputAutoZoomEnabled)

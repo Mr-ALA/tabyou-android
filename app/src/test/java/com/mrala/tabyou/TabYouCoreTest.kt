@@ -330,4 +330,26 @@ class TabYouCoreTest {
         }
         assertTrue("Expected redirect downgrade to HTTP to be rejected", downgradeRejected)
     }
+
+    @Test
+    fun trackingParameterStripperRemovesKnownTrackersAndPreservesFunctionalParams() {
+        assertEquals(
+            "https://example.com/article?id=42&page=2#comments",
+            UrlResolver.stripTrackingParameters(
+                "https://example.com/article?id=42&utm_source=newsletter&utm_medium=email&fbclid=abc&page=2&gclid=xyz#comments"
+            )
+        )
+        assertEquals(
+            "https://youtu.be/dQw4w9WgXcQ",
+            UrlResolver.stripTrackingParameters("https://youtu.be/dQw4w9WgXcQ?si=tracking123")
+        )
+        assertEquals(
+            "https://example.com/clean?q=kotlin",
+            UrlResolver.stripTrackingParameters("https://example.com/clean?q=kotlin")
+        )
+        assertEquals(
+            "tabyou://settings",
+            UrlResolver.stripTrackingParameters("tabyou://settings")
+        )
+    }
 }

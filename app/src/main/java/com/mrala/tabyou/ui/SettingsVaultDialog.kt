@@ -73,6 +73,8 @@ import com.mrala.tabyou.InstalledBrowserDetector
 import com.mrala.tabyou.ReleaseInfo
 import com.mrala.tabyou.SearchEnginePreset
 import com.mrala.tabyou.SidebarCollapseMode
+import com.mrala.tabyou.SitePermissionMode
+import com.mrala.tabyou.SitePermissionType
 import com.mrala.tabyou.StartupBehavior
 import com.mrala.tabyou.TabYouState
 import com.mrala.tabyou.ThemePalette
@@ -625,6 +627,24 @@ fun TabYouSettingsPage(
                             }
                             SettingsCard("Site Content & Data") {
                                 ToggleRow(
+                                    title = "Strip URL Tracking Parameters",
+                                    subtitle = "Remove utm_*, fbclid, gclid, si, and ad-click trackers on navigate",
+                                    checked = settings.stripTrackingParams
+                                ) {
+                                    settings.stripTrackingParams = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = "Auto-Dismiss Cookie Banners",
+                                    subtitle = "Optional best-effort auto-click on 'Reject All' / 'Decline' buttons",
+                                    checked = settings.autoDismissCookieBanners
+                                ) {
+                                    settings.autoDismissCookieBanners = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
                                     title = "Enable JavaScript",
                                     subtitle = "Disable for maximum hardening (may break web apps)",
                                     checked = settings.javaScriptEnabled
@@ -704,6 +724,100 @@ fun TabYouSettingsPage(
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Text("Clear Cookies & Cache")
+                                    }
+                                }
+                            }
+                            SettingsCard("Site Permissions Center") {
+                                var permHostInput by remember { mutableStateOf("") }
+                                val activeHost = runCatching {
+                                    android.net.Uri.parse(state.focusedTab?.url.orEmpty()).host?.lowercase()
+                                }.getOrNull().orEmpty()
+                                Text(
+                                    text = "Override Camera, Microphone, Location, and Notifications per domain (tap a chip to cycle Ask → Allow → Block).",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = permHostInput,
+                                        onValueChange = { permHostInput = it },
+                                        placeholder = { Text(activeHost.ifBlank { "example.com" }) },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Button(onClick = {
+                                        val target = permHostInput.trim().lowercase().ifBlank { activeHost }
+                                        if (target.isNotBlank()) {
+                                            settings.setSitePermission(target, SitePermissionType.LOCATION, SitePermissionMode.DENY)
+                                            permHostInput = ""
+                                            statusText = "Added permission rule for $target"
+                                        }
+                                    }) {
+                                        Text("Add")
+                                    }
+                                }
+                                val permHosts = settings.getAllSitePermissionHosts()
+                                if (permHosts.isEmpty()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = "No per-site overrides yet. Add a domain above.",
+                                        color = c.textMuted,
+                                        fontSize = 12.sp
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        permHosts.forEach { host ->
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(c.bgSurface)
+                                                    .padding(10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(
+                                                        text = host,
+                                                        color = c.textPrimary,
+                                                        fontWeight = FontWeight.Medium,
+                                                        fontSize = 13.sp
+                                                    )
+                                                    TextButton(onClick = { settings.clearSitePermissions(host) }) {
+                                                        Text("Reset", color = Color(0xFFF87171), fontSize = 12.sp)
+                                                    }
+                                                }
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                ) {
+                                                    SitePermissionType.entries.forEach { pType ->
+                                                        val mode = settings.getSitePermission(host, pType)
+                                                        SelectableChip(
+                                                            label = "${pType.label.take(3)}: ${mode.label}",
+                                                            selected = mode != SitePermissionMode.ASK,
+                                                            onClick = {
+                                                                val next = when (mode) {
+                                                                    SitePermissionMode.ASK -> SitePermissionMode.ALLOW
+                                                                    SitePermissionMode.ALLOW -> SitePermissionMode.DENY
+                                                                    SitePermissionMode.DENY -> SitePermissionMode.ASK
+                                                                }
+                                                                settings.setSitePermission(host, pType, next)
+                                                            },
+                                                            modifier = Modifier.weight(1f)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

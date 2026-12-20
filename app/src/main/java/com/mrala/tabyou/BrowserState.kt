@@ -584,6 +584,60 @@ class TabYouState(
             }
         }
 
+        session.permissionDelegate = object : GeckoSession.PermissionDelegate {
+            override fun onContentPermissionRequest(
+                session: GeckoSession,
+                perm: GeckoSession.PermissionDelegate.ContentPermission
+            ): GeckoResult<Int> {
+                val host = hostOf(perm.uri)
+                val type = when (perm.permission) {
+                    GeckoSession.PermissionDelegate.PERMISSION_GEOLOCATION -> SitePermissionType.LOCATION
+                    GeckoSession.PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> SitePermissionType.NOTIFICATIONS
+                    else -> null
+                }
+                val mode = if (type != null && host.isNotBlank()) {
+                    settings?.getSitePermission(host, type) ?: SitePermissionMode.ASK
+                } else {
+                    SitePermissionMode.ASK
+                }
+                return when (mode) {
+                    SitePermissionMode.ALLOW -> GeckoResult.fromValue(GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW)
+                    SitePermissionMode.DENY -> GeckoResult.fromValue(GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY)
+                    SitePermissionMode.ASK -> GeckoResult.fromValue(GeckoSession.PermissionDelegate.ContentPermission.VALUE_PROMPT)
+                }
+            }
+
+            override fun onMediaPermissionRequest(
+                session: GeckoSession,
+                uri: String,
+                video: Array<out GeckoSession.PermissionDelegate.MediaSource>?,
+                audio: Array<out GeckoSession.PermissionDelegate.MediaSource>?,
+                callback: GeckoSession.PermissionDelegate.MediaCallback
+            ) {
+                val host = hostOf(uri)
+                val camMode = if (video != null && video.isNotEmpty()) {
+                    settings?.getSitePermission(host, SitePermissionType.CAMERA) ?: SitePermissionMode.ASK
+                } else null
+                val micMode = if (audio != null && audio.isNotEmpty()) {
+                    settings?.getSitePermission(host, SitePermissionType.MICROPHONE) ?: SitePermissionMode.ASK
+                } else null
+                if (camMode == SitePermissionMode.DENY && micMode == SitePermissionMode.DENY) {
+                    callback.reject()
+                    return
+                }
+                val selectedVideo = if (camMode == SitePermissionMode.DENY) null else video?.firstOrNull()
+                val selectedAudio = if (micMode == SitePermissionMode.DENY) null else audio?.firstOrNull()
+                if (camMode == SitePermissionMode.ALLOW || micMode == SitePermissionMode.ALLOW) {
+                    callback.grant(selectedVideo, selectedAudio)
+                } else if (camMode == SitePermissionMode.DENY || micMode == SitePermissionMode.DENY) {
+                    if (selectedVideo == null && selectedAudio == null) callback.reject()
+                    else callback.grant(selectedVideo, selectedAudio)
+                } else {
+                    callback.reject()
+                }
+            }
+        }
+
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
                 if (entry.url.startsWith("tabyou://") && url == "about:blank") return
@@ -728,7 +782,36 @@ class TabYouState(
                 "document.querySelectorAll('video,audio').forEach(function(m){m.muted=true;});"
             )
         }
+        if (settings?.autoDismissCookieBanners == true &&
+            (entry.url.startsWith("http://") || entry.url.startsWith("https://"))
+        ) {
+            extensionManager?.injectUserCodeForTab(
+                entry.id,
+                "",
+                COOKIE_BANNER_DISMISS_JS
+            )
+        }
     }
+
+    private val COOKIE_BANNER_DISMISS_JS = """
+        (function(){
+          try {
+            var selectors = [
+              '#onetrust-reject-all-handler',
+              '#CybotCookiebotDialogBodyButtonDecline',
+              '#didomi-notice-disagree-button',
+              'button[data-testid*="reject" i]',
+              'button[aria-label*="reject all" i]',
+              'button[aria-label*="decline all" i]',
+              'button.fc-cta-do-not-consent'
+            ];
+            for (var i = 0; i < selectors.length; i++) {
+              var el = document.querySelector(selectors[i]);
+              if (el && el.offsetParent !== null) { el.click(); return; }
+            }
+          } catch (_) {}
+        })();
+    """.trimIndent()
 
     private fun hostOf(url: String): String {
         return runCatching { Uri.parse(url).host?.lowercase() }.getOrNull().orEmpty()
@@ -837,7 +920,12 @@ class TabYouState(
             isSidebarVisible = false
         }
         val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
-        val resolved = UrlResolver.resolveInputToUrl(rawUrl, template, settings?.getCustomBangsMap().orEmpty())
+        val resolvedRaw = UrlResolver.resolveInputToUrl(rawUrl, template, settings?.getCustomBangsMap().orEmpty())
+        val resolved = if (settings?.stripTrackingParams != false) {
+            UrlResolver.stripTrackingParameters(resolvedRaw)
+        } else {
+            resolvedRaw
+        }
         tab.url = resolved
         when (resolved) {
             UrlResolver.DEFAULT_HOME_URL -> {

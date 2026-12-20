@@ -72,6 +72,40 @@ object UrlResolver {
         val encoded = URLEncoder.encode(trimmed, StandardCharsets.UTF_8.name())
         return searchTemplate.replace("%s", encoded)
     }
+
+    private val TRACKING_EXACT_PARAMS = setOf(
+        "fbclid", "gclid", "dclid", "gbraid", "wbraid",
+        "msclkid", "yclid", "igshid", "mc_cid", "mc_eid",
+        "mkt_tok", "si", "_ga", "_gl", "oly_enc_id",
+        "oly_anon_id", "vero_id", "s_kwcid"
+    )
+
+    /**
+     * Strips common tracking query parameters (e.g. utm_*, fbclid, gclid, si)
+     * from HTTP(S) URLs while preserving all functional query parameters and fragments.
+     */
+    fun stripTrackingParameters(rawUrl: String): String {
+        val lower = rawUrl.lowercase()
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) return rawUrl
+        val qIdx = rawUrl.indexOf('?')
+        if (qIdx < 0) return rawUrl
+
+        val hashIdx = rawUrl.indexOf('#', startIndex = qIdx)
+        val base = rawUrl.substring(0, qIdx)
+        val query = if (hashIdx >= 0) rawUrl.substring(qIdx + 1, hashIdx) else rawUrl.substring(qIdx + 1)
+        val fragment = if (hashIdx >= 0) rawUrl.substring(hashIdx) else ""
+        if (query.isEmpty()) return rawUrl
+
+        val parts = query.split('&')
+        val kept = parts.filter { part ->
+            if (part.isEmpty()) return@filter false
+            val eqIdx = part.indexOf('=')
+            val key = (if (eqIdx >= 0) part.substring(0, eqIdx) else part).lowercase()
+            !(key.startsWith("utm_") || key in TRACKING_EXACT_PARAMS)
+        }
+        if (kept.size == parts.size) return rawUrl
+        return if (kept.isEmpty()) "$base$fragment" else "$base?${kept.joinToString("&")}$fragment"
+    }
 }
 
 /**

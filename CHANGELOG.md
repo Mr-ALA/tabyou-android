@@ -2,6 +2,17 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.2] - 2026-12-20
+### Added
+- **URL Tracking Parameter Stripper:** Automatically removes common tracking query parameters (`utm_*`, `fbclid`, `gclid`, `si`, `igshid`, `msclkid`, `mc_cid`, `mc_eid`, `mkt_tok`, `_ga`, `_gl`, etc.) on navigation while preserving functional query params and fragments (toggleable in **Settings → Privacy & Security**).
+- **Per-Site Permissions Center:** Manage per-domain overrides (`Ask → Allow → Block`) for **Camera**, **Microphone**, **Location**, and **Notifications** in **Settings → Privacy & Security**, wired live into `GeckoSession.PermissionDelegate`.
+- **Optional Cookie Banner Auto-Dismiss:** Opt-in best-effort auto-click heuristic for common `Reject All` / `Decline` cookie banner buttons on page load.
+
+### Security (included from hardening pass)
+- Fixed profile deletion to remove the actual per-profile vault file (`passwords_<id>.ks.enc`) via centralized helpers in `EncryptedPasswordVault`.
+- Enforced HTTPS-only URLs, rejected embedded credentials, and blocked HTTP redirect downgrades for WebDAV & Git sync credentials.
+- Enabled GitHub Dependency Graph submission, Dependabot security updates, and PR dependency review in `.github/workflows/security-scan.yml`; updated `SECURITY.md`, `architecture.md`, and added MIT `LICENSE`.
+
 ## [0.4.1] - 2026-12-19
 ### Added
 - **Custom Search Bangs (`!bang`):** Add, view, and remove custom keyword bangs (e.g., `!r` → `https://www.reddit.com/search/?q=%s`) in **Settings → Search Engine**.
