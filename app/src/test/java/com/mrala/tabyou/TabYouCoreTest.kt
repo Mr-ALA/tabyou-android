@@ -300,9 +300,17 @@ class TabYouCoreTest {
             VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/tabyou-vault.enc", "/v2/tabyou-vault.enc")
         )
         assertEquals(
-            "https://cdn.example.com/tabyou-vault.enc",
-            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/tabyou-vault.enc", "https://cdn.example.com/tabyou-vault.enc")
+            "https://dav.example.com:443/v2/tabyou-vault.enc",
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/tabyou-vault.enc", "https://dav.example.com:443/v2/tabyou-vault.enc")
         )
+
+        var crossOriginRejected = false
+        try {
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/tabyou-vault.enc", "https://cdn.example.com/tabyou-vault.enc")
+        } catch (_: IllegalArgumentException) {
+            crossOriginRejected = true
+        }
+        assertTrue("Expected cross-origin HTTPS redirect to be rejected", crossOriginRejected)
 
         val rejected = listOf(
             "",

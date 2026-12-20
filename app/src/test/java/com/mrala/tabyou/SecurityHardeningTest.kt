@@ -110,6 +110,32 @@ class SecurityHardeningTest {
         assertThrows(IllegalArgumentException::class.java) {
             VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/a", "   ")
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/a", "https://evil.example.com/a")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            VaultSyncManager.resolveHttpsRedirect("https://dav.example.com/a", "https://dav.example.com:8443/a")
+        }
+    }
+
+    @Test
+    fun loginOriginMatchingRequiresExactHostAndPreventsHttpsDowngrade() {
+        assertTrue(EncryptedPasswordVault.matchesLoginOrigin("https://app.example.com", "https://app.example.com/login"))
+        assertTrue(EncryptedPasswordVault.matchesLoginOrigin("https://app.example.com", "app.example.com"))
+        assertTrue(EncryptedPasswordVault.matchesLoginOrigin("https://APP.EXAMPLE.COM", "https://app.example.com/auth"))
+
+        // Reject parent/subdomain broadening
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("https://app.example.com", "https://example.com"))
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("https://app.example.com", "https://evil.app.example.com"))
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("https://example.com", "https://phish.example.com"))
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("https://a.github.io", "https://github.io"))
+
+        // Reject HTTPS -> HTTP downgrade
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("https://app.example.com", "http://app.example.com/login"))
+
+        // Reject blank/malformed origins
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("", "https://example.com"))
+        assertFalse(EncryptedPasswordVault.matchesLoginOrigin("https://example.com", ""))
     }
 
     private fun <T : Throwable> assertThrows(expected: Class<T>, block: () -> Unit) {

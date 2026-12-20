@@ -52,6 +52,35 @@ class EncryptedPasswordVault(context: Context, val profileId: String = "default"
             val deletedLegacy = if (legacy.exists()) legacy.delete() else false
             return deletedCurrent || deletedLegacy
         }
+
+        /**
+         * Strictly matches a saved login origin against a requested URL or domain.
+         * Requires exact host equality (no cross-subdomain/parent matching) and refuses
+         * to offer HTTPS-saved credentials on an explicit HTTP URL.
+         */
+        fun matchesLoginOrigin(savedOrigin: String, urlOrDomain: String): Boolean {
+            val rawSaved = savedOrigin.trim()
+            val rawTarget = urlOrDomain.trim()
+            if (rawSaved.isEmpty() || rawTarget.isEmpty()) return false
+
+            val savedUri = runCatching { URI(rawSaved) }.getOrNull() ?: return false
+            val savedHost = savedUri.host?.lowercase().orEmpty()
+            if (savedHost.isBlank()) return false
+
+            val targetUri = if (rawTarget.contains("://")) {
+                runCatching { URI(rawTarget) }.getOrNull() ?: return false
+            } else null
+
+            val targetHost = (targetUri?.host ?: rawTarget.substringBefore('/').substringBefore(':')).lowercase()
+            if (targetHost.isBlank()) return false
+
+            // Never downgrade HTTPS-saved credentials onto an explicit HTTP page.
+            val savedScheme = savedUri.scheme?.lowercase().orEmpty()
+            val targetScheme = targetUri?.scheme?.lowercase().orEmpty()
+            if (savedScheme == "https" && targetScheme == "http") return false
+
+            return savedHost == targetHost
+        }
     }
 
     private val vaultFile = vaultFile(context.filesDir, profileId)
@@ -110,16 +139,8 @@ class EncryptedPasswordVault(context: Context, val profileId: String = "default"
     }
 
     fun findMatchingLogins(urlOrDomain: String): List<SavedLoginEntry> {
-        val raw = urlOrDomain.trim().lowercase()
-        val targetHost = (runCatching { URI(raw).host?.lowercase() }.getOrNull() ?: raw)
-            .removePrefix("www.")
-        if (targetHost.isBlank()) return emptyList()
-        return entries.filter { entry ->
-            val host = runCatching { URI(entry.origin).host?.lowercase() }.getOrNull()
-                .orEmpty()
-                .removePrefix("www.")
-            host == targetHost || host.endsWith(".$targetHost") || targetHost.endsWith(".$host")
-        }
+        if (urlOrDomain.isBlank()) return emptyList()
+        return entries.filter { entry -> matchesLoginOrigin(entry.origin, urlOrDomain) }
     }
 
     fun classifyLoginSave(rawOrigin: String?, username: String?, password: String?): LoginSaveAction {

@@ -48,13 +48,27 @@ class VaultSyncManager(
         }
 
         /**
-         * Resolves a redirect target against [currentUrl] and rejects any downgrade away from HTTPS.
+         * Resolves a redirect target against [currentUrl], rejects any downgrade away from HTTPS,
+         * and enforces same-origin (scheme + host + effective port) so Basic Auth credentials are
+         * never leaked to a third-party redirect host.
          */
         fun resolveHttpsRedirect(currentUrl: String, location: String?): String {
             val cleanLoc = location?.trim().orEmpty()
             require(cleanLoc.isNotEmpty()) { "Server returned redirect without a Location header" }
-            val resolved = URI(currentUrl).resolve(cleanLoc).toString()
-            return requireHttpsSyncUrl(resolved)
+            val currentUri = URI(requireHttpsSyncUrl(currentUrl))
+            val resolvedStr = currentUri.resolve(cleanLoc).toString()
+            val resolvedUri = URI(requireHttpsSyncUrl(resolvedStr))
+
+            val curPort = if (currentUri.port >= 0) currentUri.port else 443
+            val resPort = if (resolvedUri.port >= 0) resolvedUri.port else 443
+            require(
+                resolvedUri.scheme.equals(currentUri.scheme, ignoreCase = true) &&
+                    resolvedUri.host.equals(currentUri.host, ignoreCase = true) &&
+                    resPort == curPort
+            ) {
+                "Refusing cross-origin redirect from ${currentUri.host}:$curPort to ${resolvedUri.host}:$resPort"
+            }
+            return resolvedStr
         }
     }
 
