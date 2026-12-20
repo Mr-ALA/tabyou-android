@@ -1077,43 +1077,8 @@ internal fun VerticalTabSidebar(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.End
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                pm?.profiles?.forEach { prof ->
-                    val selected = pm.activeProfileId == prof.id
-                    val dotColor = Color(prof.colorHex)
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selected) c.bgSurfaceHover else Color.Transparent)
-                            .combinedClickable(
-                                onClick = { switchProfileWithOptionalLock(prof) },
-                                onLongClick = { profileActionTarget = prof }
-                            )
-                            .padding(horizontal = 7.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(dotColor)
-                        )
-                        if (selected) {
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(prof.name, color = c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                        }
-                    }
-                }
-                IconButton(onClick = { state.isProfilesDialogOpen = true }, modifier = Modifier.size(26.dp)) {
-                    Icon(Icons.Default.Add, contentDescription = "Manage Profiles", tint = c.textMuted, modifier = Modifier.size(15.dp))
-                }
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { state.burnWorkspace(state.activeWorkspaceId) }, modifier = Modifier.size(28.dp)) {
                     Icon(Icons.Default.Whatshot, contentDescription = "Burn Workspace", tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))

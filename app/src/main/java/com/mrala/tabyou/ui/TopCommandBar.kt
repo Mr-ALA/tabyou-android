@@ -578,6 +578,30 @@ internal fun TopCommandBar(
                         onOpenSettings()
                     }
                 )
+                DropdownMenuItem(
+                    text = { Text("Downloads", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.accent) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onDropUrl(UrlResolver.DOWNLOADS_URL)
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Bookmarks", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.BookmarkBorder, contentDescription = null, tint = c.textSecondary) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onDropUrl(UrlResolver.BOOKMARKS_URL)
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("History", color = c.textPrimary, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.History, contentDescription = null, tint = c.textSecondary) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onDropUrl(UrlResolver.HISTORY_URL)
+                    }
+                )
                 HorizontalDivider(color = c.divider)
                 DropdownMenuItem(
                     text = { Text("Command Palette (Ctrl+K)", color = c.textPrimary, fontSize = 13.sp) },

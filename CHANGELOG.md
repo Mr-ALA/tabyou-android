@@ -2,6 +2,15 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.4.6] - 2026-12-20
+### Fixed
+- **Download Feedback & Quick Access:** Added instant **Toast** notifications on download start, completion, and failure in `DownloadManagerHelper`, fixed `deleteDownload()` to target the active profile's download subfolder, and added **Downloads**, **Bookmarks**, and **History** shortcuts directly at the top of the `⋮` options menu (works on both phone and tablet/foldable layouts).
+- **Removed Duplicate Sidebar Profile Strip:** Removed the redundant bottom profile row in the sidebar footer, keeping only the clean top profile chip (Burn Workspace & Extensions remain in the footer).
+
+### Security (since `v0.4.5`)
+- Enforced same-origin HTTPS redirects (`scheme + host + effective port`) for WebDAV sync credentials (`VaultSyncManager.resolveHttpsRedirect`).
+- Tightened autofill origin matching to exact host equality without parent/subdomain broadening and blocked HTTPS → HTTP downgrades (`EncryptedPasswordVault.matchesLoginOrigin`).
+
 ## [0.4.5] - 2026-12-20
 ### Added / Improved
 - **Conflict-Free Sync v3 (`schema = 3`):** Extends encrypted `.tabyou.enc` / WebDAV / Git sync to include **Named Session Templates**, **Per-Site Permission Overrides**, and **Custom Search Bangs (`!bang`)**, while remaining backward-compatible with `v1`/`v2` backups.

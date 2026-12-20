@@ -3,6 +3,9 @@ package com.mrala.tabyou
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -75,6 +78,9 @@ class DownloadManagerHelper(
             mimeType = mimeType
         )
         downloads.add(0, entry)
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(context, "Downloading $fileName…", Toast.LENGTH_SHORT).show()
+        }
 
         CoroutineScope(Dispatchers.IO).launch {
             var writtenBytes = 0L
@@ -113,6 +119,10 @@ class DownloadManagerHelper(
                     localUri = savedUri
                 )
             }
+            Handler(Looper.getMainLooper()).post {
+                val msg = if (resultStatus == "Completed") "Downloaded $fileName" else "Download failed: $fileName"
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -148,7 +158,7 @@ class DownloadManagerHelper(
         downloads.removeAll { it.id == entry.id }
         if (deleteFile) {
             runCatching {
-                val dir = File(context.getExternalFilesDir(null), "Downloads")
+                val dir = File(context.getExternalFilesDir(null), profileDownloadSubfolder(profileId))
                 val f = File(dir, entry.fileName)
                 if (f.exists()) f.delete()
             }
