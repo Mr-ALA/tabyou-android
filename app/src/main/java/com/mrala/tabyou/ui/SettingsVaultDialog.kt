@@ -88,6 +88,7 @@ import com.mrala.tabyou.ui.settings.SettingsCard
 import com.mrala.tabyou.ui.settings.SettingsExpandableCard
 import com.mrala.tabyou.ui.settings.SettingsSearchBar
 import com.mrala.tabyou.ui.settings.SettingsSearchIndex
+import com.mrala.tabyou.ui.settings.SettingsStatusBadge
 import com.mrala.tabyou.ui.settings.SettingsSummaryRow
 import com.mrala.tabyou.ui.settings.ToggleRow
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -1742,18 +1743,26 @@ fun TabYouSettingsPage(
 
                     SettingsCategory.UPDATES -> {
                         var showSecretAshes by remember { mutableStateOf(false) }
+                        var showResetConfirm by remember { mutableStateOf(false) }
 
                         SettingsCard("TabYou Browser") {
-                            Text(
-                                text = "Installed Version: v${BuildConfig.VERSION_NAME}",
-                                color = c.textPrimary,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.combinedClickable(
-                                    onClick = {},
-                                    onLongClick = { showSecretAshes = true }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Installed Version: v${BuildConfig.VERSION_NAME}",
+                                    color = c.textPrimary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.combinedClickable(
+                                        onClick = {},
+                                        onLongClick = { showSecretAshes = true }
+                                    )
                                 )
-                            )
+                                SettingsStatusBadge("R8 Optimized", c.accent)
+                            }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text("Repo: github.com/Mr-ALA/tabyou-android", color = c.textSecondary, fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(12.dp))
@@ -1841,6 +1850,87 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
+                        }
+
+                        if (settings != null) {
+                            SettingsCard("Quick Setup") {
+                                Text(
+                                    text = "Tune everyday defaults quickly without resetting your saved passwords, bookmarks, or profiles.",
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text("Theme Mode", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    AppThemeMode.entries.forEach { mode ->
+                                        SelectableChip(
+                                            label = mode.label,
+                                            selected = settings.themeMode == mode,
+                                            onClick = {
+                                                settings.themeMode = mode
+                                                settings.saveAndApply(state.runtime)
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                ToggleRow(
+                                    title = "Phone Address Bar at Bottom",
+                                    subtitle = "Easier one-handed reach on phones (tablet mode unchanged)",
+                                    checked = settings.phoneAddressBarAtBottom
+                                ) {
+                                    settings.phoneAddressBarAtBottom = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                OutlinedButton(
+                                    onClick = { showResetConfirm = true },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Reset Settings to Defaults…", color = Color(0xFFF87171))
+                                }
+                            }
+                        }
+
+                        if (showResetConfirm && settings != null) {
+                            AlertDialog(
+                                onDismissRequest = { showResetConfirm = false },
+                                containerColor = c.bgSidebar,
+                                title = {
+                                    Text(
+                                        "Reset Settings to Defaults?",
+                                        color = c.textPrimary,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        "This restores appearance, startup, search, privacy, and gesture preferences to TabYou's defaults. Your passwords, bookmarks, history, extensions, and profiles will not be deleted.",
+                                        color = c.textSecondary,
+                                        fontSize = 13.sp
+                                    )
+                                },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            settings.resetPreferencesToDefaults(state.runtime)
+                                            showResetConfirm = false
+                                            statusText = "Settings reset to defaults."
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
+                                    ) {
+                                        Text("Reset")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showResetConfirm = false }) {
+                                        Text("Cancel", color = c.textSecondary)
+                                    }
+                                }
+                            )
                         }
 
                         if (showSecretAshes) {

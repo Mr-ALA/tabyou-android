@@ -357,6 +357,39 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
         prefs.edit().remove("custom_shortcuts_json").apply()
     }
 
+    /**
+     * Resets browser preferences back to clean defaults without touching
+     * saved passwords, bookmarks, history, downloads, or session templates.
+     */
+    fun resetPreferencesToDefaults(runtime: GeckoRuntime) {
+        themeMode = AppThemeMode.DARK
+        themePalette = ThemePalette.MIDNIGHT_COBALT
+        sidebarOnRight = false
+        compactSidebar = false
+        autoCollapseSidebar = false
+        sidebarCollapseMode = SidebarCollapseMode.HIDDEN
+        bottomAddressBar = false
+        phoneAddressBarAtBottom = false
+        addressBarGesturesEnabled = false
+        showHomeButton = true
+        fontSizeFactor = 1.0f
+        webFontsEnabled = true
+        fontInflationEnabled = false
+        startupBehavior = StartupBehavior.START_PAGE
+        searchEnginePreset = SearchEnginePreset.DUCKDUCKGO
+        trackingLevel = TrackingLevel.STRICT
+        isolateCrossSiteCookies = true
+        httpsOnlyMode = HttpsOnlyMode.PRIVATE_ONLY
+        dohPreset = DohPreset.OFF
+        javaScriptEnabled = true
+        stripTrackingParams = true
+        autoDismissCookieBanners = false
+        desktopUserAgent = true
+        autoSleepMinutes = 30
+        treeStyleTabsEnabled = true
+        saveAndApply(runtime)
+    }
+
     private fun parseShortcutsMap(): Map<String, String> {
         if (customShortcutsJson.isBlank()) return emptyMap()
         return runCatching {

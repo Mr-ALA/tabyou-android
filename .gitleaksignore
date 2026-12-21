@@ -1,0 +1,2 @@
+# Verified false positive inside third-party minified DevTools library (eruda.min.js)
+d246fdcf595171852538dbd6467f4e5b7cb1d6df:app/src/main/assets/web_extensions/tabyou_console/eruda.min.js:generic-api-key:8

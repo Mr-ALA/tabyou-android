@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.3] - 2026-12-21
+### Added / Fixed
+- **Guided Quick Setup Card:** Added a compact 15-second setup card under **Settings → Updates & About** for Theme Mode and Phone Address-Bar Position, plus an `R8 Optimized` status badge.
+- **Safe Reset Settings to Defaults:** Added `BrowserSettingsState.resetPreferencesToDefaults()` with an explicit confirmation dialog that restores preferences without touching saved passwords, bookmarks, history, downloads, or session templates.
+- **CI Fixes:** Added `.gitleaksignore` for the verified third-party false positive in `eruda.min.js#L8` and enabled GitHub Actions PR creation so `Upstream GeckoView Sync Check` can open update PRs automatically.
+
 ## [0.6.2] - 2026-12-20
 ### Redesigned / Simplified
 - **Everyday vs. Advanced Split (`SettingsExpandableCard`):** Tucked power-user tools (**Encrypted DNS**, **Site Permissions**, **Custom `!bang` Shortcuts**, **Keyboard Shortcuts**, **Cloud Sync (WebDAV/Git)**, **Password Health Audit**, and **Shortcut Reference**) into clean collapsible **Advanced** cards — 100% of features remain one tap away while every Settings page feels calm and scannable.
