@@ -12,3 +12,4 @@
 *.keystore
 !debug.keystore
 /dist-apk
+STATE.md
