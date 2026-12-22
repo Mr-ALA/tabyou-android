@@ -70,10 +70,10 @@ class DownloadManagerHelper(
         if (nm.getNotificationChannel(DOWNLOAD_CHANNEL_ID) == null) {
             val channel = NotificationChannel(
                 DOWNLOAD_CHANNEL_ID,
-                "TabYou Downloads",
+                context.getString(R.string.notif_downloads_channel),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows download progress and completion notifications."
+                description = context.getString(R.string.notif_downloads_channel_desc)
             }
             nm.createNotificationChannel(channel)
         }
@@ -93,7 +93,7 @@ class DownloadManagerHelper(
         runCatching {
             val notif = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle("Downloading")
+                .setContentTitle(context.getString(R.string.notif_downloading_title))
                 .setContentText(fileName)
                 .setOngoing(true)
                 .setProgress(0, 0, true)
@@ -111,7 +111,7 @@ class DownloadManagerHelper(
                     if (completed) android.R.drawable.stat_sys_download_done
                     else android.R.drawable.stat_notify_error
                 )
-                .setContentTitle(if (completed) "Download complete" else "Download failed")
+                .setContentTitle(context.getString(if (completed) R.string.notif_download_complete else R.string.notif_download_failed))
                 .setContentText(entry.fileName)
                 .setAutoCancel(true)
                 .setOngoing(false)
@@ -173,7 +173,7 @@ class DownloadManagerHelper(
         persistDownloads()
         postProgressNotification(notifId, safeFileName)
         Handler(Looper.getMainLooper()).post {
-            Toast.makeText(context, "Downloading $safeFileName…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_downloading_file, safeFileName), Toast.LENGTH_SHORT).show()
         }
 
         CoroutineScope(Dispatchers.IO).launch {

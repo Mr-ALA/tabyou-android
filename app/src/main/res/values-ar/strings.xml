@@ -306,4 +306,40 @@
     <string name="inspector_clear_site">مسح كوكيز وبيانات هذا الموقع</string>
     <string name="inspector_hide_element">إخفاء عنصر من الصفحة</string>
     <string name="palette_placeholder">ابحث في التبويبات والإشارات والسجل أو !yt / !gh أو رابط…</string>
+
+    <!-- Native Managers (Bookmarks, History, Downloads) -->
+    <string name="mgr_bookmarks_count">الإشارات المرجعية (%1$d)</string>
+    <string name="mgr_export_html">تصدير HTML</string>
+    <string name="mgr_add_plus">+ إضافة</string>
+    <string name="mgr_search_bookmarks">البحث في الإشارات المرجعية…</string>
+    <string name="mgr_empty_bookmarks_title">لا توجد إشارات مرجعية بعد</string>
+    <string name="mgr_empty_bookmarks_sub">اضغط نجمة الإشارة في شريط العناوين أو أضف واحدة أعلاه.</string>
+    <string name="mgr_add_bookmark_title">إضافة إشارة مرجعية</string>
+    <string name="mgr_history_count">السجل (%1$d)</string>
+    <string name="mgr_clear_hour">مسح آخر ساعة</string>
+    <string name="mgr_clear_24h">مسح آخر 24 ساعة</string>
+    <string name="mgr_clear_all">مسح الكل</string>
+    <string name="mgr_search_history">البحث في السجل…</string>
+    <string name="mgr_empty_history_title">لا يوجد سجل تصفح</string>
+    <string name="mgr_empty_history_sub">ستظهر الصفحات التي تزورها خارج مساحات العمل الخاصة هنا.</string>
+    <string name="mgr_downloads_count">التنزيلات (%1$d)</string>
+    <string name="mgr_clean_missing">تنظيف المفقود</string>
+    <string name="mgr_saf_folder">مجلد SAF</string>
+    <string name="mgr_empty_downloads_title">لا توجد تنزيلات هنا</string>
+    <string name="mgr_empty_downloads_sub">ستظهر الملفات وملفات PDF ولقطات الشاشة المحفوظة هنا.</string>
+    <string name="mgr_open">فتح</string>
+    <string name="mgr_share">مشاركة</string>
+    <string name="mgr_retry">إعادة المحاولة</string>
+
+    <!-- Notifications & Toasts -->
+    <string name="notif_downloads_channel">تنزيلات TabYou</string>
+    <string name="notif_downloads_channel_desc">يعرض إشعارات تقدّم واكتمال التنزيلات.</string>
+    <string name="notif_downloading_title">جارٍ التنزيل</string>
+    <string name="notif_download_complete">اكتمل التنزيل</string>
+    <string name="notif_download_failed">فشل التنزيل</string>
+    <string name="toast_downloading_file">جارٍ تنزيل %1$s…</string>
+    <string name="notif_media_channel">وسائط TabYou</string>
+    <string name="notif_media_channel_desc">يعرض الوسائط التي تعمل حالياً في المتصفح.</string>
+    <string name="notif_media_playing">وسائط قيد التشغيل</string>
+    <string name="notif_media_sub">متصفح TabYou</string>
 </resources>

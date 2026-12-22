@@ -152,7 +152,8 @@ object SessionTemplateCodec {
  * applied live to [GeckoRuntimeSettings].
  */
 class BrowserSettingsState(context: Context, val profileId: String = "default") {
-    private val prefs = context.getSharedPreferences(
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(
         if (profileId == "default") "tabyou_settings" else "tabyou_settings_$profileId",
         Context.MODE_PRIVATE
     )
@@ -482,6 +483,14 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
             s.setInputAutoZoomEnabled(inputAutoZoomEnabled)
         }
         runCatching { s.setJavaScriptEnabled(javaScriptEnabled) }
+        runCatching {
+            val langTag = LocaleHelper.getCurrentLanguageTag(appContext)
+            if (langTag.isNotEmpty()) {
+                s.setLocales(arrayOf(langTag))
+            } else {
+                s.setLocales(arrayOf())
+            }
+        }
 
         runCatching {
             s.setAllowInsecureConnections(

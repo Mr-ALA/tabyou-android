@@ -46,6 +46,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.mrala.tabyou.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -91,7 +93,7 @@ internal fun BookmarksManagerPage(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Bookmark, contentDescription = null, tint = c.accent, modifier = Modifier.size(22.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Bookmarks (${state.bookmarks.size})", color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.mgr_bookmarks_count, state.bookmarks.size), color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
@@ -101,13 +103,13 @@ internal fun BookmarksManagerPage(
                     state.downloadManager?.saveInputStream(fname, "text/html", UrlResolver.BOOKMARKS_URL, stream)
                     statusMsg = "Exported to Downloads as $fname"
                 }) {
-                    Text("Export HTML", fontSize = 12.sp)
+                    Text(stringResource(R.string.mgr_export_html), fontSize = 12.sp)
                 }
                 Button(
                     onClick = { showAddDialog = true },
                     colors = ButtonDefaults.buttonColors(containerColor = c.accent)
                 ) {
-                    Text("+ Add", fontSize = 12.sp)
+                    Text(stringResource(R.string.mgr_add_plus), fontSize = 12.sp)
                 }
             }
         }
@@ -116,7 +118,7 @@ internal fun BookmarksManagerPage(
             value = query,
             onValueChange = { query = it },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.textMuted) },
-            label = { Text("Search bookmarks…") },
+            label = { Text(stringResource(R.string.mgr_search_bookmarks)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -135,8 +137,8 @@ internal fun BookmarksManagerPage(
                 item {
                     ManagerEmptyState(
                         icon = Icons.Default.Bookmark,
-                        title = "No bookmarks yet",
-                        subtitle = "Tap the bookmark star in the address bar or add one above."
+                        title = stringResource(R.string.mgr_empty_bookmarks_title),
+                        subtitle = stringResource(R.string.mgr_empty_bookmarks_sub)
                     )
                 }
             } else {
@@ -158,7 +160,7 @@ internal fun BookmarksManagerPage(
                             Text(bm.url, color = c.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         IconButton(onClick = { state.removeBookmark(bm.id) }, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "Delete", tint = Color(0xFFF87171), modifier = Modifier.size(17.dp))
+                            Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.action_delete), tint = Color(0xFFF87171), modifier = Modifier.size(17.dp))
                         }
                     }
                 }
@@ -170,7 +172,7 @@ internal fun BookmarksManagerPage(
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             containerColor = c.bgSidebar,
-            title = { Text("Add Bookmark", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text(stringResource(R.string.mgr_add_bookmark_title), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = newTitle, onValueChange = { newTitle = it }, label = { Text("Title") }, singleLine = true)
@@ -187,11 +189,11 @@ internal fun BookmarksManagerPage(
                         showAddDialog = false
                     }
                 }) {
-                    Text("Save", color = c.accent, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_save), color = c.accent, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel", color = c.textSecondary) }
+                TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.action_cancel), color = c.textSecondary) }
             }
         )
     }
@@ -237,7 +239,7 @@ internal fun HistoryManagerPage(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.History, contentDescription = null, tint = c.accent, modifier = Modifier.size(22.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("History (${state.history.size})", color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.mgr_history_count, state.history.size), color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(modifier = Modifier.height(10.dp))
         Row(
@@ -245,13 +247,13 @@ internal fun HistoryManagerPage(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(onClick = { state.clearHistorySince(System.currentTimeMillis() - 3_600_000L) }) {
-                Text("Clear Last Hour", fontSize = 12.sp)
+                Text(stringResource(R.string.mgr_clear_hour), fontSize = 12.sp)
             }
             OutlinedButton(onClick = { state.clearHistorySince(System.currentTimeMillis() - 86_400_000L) }) {
-                Text("Clear Last 24h", fontSize = 12.sp)
+                Text(stringResource(R.string.mgr_clear_24h), fontSize = 12.sp)
             }
             OutlinedButton(onClick = { state.clearHistory() }) {
-                Text("Clear All", color = Color(0xFFF87171), fontSize = 12.sp)
+                Text(stringResource(R.string.mgr_clear_all), color = Color(0xFFF87171), fontSize = 12.sp)
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -259,7 +261,7 @@ internal fun HistoryManagerPage(
             value = query,
             onValueChange = { query = it },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.textMuted) },
-            label = { Text("Search history…") },
+            label = { Text(stringResource(R.string.mgr_search_history)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -274,8 +276,8 @@ internal fun HistoryManagerPage(
                 item {
                     ManagerEmptyState(
                         icon = Icons.Default.History,
-                        title = "No browsing history",
-                        subtitle = "Pages you visit outside private workspaces will appear here."
+                        title = stringResource(R.string.mgr_empty_history_title),
+                        subtitle = stringResource(R.string.mgr_empty_history_sub)
                     )
                 }
             } else {
@@ -352,16 +354,16 @@ internal fun DownloadsManagerPage(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Download, contentDescription = null, tint = c.accent, modifier = Modifier.size(22.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Downloads (${all.size})", color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.mgr_downloads_count, all.size), color = c.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { state.downloadManager?.pruneMissingFiles() }) {
-                    Text("Clean Missing", fontSize = 12.sp)
+                    Text(stringResource(R.string.mgr_clean_missing), fontSize = 12.sp)
                 }
                 OutlinedButton(onClick = onPickDownloadFolder) {
                     Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("SAF Folder", fontSize = 12.sp)
+                    Text(stringResource(R.string.mgr_saf_folder), fontSize = 12.sp)
                 }
             }
         }
@@ -392,8 +394,8 @@ internal fun DownloadsManagerPage(
                 item {
                     ManagerEmptyState(
                         icon = Icons.Default.Download,
-                        title = "No downloads in this view",
-                        subtitle = "Files, PDFs, and full-page screenshots you save will show up here."
+                        title = stringResource(R.string.mgr_empty_downloads_title),
+                        subtitle = stringResource(R.string.mgr_empty_downloads_sub)
                     )
                 }
             } else {
@@ -424,14 +426,14 @@ internal fun DownloadsManagerPage(
                             }
                             if (isCompleted && dl.localUri != null) {
                                 TextButton(onClick = { dm?.openDownload(dl) }) {
-                                    Text("Open", color = c.accent, fontSize = 12.sp)
+                                    Text(stringResource(R.string.mgr_open), color = c.accent, fontSize = 12.sp)
                                 }
                                 TextButton(onClick = { dm?.shareDownload(dl) }) {
-                                    Text("Share", color = c.textPrimary, fontSize = 12.sp)
+                                    Text(stringResource(R.string.mgr_share), color = c.textPrimary, fontSize = 12.sp)
                                 }
                             } else if (isFailed) {
                                 TextButton(onClick = { state.openNewTab(dl.url, makePrimary = true) }) {
-                                    Text("Retry", color = c.accent, fontSize = 12.sp)
+                                    Text(stringResource(R.string.mgr_retry), color = c.accent, fontSize = 12.sp)
                                 }
                             }
                             IconButton(onClick = { dm?.deleteDownload(dl, deleteFile = true) }, modifier = Modifier.size(28.dp)) {

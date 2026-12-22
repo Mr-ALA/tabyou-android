@@ -71,8 +71,8 @@ class MediaNotificationHelper(private val context: Context) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "TabYou Media", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Shows currently playing browser media."
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.notif_media_channel), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = context.getString(R.string.notif_media_channel_desc)
                 }
             )
         }
@@ -98,8 +98,8 @@ class MediaNotificationHelper(private val context: Context) {
             )
             val notif = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_media_play)
-                .setContentTitle(title.ifBlank { "Playing media" })
-                .setContentText(host.ifBlank { "TabYou Browser" })
+                .setContentTitle(title.ifBlank { context.getString(R.string.notif_media_playing) })
+                .setContentText(host.ifBlank { context.getString(R.string.notif_media_sub) })
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(pi)

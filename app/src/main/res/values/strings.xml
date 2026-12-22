@@ -302,4 +302,40 @@
     <string name="inspector_clear_site">Clear Cookies &amp; Data for This Site</string>
     <string name="inspector_hide_element">Hide Page Element</string>
     <string name="palette_placeholder">Search tabs, bookmarks, history, !yt / !gh, or URL…</string>
+
+    <!-- Native Managers (Bookmarks, History, Downloads) -->
+    <string name="mgr_bookmarks_count">Bookmarks (%1$d)</string>
+    <string name="mgr_export_html">Export HTML</string>
+    <string name="mgr_add_plus">+ Add</string>
+    <string name="mgr_search_bookmarks">Search bookmarks…</string>
+    <string name="mgr_empty_bookmarks_title">No bookmarks yet</string>
+    <string name="mgr_empty_bookmarks_sub">Tap the bookmark star in the address bar or add one above.</string>
+    <string name="mgr_add_bookmark_title">Add Bookmark</string>
+    <string name="mgr_history_count">History (%1$d)</string>
+    <string name="mgr_clear_hour">Clear Last Hour</string>
+    <string name="mgr_clear_24h">Clear Last 24h</string>
+    <string name="mgr_clear_all">Clear All</string>
+    <string name="mgr_search_history">Search history…</string>
+    <string name="mgr_empty_history_title">No browsing history</string>
+    <string name="mgr_empty_history_sub">Pages you visit outside private workspaces will appear here.</string>
+    <string name="mgr_downloads_count">Downloads (%1$d)</string>
+    <string name="mgr_clean_missing">Clean Missing</string>
+    <string name="mgr_saf_folder">SAF Folder</string>
+    <string name="mgr_empty_downloads_title">No downloads in this view</string>
+    <string name="mgr_empty_downloads_sub">Files, PDFs, and full-page screenshots you save will show up here.</string>
+    <string name="mgr_open">Open</string>
+    <string name="mgr_share">Share</string>
+    <string name="mgr_retry">Retry</string>
+
+    <!-- Notifications & Toasts -->
+    <string name="notif_downloads_channel">TabYou Downloads</string>
+    <string name="notif_downloads_channel_desc">Shows download progress and completion notifications.</string>
+    <string name="notif_downloading_title">Downloading</string>
+    <string name="notif_download_complete">Download complete</string>
+    <string name="notif_download_failed">Download failed</string>
+    <string name="toast_downloading_file">Downloading %1$s…</string>
+    <string name="notif_media_channel">TabYou Media</string>
+    <string name="notif_media_channel_desc">Shows currently playing browser media.</string>
+    <string name="notif_media_playing">Playing media</string>
+    <string name="notif_media_sub">TabYou Browser</string>
 </resources>

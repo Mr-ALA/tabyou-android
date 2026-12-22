@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.8] - 2026-12-22
+### Added / Localized
+- **Native Managers & Notifications (EN & AR):** Localized `NativeManagersPages.kt` (Bookmarks, History, Downloads), `DownloadManagerHelper.kt` notification channel/progress/completion/toast messages, and `MediaNotificationHelper` (`MediaAndReaderHelpers.kt`).
+- **`GeckoRuntime` Locale Alignment:** Updated `BrowserSettingsState.applyToRuntime()` to sync `runtime.settings.setLocales(...)` with the user's selected TabYou language so web `Accept-Language` headers match the app locale.
+
 ## [0.6.7] - 2026-12-22
 ### Added / Localized
 - **Sidebar, Tab Switcher, Dialogs & Command Palette (EN & AR):** Extracted and translated `SidebarPanel.kt`, `TabSwitcherDialog.kt`, `BrowserDialogs.kt`, `CommandPalette.kt`, and confirmation dialogs into `res/values/strings.xml` and `res/values-ar/strings.xml`.
