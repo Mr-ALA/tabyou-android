@@ -1,3 +1,40 @@
 <resources>
     <string name="app_name">TabYou</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_subtitle">Choose TabYou\'s interface language</string>
+    <string name="language_system">System Default</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_restart_hint">Switching languages refreshes the app immediately without closing your saved tabs.</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
+
+    <!-- Settings Categories -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_cat_appearance">Appearance</string>
+    <string name="settings_cat_startup">On Startup</string>
+    <string name="settings_cat_search">Search Engine</string>
+    <string name="settings_cat_privacy">Privacy &amp; Security</string>
+    <string name="settings_cat_performance">Performance &amp; DLs</string>
+    <string name="settings_cat_extensions">Extensions</string>
+    <string name="settings_cat_passwords">Passwords</string>
+    <string name="settings_cat_backup_sync">Backup &amp; Sync</string>
+    <string name="settings_cat_updates">Updates &amp; About</string>
+
+    <!-- Quick Setup & Reset -->
+    <string name="quick_setup_title">Quick Setup</string>
+    <string name="quick_setup_subtitle">Tune everyday defaults quickly without resetting your saved passwords, bookmarks, or profiles.</string>
+    <string name="reset_settings_button">Reset Settings to Defaults…</string>
+    <string name="reset_settings_confirm_title">Reset Settings to Defaults?</string>
+    <string name="reset_settings_confirm_body">This restores appearance, startup, search, privacy, and gesture preferences to TabYou\'s defaults. Your passwords, bookmarks, history, extensions, and profiles will not be deleted.</string>
+    <string name="badge_r8_optimized">R8 Optimized</string>
 </resources>

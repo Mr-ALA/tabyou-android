@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.4] - 2026-12-22
+### Added
+- **i18n Foundation (`locales_config.xml` & `LocaleHelper`):** Added Android per-app language support via `res/xml/locales_config.xml`, `res/values/strings.xml`, and `res/values-ar/strings.xml` registered in `AndroidManifest.xml`.
+- **Live In-App Language Picker:** Added instant **Language** selection (**System Default**, **English**, **العربية**) under **Settings → Appearance** and **Quick Setup** using Android 13+ `LocaleManager` with API 31–32 `SharedPreferences`/`Configuration` fallback.
+- **Live RTL/LTR Layout Direction:** Wired `CompositionLocalProvider(LocalLayoutDirection provides ...)` in `MainActivity` so switching between English and Arabic flips layout direction cleanly without closing saved tabs.
+- **Tests:** Added `LocaleHelperTest` covering tag normalization, regional fallbacks, RTL detection, and supported language metadata.
+
 ## [0.6.3] - 2026-12-21
 ### Added / Fixed
 - **Guided Quick Setup Card:** Added a compact 15-second setup card under **Settings → Updates & About** for Theme Mode and Phone Address-Bar Position, plus an `R8 Optimized` status badge.

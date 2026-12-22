@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">TabYou</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_subtitle">اختر لغة واجهة TabYou</string>
+    <string name="language_system">لغة النظام</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_restart_hint">تغيير اللغة يحدّث الواجهة فوراً دون فقدان التبويبات المحفوظة.</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_reset">إعادة تعيين</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_done">تم</string>
+
+    <!-- Settings Categories -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_cat_appearance">المظهر</string>
+    <string name="settings_cat_startup">عند بدء التشغيل</string>
+    <string name="settings_cat_search">محرك البحث</string>
+    <string name="settings_cat_privacy">الخصوصية والأمان</string>
+    <string name="settings_cat_performance">الأداء والتنزيلات</string>
+    <string name="settings_cat_extensions">الإضافات</string>
+    <string name="settings_cat_passwords">كلمات المرور</string>
+    <string name="settings_cat_backup_sync">النسخ الاحتياطي والمزامنة</string>
+    <string name="settings_cat_updates">التحديثات وحول التطبيق</string>
+
+    <!-- Quick Setup & Reset -->
+    <string name="quick_setup_title">الإعداد السريع</string>
+    <string name="quick_setup_subtitle">اضبط الإعدادات اليومية بسرعة دون مسح كلمات المرور أو الإشارات المرجعية أو الملفات الشخصية.</string>
+    <string name="reset_settings_button">إعادة تعيين الإعدادات للافتراضي…</string>
+    <string name="reset_settings_confirm_title">إعادة تعيين الإعدادات للافتراضي؟</string>
+    <string name="reset_settings_confirm_body">سيتم استرجاع تفضيلات المظهر وبدء التشغيل والبحث والخصوصية والإيماءات إلى الوضع الافتراضي. لن يتم حذف كلمات المرور أو الإشارات المرجعية أو السجل أو الإضافات أو الملفات الشخصية.</string>
+    <string name="badge_r8_optimized">محسّن بـ R8</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.mrala.tabyou
 
 import android.app.PictureInPictureParams
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -20,9 +21,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
 import com.mrala.tabyou.ui.TabYouBrowserScreen
@@ -137,6 +140,10 @@ open class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrapContextIfNeeded(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
@@ -209,40 +216,43 @@ open class MainActivity : FragmentActivity() {
 
         setContent {
             val isLight = settingsState.themePalette == ThemePalette.DAYLIGHT_PAPER
-            MaterialTheme(colorScheme = if (isLight) lightColorScheme() else darkColorScheme()) {
-                TabYouBrowserScreen(
-                    state = tabState,
-                    vaultManager = vaultManager,
-                    appUpdater = appUpdater,
-                    isDefaultBrowser = isDefaultBrowser,
-                    onRequestDefaultBrowser = {
-                        runCatching {
-                            defaultBrowserLauncher.launch(DefaultBrowserHelper.createRequestRoleIntent(this))
-                        }.onFailure {
-                            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+            val appLayoutDirection = LocaleHelper.resolveLayoutDirection(this)
+            CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
+                MaterialTheme(colorScheme = if (isLight) lightColorScheme() else darkColorScheme()) {
+                    TabYouBrowserScreen(
+                        state = tabState,
+                        vaultManager = vaultManager,
+                        appUpdater = appUpdater,
+                        isDefaultBrowser = isDefaultBrowser,
+                        onRequestDefaultBrowser = {
+                            runCatching {
+                                defaultBrowserLauncher.launch(DefaultBrowserHelper.createRequestRoleIntent(this))
+                            }.onFailure {
+                                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                            }
+                        },
+                        onPickDownloadFolder = {
+                            safFolderPickerLauncher.launch(null)
+                        },
+                        onExportVaultSaf = { passphrase ->
+                            pendingVaultPassphrase = passphrase
+                            exportVaultLauncher.launch("backup.tabyou.enc")
+                        },
+                        onImportVaultSaf = { passphrase ->
+                            pendingVaultPassphrase = passphrase
+                            importVaultLauncher.launch(arrayOf("*/*"))
+                        },
+                        onImportBookmarksHtml = {
+                            importBookmarksHtmlLauncher.launch(arrayOf("text/html", "*/*"))
+                        },
+                        onImportPasswordsCsv = {
+                            importPasswordsCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*"))
+                        },
+                        onEnterPip = {
+                            enterPictureInPictureMode(PictureInPictureParams.Builder().build())
                         }
-                    },
-                    onPickDownloadFolder = {
-                        safFolderPickerLauncher.launch(null)
-                    },
-                    onExportVaultSaf = { passphrase ->
-                        pendingVaultPassphrase = passphrase
-                        exportVaultLauncher.launch("backup.tabyou.enc")
-                    },
-                    onImportVaultSaf = { passphrase ->
-                        pendingVaultPassphrase = passphrase
-                        importVaultLauncher.launch(arrayOf("*/*"))
-                    },
-                    onImportBookmarksHtml = {
-                        importBookmarksHtmlLauncher.launch(arrayOf("text/html", "*/*"))
-                    },
-                    onImportPasswordsCsv = {
-                        importPasswordsCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*"))
-                    },
-                    onEnterPip = {
-                        enterPictureInPictureMode(PictureInPictureParams.Builder().build())
-                    }
-                )
+                    )
+                }
             }
         }
     }

@@ -59,7 +59,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import android.app.Activity
+import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -71,6 +75,8 @@ import com.mrala.tabyou.BuildConfig
 import com.mrala.tabyou.DohPreset
 import com.mrala.tabyou.HttpsOnlyMode
 import com.mrala.tabyou.InstalledBrowserDetector
+import com.mrala.tabyou.LocaleHelper
+import com.mrala.tabyou.R
 import com.mrala.tabyou.ReleaseInfo
 import com.mrala.tabyou.SearchEnginePreset
 import com.mrala.tabyou.SidebarCollapseMode
@@ -95,16 +101,19 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private enum class SettingsCategory(val label: String, val icon: ImageVector) {
-    APPEARANCE("Appearance", Icons.Default.Palette),
-    STARTUP("On Startup", Icons.Default.PowerSettingsNew),
-    SEARCH("Search Engine", Icons.Default.Search),
-    PRIVACY("Privacy & Security", Icons.Default.Security),
-    PERFORMANCE("Performance & DLs", Icons.Default.Speed),
-    EXTENSIONS("Extensions", Icons.Default.Extension),
-    PASSWORDS("Passwords", Icons.Default.Key),
-    BACKUP_SYNC("Backup & Sync", Icons.Default.Backup),
-    UPDATES("Updates & About", Icons.Default.SystemUpdate)
+private enum class SettingsCategory(
+    @StringRes val titleRes: Int,
+    val icon: ImageVector
+) {
+    APPEARANCE(R.string.settings_cat_appearance, Icons.Default.Palette),
+    STARTUP(R.string.settings_cat_startup, Icons.Default.PowerSettingsNew),
+    SEARCH(R.string.settings_cat_search, Icons.Default.Search),
+    PRIVACY(R.string.settings_cat_privacy, Icons.Default.Security),
+    PERFORMANCE(R.string.settings_cat_performance, Icons.Default.Speed),
+    EXTENSIONS(R.string.settings_cat_extensions, Icons.Default.Extension),
+    PASSWORDS(R.string.settings_cat_passwords, Icons.Default.Key),
+    BACKUP_SYNC(R.string.settings_cat_backup_sync, Icons.Default.Backup),
+    UPDATES(R.string.settings_cat_updates, Icons.Default.SystemUpdate)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -121,6 +130,8 @@ fun TabYouSettingsPage(
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
+    val context = LocalContext.current
+    val currentLanguageTag = remember(context) { LocaleHelper.getCurrentLanguageTag(context) }
     val settings = state.settings
     var selectedCategory by remember { mutableStateOf(SettingsCategory.APPEARANCE) }
     var statusText by remember { mutableStateOf<String?>(null) }
@@ -172,7 +183,7 @@ fun TabYouSettingsPage(
                     .padding(14.dp)
             ) {
                 Text(
-                    text = "Settings",
+                    text = stringResource(R.string.settings_title),
                     color = c.textPrimary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -200,7 +211,7 @@ fun TabYouSettingsPage(
                         visibleCategories.forEach { cat ->
                             SettingsSummaryRow(
                                 icon = cat.icon,
-                                title = cat.label,
+                                title = stringResource(cat.titleRes),
                                 subtitle = categorySubtitle(cat),
                                 onClick = {
                                     selectedCategory = cat
@@ -224,7 +235,7 @@ fun TabYouSettingsPage(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "Settings",
+                    text = stringResource(R.string.settings_title),
                     color = c.textPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -260,7 +271,7 @@ fun TabYouSettingsPage(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = cat.label,
+                                    text = stringResource(cat.titleRes),
                                     color = if (active) c.textPrimary else c.textSecondary,
                                     fontSize = 13.sp,
                                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -295,7 +306,7 @@ fun TabYouSettingsPage(
                     }
                 }
                 Text(
-                    text = selectedCategory.label,
+                    text = stringResource(selectedCategory.titleRes),
                     color = c.textPrimary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold
@@ -361,6 +372,40 @@ fun TabYouSettingsPage(
                                         }
                                     }
                                 }
+                            }
+                            SettingsCard(stringResource(R.string.settings_language_title)) {
+                                Text(
+                                    text = stringResource(R.string.settings_language_subtitle),
+                                    color = c.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    LocaleHelper.SUPPORTED_LANGUAGES.forEach { lang ->
+                                        val chipLabel = when (lang.tag) {
+                                            LocaleHelper.TAG_SYSTEM -> stringResource(R.string.language_system)
+                                            "en" -> stringResource(R.string.language_english)
+                                            "ar" -> stringResource(R.string.language_arabic)
+                                            else -> lang.nativeName
+                                        }
+                                        SelectableChip(
+                                            label = chipLabel,
+                                            selected = currentLanguageTag == lang.tag,
+                                            onClick = {
+                                                (context as? Activity)?.let { act ->
+                                                    LocaleHelper.applyLanguage(act, lang.tag)
+                                                }
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = stringResource(R.string.language_restart_hint),
+                                    color = c.textMuted,
+                                    fontSize = 11.sp
+                                )
                             }
                             SettingsCard("Theme Mode (UI & Web)") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1761,7 +1806,7 @@ fun TabYouSettingsPage(
                                         onLongClick = { showSecretAshes = true }
                                     )
                                 )
-                                SettingsStatusBadge("R8 Optimized", c.accent)
+                                SettingsStatusBadge(stringResource(R.string.badge_r8_optimized), c.accent)
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text("Repo: github.com/Mr-ALA/tabyou-android", color = c.textSecondary, fontSize = 12.sp)
@@ -1853,12 +1898,35 @@ fun TabYouSettingsPage(
                         }
 
                         if (settings != null) {
-                            SettingsCard("Quick Setup") {
+                            SettingsCard(stringResource(R.string.quick_setup_title)) {
                                 Text(
-                                    text = "Tune everyday defaults quickly without resetting your saved passwords, bookmarks, or profiles.",
+                                    text = stringResource(R.string.quick_setup_subtitle),
                                     color = c.textSecondary,
                                     fontSize = 12.sp
                                 )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text(stringResource(R.string.settings_language_title), color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    LocaleHelper.SUPPORTED_LANGUAGES.forEach { lang ->
+                                        val chipLabel = when (lang.tag) {
+                                            LocaleHelper.TAG_SYSTEM -> stringResource(R.string.language_system)
+                                            "en" -> stringResource(R.string.language_english)
+                                            "ar" -> stringResource(R.string.language_arabic)
+                                            else -> lang.nativeName
+                                        }
+                                        SelectableChip(
+                                            label = chipLabel,
+                                            selected = currentLanguageTag == lang.tag,
+                                            onClick = {
+                                                (context as? Activity)?.let { act ->
+                                                    LocaleHelper.applyLanguage(act, lang.tag)
+                                                }
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text("Theme Mode", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -1889,7 +1957,7 @@ fun TabYouSettingsPage(
                                     onClick = { showResetConfirm = true },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text("Reset Settings to Defaults…", color = Color(0xFFF87171))
+                                    Text(stringResource(R.string.reset_settings_button), color = Color(0xFFF87171))
                                 }
                             }
                         }
@@ -1900,7 +1968,7 @@ fun TabYouSettingsPage(
                                 containerColor = c.bgSidebar,
                                 title = {
                                     Text(
-                                        "Reset Settings to Defaults?",
+                                        stringResource(R.string.reset_settings_confirm_title),
                                         color = c.textPrimary,
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.SemiBold
@@ -1908,7 +1976,7 @@ fun TabYouSettingsPage(
                                 },
                                 text = {
                                     Text(
-                                        "This restores appearance, startup, search, privacy, and gesture preferences to TabYou's defaults. Your passwords, bookmarks, history, extensions, and profiles will not be deleted.",
+                                        stringResource(R.string.reset_settings_confirm_body),
                                         color = c.textSecondary,
                                         fontSize = 13.sp
                                     )
@@ -1922,12 +1990,12 @@ fun TabYouSettingsPage(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
                                     ) {
-                                        Text("Reset")
+                                        Text(stringResource(R.string.action_reset))
                                     }
                                 },
                                 dismissButton = {
                                     TextButton(onClick = { showResetConfirm = false }) {
-                                        Text("Cancel", color = c.textSecondary)
+                                        Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                                     }
                                 }
                             )
