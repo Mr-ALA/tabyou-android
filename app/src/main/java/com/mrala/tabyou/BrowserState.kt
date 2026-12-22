@@ -1055,6 +1055,9 @@ class TabYouState(
     }
 
     private fun openInternalPageTab(url: String) {
+        if (settings?.autoCollapseSidebar == true) {
+            isSidebarVisible = false
+        }
         val existing = tabs.firstOrNull { it.url == url }
         if (existing != null) {
             selectTab(existing.id)

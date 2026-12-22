@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.12] - 2026-12-22
+### Fixed
+- **Sidebar Auto-Collapse on Internal Pages:** `openInternalPageTab()` (`BrowserState.kt`) now respects `autoCollapseSidebar` so opening `tabyou://settings`, `tabyou://bookmarks`, `tabyou://history`, or `tabyou://downloads` for the first time collapses the sidebar automatically, matching `selectTab()` and `navigateTab()`.
+
 ## [0.6.11] - 2026-12-22
 ### Added / Verified (`v0.6.x` Series Complete)
 - **Automated Localization Completeness Test:** Added `LocalizationCompletenessTest` (runs on every unit test & CI build) verifying zero missing/extra string keys, exact format-placeholder parity (`%1$d`, `%1$s`, `%%`, `formatted="false"`), and `<plurals name="tab_count">` parity across all 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-rBR`).
