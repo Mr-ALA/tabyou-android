@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.9] - 2026-12-22
+### Added / Localized
+- **Tier-1 World Language Packs:** Added complete `338`-string + `<plurals>` translations for **French (`fr`)**, **Spanish (`es`)**, **German (`de`)**, **Turkish (`tr`)**, and **Portuguese – Brazil (`pt-rBR`)** in `res/values-*/strings.xml` and registered them in `locales_config.xml` and `LocaleHelper.kt`.
+- **2-Column Language Picker:** Updated the **Language** picker in **Settings → Appearance** and **Quick Setup** to a clean 2-column grid so all 8 options (System Default + 7 languages with native names) fit comfortably on narrow phone/foldable cover screens.
+- **i18n Cleanup Included:** Ships the `2bb9a6f` cleanup finishing the remaining inner labels in `SettingsVaultDialog.kt`, stragglers in `SidebarPanel.kt` / `NativeManagersPages.kt`, and wiring `pluralStringResource(R.plurals.tab_count, ...)` in `TabSwitcherDialog.kt`.
+- **Tests:** Expanded `LocaleHelperTest` for `fr`, `es`, `de`, `tr`, and `pt-BR`/`pt` normalization.
+
 ## [0.6.8] - 2026-12-22
 ### Added / Localized
 - **Native Managers & Notifications (EN & AR):** Localized `NativeManagersPages.kt` (Bookmarks, History, Downloads), `DownloadManagerHelper.kt` notification channel/progress/completion/toast messages, and `MediaNotificationHelper` (`MediaAndReaderHelpers.kt`).

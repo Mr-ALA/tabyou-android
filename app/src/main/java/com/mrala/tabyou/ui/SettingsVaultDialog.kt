@@ -380,24 +380,31 @@ fun TabYouSettingsPage(
                                     fontSize = 12.sp
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                    LocaleHelper.SUPPORTED_LANGUAGES.forEach { lang ->
-                                        val chipLabel = when (lang.tag) {
-                                            LocaleHelper.TAG_SYSTEM -> stringResource(R.string.language_system)
-                                            "en" -> stringResource(R.string.language_english)
-                                            "ar" -> stringResource(R.string.language_arabic)
-                                            else -> lang.nativeName
-                                        }
-                                        SelectableChip(
-                                            label = chipLabel,
-                                            selected = currentLanguageTag == lang.tag,
-                                            onClick = {
-                                                (context as? Activity)?.let { act ->
-                                                    LocaleHelper.applyLanguage(act, lang.tag)
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    LocaleHelper.SUPPORTED_LANGUAGES.chunked(2).forEach { rowLangs ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                            rowLangs.forEach { lang ->
+                                                val chipLabel = when (lang.tag) {
+                                                    LocaleHelper.TAG_SYSTEM -> stringResource(R.string.language_system)
+                                                    "en" -> stringResource(R.string.language_english)
+                                                    "ar" -> stringResource(R.string.language_arabic)
+                                                    else -> lang.nativeName
                                                 }
-                                            },
-                                            modifier = Modifier.weight(1f)
-                                        )
+                                                SelectableChip(
+                                                    label = chipLabel,
+                                                    selected = currentLanguageTag == lang.tag,
+                                                    onClick = {
+                                                        (context as? Activity)?.let { act ->
+                                                            LocaleHelper.applyLanguage(act, lang.tag)
+                                                        }
+                                                    },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                            if (rowLangs.size == 1) {
+                                                Spacer(modifier = Modifier.weight(1f))
+                                            }
+                                        }
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -1907,24 +1914,31 @@ fun TabYouSettingsPage(
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(stringResource(R.string.settings_language_title), color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                    LocaleHelper.SUPPORTED_LANGUAGES.forEach { lang ->
-                                        val chipLabel = when (lang.tag) {
-                                            LocaleHelper.TAG_SYSTEM -> stringResource(R.string.language_system)
-                                            "en" -> stringResource(R.string.language_english)
-                                            "ar" -> stringResource(R.string.language_arabic)
-                                            else -> lang.nativeName
-                                        }
-                                        SelectableChip(
-                                            label = chipLabel,
-                                            selected = currentLanguageTag == lang.tag,
-                                            onClick = {
-                                                (context as? Activity)?.let { act ->
-                                                    LocaleHelper.applyLanguage(act, lang.tag)
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    LocaleHelper.SUPPORTED_LANGUAGES.chunked(2).forEach { rowLangs ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                            rowLangs.forEach { lang ->
+                                                val chipLabel = when (lang.tag) {
+                                                    LocaleHelper.TAG_SYSTEM -> stringResource(R.string.language_system)
+                                                    "en" -> stringResource(R.string.language_english)
+                                                    "ar" -> stringResource(R.string.language_arabic)
+                                                    else -> lang.nativeName
                                                 }
-                                            },
-                                            modifier = Modifier.weight(1f)
-                                        )
+                                                SelectableChip(
+                                                    label = chipLabel,
+                                                    selected = currentLanguageTag == lang.tag,
+                                                    onClick = {
+                                                        (context as? Activity)?.let { act ->
+                                                            LocaleHelper.applyLanguage(act, lang.tag)
+                                                        }
+                                                    },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                            if (rowLangs.size == 1) {
+                                                Spacer(modifier = Modifier.weight(1f))
+                                            }
+                                        }
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))

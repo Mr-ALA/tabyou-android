@@ -25,7 +25,12 @@ object LocaleHelper {
     val SUPPORTED_LANGUAGES: List<AppLanguage> = listOf(
         AppLanguage(tag = TAG_SYSTEM, nativeName = "System Default", englishName = "System Default", isRtl = false),
         AppLanguage(tag = "en", nativeName = "English", englishName = "English", isRtl = false),
-        AppLanguage(tag = "ar", nativeName = "العربية", englishName = "Arabic", isRtl = true)
+        AppLanguage(tag = "ar", nativeName = "العربية", englishName = "Arabic", isRtl = true),
+        AppLanguage(tag = "fr", nativeName = "Français", englishName = "French", isRtl = false),
+        AppLanguage(tag = "es", nativeName = "Español", englishName = "Spanish", isRtl = false),
+        AppLanguage(tag = "de", nativeName = "Deutsch", englishName = "German", isRtl = false),
+        AppLanguage(tag = "tr", nativeName = "Türkçe", englishName = "Turkish", isRtl = false),
+        AppLanguage(tag = "pt-BR", nativeName = "Português (Brasil)", englishName = "Portuguese (Brazil)", isRtl = false)
     )
 
     fun normalizeTag(rawTag: String?): String {
@@ -34,6 +39,7 @@ object LocaleHelper {
         val primary = cleaned.substringBefore('-')
         val exact = SUPPORTED_LANGUAGES.firstOrNull { it.tag.equals(cleaned, ignoreCase = true) }
         if (exact != null) return exact.tag
+        if (primary == "pt") return "pt-BR"
         val byPrimary = SUPPORTED_LANGUAGES.firstOrNull { it.tag.isNotEmpty() && it.tag.equals(primary, ignoreCase = true) }
         return byPrimary?.tag ?: TAG_SYSTEM
     }

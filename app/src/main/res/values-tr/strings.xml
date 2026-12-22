@@ -1,0 +1,394 @@
+<resources>
+    <string name="app_name">TabYou</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">Dil</string>
+    <string name="settings_language_subtitle">TabYou arayüz dilini seçin</string>
+    <string name="language_system">Sistem Varsayılanı</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_restart_hint">Dil değişikliği kayıtlı sekmelerinizi kapatmadan uygulamayı anında yeniler.</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">İptal</string>
+    <string name="action_reset">Sıfırla</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_back">Geri</string>
+    <string name="action_done">Tamam</string>
+    <string name="action_collapse">Daralt</string>
+    <string name="action_expand">Genişlet</string>
+    <string name="action_clear_search">Aramayı temizle</string>
+
+    <!-- Settings Chrome & Search -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_search_placeholder">Ayarlarda ara…</string>
+    <string name="settings_no_matches">Eşleşen ayar bulunamadı.</string>
+    <string name="settings_power_user_options">Gelişmiş seçenekler</string>
+    <string name="settings_back_to_settings">Ayarlara dön</string>
+
+    <!-- Settings Categories -->
+    <string name="settings_cat_appearance">Görünüm</string>
+    <string name="settings_cat_startup">Başlangıçta</string>
+    <string name="settings_cat_search">Arama Motoru</string>
+    <string name="settings_cat_privacy">Gizlilik ve Güvenlik</string>
+    <string name="settings_cat_performance">Performans ve İndirmeler</string>
+    <string name="settings_cat_extensions">Uzantılar</string>
+    <string name="settings_cat_passwords">Şifreler</string>
+    <string name="settings_cat_backup_sync">Yedekleme ve Eşitleme</string>
+    <string name="settings_cat_updates">Güncellemeler ve Hakkında</string>
+
+    <!-- Appearance -->
+    <string name="settings_color_palette">Renk Paleti</string>
+    <string name="settings_theme_mode">Tema Modu (UI ve Web)</string>
+    <string name="settings_theme_mode_short">Tema Modu</string>
+    <string name="settings_workspace_layout">Çalışma Alanı Düzeni</string>
+    <string name="settings_sidebar_right_title">Kenar Çubuğunu Sağa Sabitle</string>
+    <string name="settings_sidebar_right_sub">Dikey sekme çubuğunu sağ kenara yerleştir</string>
+    <string name="settings_compact_sidebar_title">Kompakt Kenar Çubuğu</string>
+    <string name="settings_compact_sidebar_sub">Daha fazla web alanı için 200dp dar çubuk</string>
+    <string name="settings_auto_collapse_title">Kenar Çubuğunu Otomatik Daralt</string>
+    <string name="settings_auto_collapse_sub">Sayfa seçildiğinde veya açıldığında otomatik daralt</string>
+    <string name="settings_when_collapsed">Kenar Çubuğu Daraltıldığında</string>
+    <string name="settings_bottom_bar_title">Adres Çubuğunu Alta Al</string>
+    <string name="settings_bottom_bar_sub">Gezinme ve URL çubuğunu alt kenara taşı (tablet)</string>
+    <string name="settings_phone_bottom_bar_title">Telefon Modu: Adres Çubuğu Altta</string>
+    <string name="settings_phone_bottom_bar_sub">Küçük ekranlarda kompakt çubuğu (Geri, İleri, Yenile, Ana Sayfa) alta yerleştir</string>
+    <string name="settings_phone_bottom_bar_quick_title">Telefonda Adres Çubuğu Altta</string>
+    <string name="settings_phone_bottom_bar_quick_sub">Tek elle daha kolay erişim (tablet modu değişmez)</string>
+    <string name="settings_bar_gestures_title">Adres Çubuğu Hareketleri (İsteğe bağlı)</string>
+    <string name="settings_bar_gestures_sub">Sekme değiştirmek için sağa/sola, değiştirici için aşağı kaydır</string>
+    <string name="settings_show_home_title">Ana Sayfa Düğmesini Göster</string>
+    <string name="settings_show_home_sub">Üst çubukta hızlı başlangıç sayfası düğmesi göster</string>
+    <string name="settings_fonts_title">Yazı Tipleri ve Boyut (%1$d%%)</string>
+    <string name="settings_web_fonts_title">Web Yazı Tiplerine İzin Ver</string>
+    <string name="settings_web_fonts_sub">Sitelerin özel yazı tipleri yüklemesine izin ver</string>
+    <string name="settings_font_inflation_title">Küçük Yazıları Büyüt</string>
+    <string name="settings_font_inflation_sub">Eski masaüstü sayfalarındaki küçük metinleri büyüt</string>
+
+    <!-- Startup -->
+    <string name="settings_when_starts">TabYou Başladığında</string>
+    <string name="settings_session_templates">Kayıtlı Oturum Şablonları</string>
+
+    <!-- Search -->
+    <string name="settings_default_search">Varsayılan Arama Motoru</string>
+    <string name="settings_builtin_bangs">Yerleşik Bang Kısayolları</string>
+    <string name="settings_custom_bangs_title">Gelişmiş: Özel Kısayollar (!bang)</string>
+    <string name="settings_custom_bangs_sub">Herhangi bir site için kendi !kısayol şablonlarını oluştur</string>
+
+    <!-- Privacy & Security -->
+    <string name="settings_block_trackers_title">İzleyicileri ve Reklamları Engelle</string>
+    <string name="settings_block_trackers_sub">Siteler arası izleyicileri durdurur ve çerezleri yalıtır</string>
+    <string name="settings_tcp_title">Tam Çerez Koruması</string>
+    <string name="settings_tcp_sub">Üçüncü taraf çerezlerini site başına yalıt</string>
+    <string name="settings_https_only">Yalnızca HTTPS Modu</string>
+    <string name="settings_encrypted_dns_title">Gelişmiş: Şifreli DNS</string>
+    <string name="settings_encrypted_dns_sub">Özel DNS-over-HTTPS sağlayıcısı veya URL seç</string>
+    <string name="settings_site_content">Site İçeriği ve Verileri</string>
+    <string name="settings_strip_tracking_title">URL İzleme Parametrelerini Temizle</string>
+    <string name="settings_strip_tracking_sub">Gezinirken utm_*, fbclid, gclid, si parametrelerini kaldır</string>
+    <string name="settings_cookie_banners_title">Çerez Bildirimlerini Kapat</string>
+    <string name="settings_cookie_banners_sub">İsteğe bağlı olarak «Tümünü Reddet» düğmesine tıkla</string>
+    <string name="settings_js_title">JavaScript\'i Etkinleştir</string>
+    <string name="settings_js_sub">En yüksek güvenlik için kapat (web uygulamalarını bozabilir)</string>
+    <string name="settings_clear_history_exit_title">Çıkışta Geçmişi Temizle</string>
+    <string name="settings_clear_history_exit_sub">TabYou kapandığında tarama geçmişini otomatik sil</string>
+    <string name="settings_clear_cookies_exit_title">Çıkışta Çerezleri ve Verileri Temizle</string>
+    <string name="settings_clear_cookies_exit_sub">TabYou kapandığında çerezleri ve önbelleği sil</string>
+    <string name="settings_site_perms_title">Gelişmiş: Site İzinleri</string>
+    <string name="settings_site_perms_sub">Kamera, mikrofon, konum ve bildirimleri site başına ayarla</string>
+
+    <!-- Performance & Downloads -->
+    <string name="settings_browsing_memory">Gezinme ve Bellek</string>
+    <string name="settings_desktop_ua_title">Varsayılan Masaüstü Sitesi</string>
+    <string name="settings_desktop_ua_sub">Yeni sekmelerde masaüstü sürümünü iste</string>
+    <string name="settings_double_tap_zoom_title">Yakınlaştırmak için Çift Dokun</string>
+    <string name="settings_double_tap_zoom_sub">Makalelere çift dokunarak yakınlaştır</string>
+    <string name="settings_auto_zoom_inputs_title">Metin Alanlarına Otomatik Yakınlaş</string>
+    <string name="settings_auto_zoom_inputs_sub">Yazarken küçük form alanlarını büyüt</string>
+    <string name="settings_tree_tabs_title">Ağaç Şeklinde Sekmeler</string>
+    <string name="settings_tree_tabs_sub">Alt sekmeleri kenar çubuğunda girintili göster</string>
+    <string name="settings_keyboard_shortcuts_title">Gelişmiş: Klavye Kısayolları</string>
+    <string name="settings_keyboard_shortcuts_sub">Harici klavyeler için Ctrl+&lt;Tuş&gt; atamalarını özelleştir</string>
+    <string name="settings_downloads_folder_title">İndirme Klasörü</string>
+    <string name="settings_downloads_folder_sub">Dosya, PDF ve ekran görüntülerinin kaydedileceği yer</string>
+
+    <!-- Backup & Sync -->
+    <string name="settings_import_wizard">Akıllı Tarayıcı İçe Aktarma Sihirbazı</string>
+    <string name="settings_local_backup_title">Şifreli Yerel Yedekleme</string>
+    <string name="settings_local_backup_sub">Şifreli .tabyou.enc dosyasını dışa/içe aktar</string>
+    <string name="settings_cloud_sync_title">Gelişmiş: Bulut Eşitleme (WebDAV / Git)</string>
+    <string name="settings_cloud_sync_sub">Cihazlar arası uçtan uca şifreli HTTPS eşitleme</string>
+    <string name="settings_auto_sync_title">Değişikliklerde Otomatik Eşitle</string>
+    <string name="settings_auto_sync_sub">Şifreli kasayı arka planda güncel tut</string>
+    <string name="settings_wifi_sync_title">Yalnızca Wi-Fi ile Eşitle</string>
+    <string name="settings_wifi_sync_sub">Hücresel veride otomatik eşitlemeyi duraklat</string>
+
+    <!-- Extensions -->
+    <string name="settings_extensions_installed">Yüklü Uzantılar (GeckoView .xpi)</string>
+
+    <!-- Passwords -->
+    <string name="settings_autofill_android">Android Otomatik Doldurma ve Yöneticiler</string>
+    <string name="settings_vault_security">Kasa Güvenliği</string>
+    <string name="settings_bio_lock_title">Biyometrik / Cihaz Kilidi Gerekli</string>
+    <string name="settings_bio_lock_sub">Şifre gösterme ve kopyalamayı parmak izi, yüz veya PIN ile koru</string>
+    <string name="settings_password_audit_title">Şifre Güvenlik Denetimi</string>
+    <string name="settings_password_audit_sub">Zayıf veya tekrar kullanılan şifreleri yerel olarak kontrol et</string>
+    <string name="settings_add_login">Giriş Bilgisi Ekle (Keystore AES-256-GCM)</string>
+    <string name="settings_saved_passwords">Kayıtlı Şifreler (%1$d)</string>
+
+    <!-- Updates & About -->
+    <string name="settings_about_card">TabYou Tarayıcı</string>
+    <string name="updates_installed_version">Yüklü Sürüm: v%1$s</string>
+    <string name="updates_check_button">Güncellemeleri Denetle</string>
+    <string name="settings_shortcut_ref_title">Klavye Kısayolları Rehberi</string>
+    <string name="settings_shortcut_ref_sub">Tablet ve masaüstü için Ctrl kısayolları özeti</string>
+
+    <!-- Quick Setup & Reset -->
+    <string name="quick_setup_title">Hızlı Kurulum</string>
+    <string name="quick_setup_subtitle">Şifrelerinizi, yer imlerinizi veya profillerinizi silmeden günlük ayarları yapın.</string>
+    <string name="reset_settings_button">Ayarları Varsayılana Sıfırla…</string>
+    <string name="reset_settings_confirm_title">Ayarlar Sıfırlansın mı?</string>
+    <string name="reset_settings_confirm_body">Görünüm, başlangıç, arama, gizlilik ve hareket tercihleri varsayılana döner. Şifreler, yer imleri, geçmiş, uzantılar ve profiller silinmez.</string>
+    <string name="badge_r8_optimized">R8 Optimize</string>
+
+    <!-- Top Command Bar & Navigation -->
+    <string name="nav_toggle_sidebar">Kenar çubuğunu aç/kapat</string>
+    <string name="nav_forward">İleri</string>
+    <string name="nav_reload">Yenile</string>
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_site_shields">Site Kalkanları</string>
+    <string name="nav_command_palette">Komut Paleti</string>
+    <string name="nav_bookmark">Yer İmi</string>
+    <string name="nav_split_layout">Bölünmüş Görünüm</string>
+    <string name="nav_extensions">Uzantılar</string>
+    <string name="nav_more_tools">Diğer Araçlar</string>
+
+    <!-- Menus & Phone Sheet -->
+    <string name="menu_settings_backup_updates">Ayarlar, Yedekleme ve Güncellemeler</string>
+    <string name="menu_downloads">İndirmeler</string>
+    <string name="menu_bookmarks">Yer İmleri</string>
+    <string name="menu_history">Geçmiş</string>
+    <string name="menu_focus_short">Odak</string>
+    <string name="menu_find_short">Bul</string>
+    <string name="menu_command_palette_shortcut">Komut Paleti (Ctrl+K)</string>
+    <string name="menu_focus_mode_shortcut">Odak Modu (F11)</string>
+    <string name="menu_new_window_shortcut">Yeni Pencere (Ctrl+N)</string>
+    <string name="menu_find_in_page_shortcut">Sayfada Bul (Ctrl+F)</string>
+    <string name="menu_reader_mode">Okuyucu Modu</string>
+    <string name="menu_reader_style">Stil:</string>
+    <string name="menu_reader_dark">Koyu</string>
+    <string name="menu_reader_sepia">Sepya</string>
+    <string name="menu_reader_light">Açık</string>
+    <string name="menu_save_pdf">PDF Olarak Kaydet</string>
+    <string name="menu_screenshot_full">Tam Sayfa Ekran Görüntüsü (PNG)</string>
+    <string name="menu_save_offline">Çevrimdışı Okumak İçin Kaydet</string>
+    <string name="menu_translate_page">Sayfayı Çevir (English)</string>
+    <string name="menu_add_home_screen">Ana Ekrana Ekle</string>
+    <string name="menu_speed">Hız:</string>
+    <string name="menu_volume">Ses:</string>
+    <string name="menu_console_shortcut">Sayfa İçi Konsol (Ctrl+Shift+I)</string>
+    <string name="menu_userscripts_css">Kullanıcı Betikleri ve CSS</string>
+    <string name="menu_desktop_site">Masaüstü sitesi</string>
+    <string name="menu_desktop_site_checked">✓ Masaüstü Sitesi</string>
+    <string name="menu_zoom_percent">Yakınlaştırma (%1$d%%)</string>
+    <string name="menu_reopen_closed_shortcut">Kapalı Sekmeyi Aç (Ctrl+Shift+T)</string>
+    <string name="menu_pip">Resim İçinde Resim</string>
+    <string name="menu_set_default_browser">Varsayılan Tarayıcı Yap</string>
+    <string name="menu_extensions_store">Uzantı Mağazası</string>
+
+    <!-- Site Shields Menu -->
+    <string name="shields_blocked_requests">Engellenen İstekler (%1$d)</string>
+    <string name="shields_hide_element">Öğeyi Gizle (Görsel Seçici)</string>
+    <string name="shields_storage_inspector">Site Depolama ve Çerez İnceleyici</string>
+    <string name="shields_clear_site_data">Site Çerezlerini ve Verilerini Sil</string>
+
+    <!-- Start Page & Context Menu -->
+    <string name="start_private_title">TabYou Gizli</string>
+    <string name="start_private_subtitle">Yalıtılmış gizli oturum · Geçmiş kaydedilmez</string>
+    <string name="start_subtitle">URL, arama veya bang yazın (!yt, !gh, !amo, !w)</string>
+    <string name="start_search_placeholder">Arayın veya adres girin…</string>
+    <string name="start_add_tile">Kısayol Ekle</string>
+    <string name="start_add_shortcut_title">Hızlı Kısayol Ekle</string>
+    <string name="start_title_optional">Başlık (isteğe bağlı)</string>
+    <string name="start_url_hint">URL (ör. https://reddit.com)</string>
+    <string name="start_add_button">Ekle</string>
+    <string name="start_edit_shortcut_title">Kısayolu Düzenle</string>
+    <string name="start_title_label">Başlık</string>
+    <string name="start_url_label">URL</string>
+    <string name="start_delete_ellipsis">Sil…</string>
+    <string name="start_delete_confirm_title">\"%1$s\" silinsin mi?</string>
+    <string name="start_delete_confirm_body">Bu kısayol başlangıç sayfasından kaldırılsın mı?</string>
+    <string name="context_open_quick_peek">Hızlı Önizlemede Aç</string>
+    <string name="context_open_split_view">Bölünmüş Görünümde Aç</string>
+    <string name="context_open_new_tab">Yeni Sekmede Aç</string>
+    <string name="context_copy_url">URL\'yi Kopyala</string>
+    <string name="context_open_media_new_tab">Medyayı Yeni Sekmede Aç</string>
+    <string name="context_autofill_login">Otomatik doldur: %1$s</string>
+    <string name="context_exit_focus">Odak Modundan Çık</string>
+    <string name="context_enter_focus">Odak Moduna Gir (F11)</string>
+    <string name="context_console">Sayfa İçi Konsol (Eruda)</string>
+    <string name="peek_open_tab">Sekme Aç</string>
+    <string name="peek_split">Böl</string>
+
+    <!-- Plurals -->
+    <plurals name="tab_count">
+        <item quantity="one">%1$d sekme</item>
+        <item quantity="other">%1$d sekme</item>
+    </plurals>
+
+    <!-- Tab Switcher -->
+    <string name="switcher_tabs_count">Sekmeler (%1$d)</string>
+    <string name="switcher_reopen">Yeniden aç</string>
+    <string name="switcher_new">Yeni</string>
+    <string name="switcher_close_desc">Değiştiriciyi kapat</string>
+    <string name="switcher_all_count">Tümü (%1$d)</string>
+    <string name="switcher_private_count">Gizli (%1$d)</string>
+    <string name="switcher_empty_private">Açık gizli sekme yok.</string>
+    <string name="switcher_empty_all">Açık sekme yok.</string>
+    <string name="switcher_close_tab_desc">Sekmeyi kapat</string>
+    <string name="switcher_split_count">Bölünmüş (%1$d)</string>
+
+    <!-- Sidebar -->
+    <string name="sidebar_new_tab">Yeni Sekme</string>
+    <string name="sidebar_new_group">Yeni Grup</string>
+    <string name="sidebar_filter_tabs">Sekmeleri filtrele…</string>
+    <string name="sidebar_clear_filter">Filtreyi temizle</string>
+    <string name="sidebar_pinned">SABİTLENEN</string>
+    <string name="sidebar_group_options">Grup seçenekleri</string>
+    <string name="sidebar_rename_group">Grubu Yeniden Adlandır</string>
+    <string name="sidebar_new_tab_in_group">Grupta Yeni Sekme</string>
+    <string name="sidebar_ungroup_tabs">Sekme Grubunu Dağıt</string>
+    <string name="sidebar_delete_group">Grubu Sil (Sekmeleri Kapat)</string>
+    <string name="sidebar_group_name_label">Grup adı</string>
+    <string name="sidebar_reading_count">Okuma (%1$d)</string>
+    <string name="sidebar_no_offline">Çevrimdışı sayfa yok. ⋮ → Çevrimdışı Kaydet kullanın.</string>
+    <string name="sidebar_no_bookmarks">Yer imi yok. Yıldıza dokunun veya Ctrl+D.</string>
+    <string name="sidebar_no_history">Henüz geçmiş yok.</string>
+    <string name="sidebar_no_downloads">Henüz indirme yok.</string>
+    <string name="sidebar_remove">Kaldır</string>
+    <string name="sidebar_burn_workspace">Çalışma Alanını Yak</string>
+    <string name="sidebar_edit_profile_title">Profili Düzenle: %1$s</string>
+    <string name="sidebar_profile_name_label">Profil Adı</string>
+    <string name="sidebar_require_bio_lock">Biyometrik / PIN Kilidi Gerekli</string>
+    <string name="sidebar_delete_profile_ellipsis">Profili Sil…</string>
+    <string name="sidebar_new_workspace">Yeni Çalışma Alanı</string>
+    <string name="sidebar_workspace_name_label">Çalışma Alanı Adı</string>
+    <string name="sidebar_private_ephemeral">Gizli (Geçici)</string>
+    <string name="sidebar_create">Oluştur</string>
+    <string name="sidebar_drag_reorder">Sıralamak için sürükle</string>
+    <string name="sidebar_pin_tab">Sekmeyi Sabitle</string>
+    <string name="sidebar_sleep_tab">Sekmeyi Uyut</string>
+    <string name="sidebar_duplicate_tab">Sekmeyi Çoğalt</string>
+    <string name="sidebar_open_new_window">Yeni Pencerede Aç</string>
+    <string name="sidebar_close_other_tabs">Diğer Sekmeleri Kapat</string>
+    <string name="sidebar_take_out_split">Bölünmüş Görünümden Çıkar</string>
+    <string name="sidebar_remove_from_group">Gruptan Çıkar</string>
+    <string name="sidebar_move_to_group">\"%1$s\" grubuna taşı</string>
+    <string name="sidebar_play_pause">Oynat / Duraklat</string>
+    <string name="sidebar_cast_share">Yansıt veya paylaş</string>
+    <string name="sidebar_detect_media">Medya akış URL\'sini algıla</string>
+
+    <!-- Browser Dialogs & Command Palette -->
+    <string name="profiles_title">Tarayıcı Profilleri</string>
+    <string name="profiles_new_name_label">Yeni Profil Adı</string>
+    <string name="profiles_create_switch">+ Oluştur ve Geç</string>
+    <string name="profiles_toggle_bio_desc">Biyometrik Kilidi Değiştir</string>
+    <string name="profiles_delete_desc">Profili Sil</string>
+    <string name="profiles_delete_confirm_title">\"%1$s\" profili silinsin mi?</string>
+    <string name="inspector_storage_tab">Depolama ve Çerezler</string>
+    <string name="inspector_scripts_tab">CSS / Betikler</string>
+    <string name="inspector_clear_site">Bu Sitenin Çerezlerini ve Verilerini Sil</string>
+    <string name="inspector_hide_element">Öğeyi Gizle</string>
+    <string name="palette_placeholder">Sekme, yer imi, geçmiş, !yt / !gh veya URL ara…</string>
+
+    <!-- Native Managers (Bookmarks, History, Downloads) -->
+    <string name="mgr_bookmarks_count">Yer İmleri (%1$d)</string>
+    <string name="mgr_export_html">HTML Dışa Aktar</string>
+    <string name="mgr_add_plus">+ Ekle</string>
+    <string name="mgr_search_bookmarks">Yer imlerinde ara…</string>
+    <string name="mgr_empty_bookmarks_title">Henüz yer imi yok</string>
+    <string name="mgr_empty_bookmarks_sub">Adres çubuğundaki yıldıza dokunun veya yukarıdan ekleyin.</string>
+    <string name="mgr_add_bookmark_title">Yer İmi Ekle</string>
+    <string name="mgr_history_count">Geçmiş (%1$d)</string>
+    <string name="mgr_clear_hour">Son 1 Saati Temizle</string>
+    <string name="mgr_clear_24h">Son 24 Saati Temizle</string>
+    <string name="mgr_clear_all">Tümünü Temizle</string>
+    <string name="mgr_search_history">Geçmişte ara…</string>
+    <string name="mgr_empty_history_title">Geçmiş yok</string>
+    <string name="mgr_empty_history_sub">Gizli olmayan sekmelerde ziyaret ettiğiniz sayfalar burada görünür.</string>
+    <string name="mgr_downloads_count">İndirmeler (%1$d)</string>
+    <string name="mgr_clean_missing">Eksikleri Temizle</string>
+    <string name="mgr_saf_folder">SAF Klasörü</string>
+    <string name="mgr_empty_downloads_title">Burada indirme yok</string>
+    <string name="mgr_empty_downloads_sub">Kaydettiğiniz dosyalar, PDF\'ler ve ekran görüntüleri burada görünür.</string>
+    <string name="mgr_open">Aç</string>
+    <string name="mgr_share">Paylaş</string>
+    <string name="mgr_retry">Yeniden dene</string>
+
+    <!-- Notifications & Toasts -->
+    <string name="notif_downloads_channel">TabYou İndirmeleri</string>
+    <string name="notif_downloads_channel_desc">İndirme ilerleme ve tamamlanma bildirimlerini gösterir.</string>
+    <string name="notif_downloading_title">İndiriliyor</string>
+    <string name="notif_download_complete">İndirme tamamlandı</string>
+    <string name="notif_download_failed">İndirme başarısız</string>
+    <string name="toast_downloading_file">%1$s indiriliyor…</string>
+    <string name="notif_media_channel">TabYou Medya</string>
+    <string name="notif_media_channel_desc">Oynatılan tarayıcı medyasını gösterir.</string>
+    <string name="notif_media_playing">Medya oynatılıyor</string>
+    <string name="notif_media_sub">TabYou Tarayıcı</string>
+
+    <!-- Settings Inner Labels, Buttons & Fields (Cleanup Pass) -->
+    <string name="sidebar_offline_url">Çevrimdışı · %1$s</string>
+    <string name="settings_startup_url">Başlangıç URL\'si</string>
+    <string name="settings_template_placeholder">ör. Sabah Araştırması</string>
+    <string name="settings_save_tabs">Sekmeleri Kaydet</string>
+    <string name="settings_custom_search_url" formatted="false">Özel Arama URL\'si (sorgu için %s)</string>
+    <string name="settings_bang_label">Bang (ör. !r)</string>
+    <string name="settings_bang_template_label" formatted="false">%s içeren URL şablonu (ör. https://reddit.com/search/?q=%s)</string>
+    <string name="settings_add_custom_bang">Özel Bang Ekle</string>
+    <string name="settings_custom_doh_url">Özel DoH Çözücü URL\'si</string>
+    <string name="settings_clear_site">Siteyi Temizle</string>
+    <string name="settings_clear_history">Geçmişi Temizle</string>
+    <string name="settings_clear_cookies_cache">Çerezleri ve Önbelleği Sil</string>
+    <string name="settings_auto_sleep_label">Sekmeleri Otomatik Uyut (dakika, 0 = Hiçbir zaman)</string>
+    <string name="settings_minutes_label">Dakika (0 = Hiçbir zaman)</string>
+    <string name="settings_never_sleep_label">Asla Uyutulmayacak Alanlar (virgülle)</string>
+    <string name="settings_reset_shortcut_defaults">Kısayolları Sıfırla</string>
+    <string name="settings_profile_label">Profil: %1$s</string>
+    <string name="settings_destination_label">Hedef: %1$s</string>
+    <string name="settings_choose_saf_folder">SAF Klasörü Seç</string>
+    <string name="settings_open_browser_export">Dışa aktarmak için %1$s aç</string>
+    <string name="settings_import_bookmarks_html">bookmarks.html içe aktar</string>
+    <string name="settings_import_passwords_csv">passwords.csv içe aktar</string>
+    <string name="settings_wipe_passwords">Şifreleri Temizle</string>
+    <string name="settings_encryption_passphrase">Şifreleme Parolası</string>
+    <string name="settings_export_vault">.tabyou.enc Dışa Aktar</string>
+    <string name="settings_import_vault">.tabyou.enc İçe Aktar</string>
+    <string name="settings_webdav_url">WebDAV Klasör URL\'si</string>
+    <string name="settings_username">Kullanıcı adı</string>
+    <string name="settings_app_password">Uygulama Şifresi</string>
+    <string name="settings_git_repo_url">Git HTTPS Depo URL\'si</string>
+    <string name="settings_git_pat">Kişisel Erişim Anahtarı (PAT)</string>
+    <string name="settings_sync_vault_now">Kasayı Şimdi Eşitle</string>
+    <string name="settings_backup_interval">Otomatik Yedekleme Aralığı</string>
+    <string name="settings_browse_amo">AMO Mağazası</string>
+    <string name="settings_options">Seçenekler</string>
+    <string name="settings_configure_autofill">Sistem Otomatik Doldurmayı Ayarla</string>
+    <string name="settings_audit_saved">Kayıtlı</string>
+    <string name="settings_audit_weak">Zayıf</string>
+    <string name="settings_audit_reused">Tekrarlanan</string>
+    <string name="settings_origin_label">Site Kaynağı (ör. https://github.com)</string>
+    <string name="settings_username_email">Kullanıcı Adı / E-posta</string>
+    <string name="settings_password">Şifre</string>
+    <string name="settings_save_login_vault">Kasaya Kaydet</string>
+    <string name="settings_search_logins">Kayıtlı girişlerde ara…</string>
+    <string name="settings_no_matching_logins">Eşleşen giriş bulunamadı.</string>
+    <string name="action_copy">Kopyala</string>
+    <string name="settings_install_version">%1$s Yükle</string>
+    <string name="settings_ashes_title">Gizli Küller Kasası (%1$d)</string>
+    <string name="settings_ashes_empty">Kayıtlı yakılmış çalışma alanı yok.</string>
+    <string name="settings_ashes_restore">Geri Yükle</string>
+    <string name="settings_ashes_shred">Yok Et</string>
+</resources>

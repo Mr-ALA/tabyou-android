@@ -1,0 +1,394 @@
+<resources>
+    <string name="app_name">TabYou</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_language_subtitle">Escolha o idioma da interface do TabYou</string>
+    <string name="language_system">Padrão do sistema</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_restart_hint">Trocar o idioma atualiza o app imediatamente sem fechar suas abas salvas.</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_reset">Redefinir</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_done">Concluído</string>
+    <string name="action_collapse">Recolher</string>
+    <string name="action_expand">Expandir</string>
+    <string name="action_clear_search">Limpar busca</string>
+
+    <!-- Settings Chrome & Search -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_search_placeholder">Pesquisar configurações…</string>
+    <string name="settings_no_matches">Nenhuma configuração correspondente.</string>
+    <string name="settings_power_user_options">Opções avançadas</string>
+    <string name="settings_back_to_settings">Voltar às configurações</string>
+
+    <!-- Settings Categories -->
+    <string name="settings_cat_appearance">Aparência</string>
+    <string name="settings_cat_startup">Ao iniciar</string>
+    <string name="settings_cat_search">Mecanismo de busca</string>
+    <string name="settings_cat_privacy">Privacidade e segurança</string>
+    <string name="settings_cat_performance">Desempenho e downloads</string>
+    <string name="settings_cat_extensions">Extensões</string>
+    <string name="settings_cat_passwords">Senhas</string>
+    <string name="settings_cat_backup_sync">Backup e sincronização</string>
+    <string name="settings_cat_updates">Atualizações e sobre</string>
+
+    <!-- Appearance -->
+    <string name="settings_color_palette">Paleta de cores</string>
+    <string name="settings_theme_mode">Modo de tema (UI e Web)</string>
+    <string name="settings_theme_mode_short">Modo de tema</string>
+    <string name="settings_workspace_layout">Layout do espaço</string>
+    <string name="settings_sidebar_right_title">Barra lateral à direita</string>
+    <string name="settings_sidebar_right_sub">Colocar a lista vertical de abas na borda direita</string>
+    <string name="settings_compact_sidebar_title">Barra lateral compacta</string>
+    <string name="settings_compact_sidebar_sub">Barra mais estreita de 200dp para mais área web</string>
+    <string name="settings_auto_collapse_title">Recolher barra automaticamente</string>
+    <string name="settings_auto_collapse_sub">Recolher após selecionar ou abrir uma página</string>
+    <string name="settings_when_collapsed">Quando a barra estiver recolhida</string>
+    <string name="settings_bottom_bar_title">Barra de endereços embaixo</string>
+    <string name="settings_bottom_bar_sub">Mover navegação e URL para baixo (tablet)</string>
+    <string name="settings_phone_bottom_bar_title">Modo celular: barra embaixo</string>
+    <string name="settings_phone_bottom_bar_sub">Barra compacta (Voltar, Avançar, Recarregar e Início) embaixo em telas pequenas</string>
+    <string name="settings_phone_bottom_bar_quick_title">Barra de endereços embaixo no celular</string>
+    <string name="settings_phone_bottom_bar_quick_sub">Mais fácil com uma mão (tablet inalterado)</string>
+    <string name="settings_bar_gestures_title">Gestos da barra (opcionais)</string>
+    <string name="settings_bar_gestures_sub">Deslizar esq./dir. para trocar abas, para baixo para o seletor</string>
+    <string name="settings_show_home_title">Mostrar botão Início</string>
+    <string name="settings_show_home_sub">Exibir botão rápido da página inicial na barra</string>
+    <string name="settings_fonts_title">Fontes e tamanho (%1$d%%)</string>
+    <string name="settings_web_fonts_title">Permitir fontes da web</string>
+    <string name="settings_web_fonts_sub">Deixar sites carregarem fontes personalizadas</string>
+    <string name="settings_font_inflation_title">Aumentar texto pequeno</string>
+    <string name="settings_font_inflation_sub">Ampliar texto pequeno em páginas desktop antigas</string>
+
+    <!-- Startup -->
+    <string name="settings_when_starts">Quando o TabYou iniciar</string>
+    <string name="settings_session_templates">Modelos de sessão</string>
+
+    <!-- Search -->
+    <string name="settings_default_search">Buscador padrão</string>
+    <string name="settings_builtin_bangs">Atalhos bang integrados</string>
+    <string name="settings_custom_bangs_title">Avançado: atalhos personalizados (!bang)</string>
+    <string name="settings_custom_bangs_sub">Crie modelos !atalho para qualquer site</string>
+
+    <!-- Privacy & Security -->
+    <string name="settings_block_trackers_title">Bloquear rastreadores e anúncios</string>
+    <string name="settings_block_trackers_sub">Bloqueia rastreadores e isola cookies por site</string>
+    <string name="settings_tcp_title">Proteção total de cookies</string>
+    <string name="settings_tcp_sub">Isolar cookies de terceiros por site</string>
+    <string name="settings_https_only">Modo apenas HTTPS</string>
+    <string name="settings_encrypted_dns_title">Avançado: DNS criptografado</string>
+    <string name="settings_encrypted_dns_sub">Escolha um provedor DNS-over-HTTPS privado ou URL personalizada</string>
+    <string name="settings_site_content">Conteúdo e dados do site</string>
+    <string name="settings_strip_tracking_title">Remover parâmetros de rastreamento</string>
+    <string name="settings_strip_tracking_sub">Remover utm_*, fbclid, gclid, si e rastreadores ao navegar</string>
+    <string name="settings_cookie_banners_title">Fechar avisos de cookies</string>
+    <string name="settings_cookie_banners_sub">Clique automático opcional em «Rejeitar tudo»</string>
+    <string name="settings_js_title">Ativar JavaScript</string>
+    <string name="settings_js_sub">Desativar aumenta a segurança (pode quebrar sites)</string>
+    <string name="settings_clear_history_exit_title">Limpar histórico ao sair</string>
+    <string name="settings_clear_history_exit_sub">Apagar histórico automaticamente ao fechar o TabYou</string>
+    <string name="settings_clear_cookies_exit_title">Limpar cookies e dados ao sair</string>
+    <string name="settings_clear_cookies_exit_sub">Apagar cookies, cache e dados ao fechar o TabYou</string>
+    <string name="settings_site_perms_title">Avançado: permissões de sites</string>
+    <string name="settings_site_perms_sub">Definir câmera, microfone, local e notificações por site</string>
+
+    <!-- Performance & Downloads -->
+    <string name="settings_browsing_memory">Navegação e memória</string>
+    <string name="settings_desktop_ua_title">Site para computador por padrão</string>
+    <string name="settings_desktop_ua_sub">Solicitar versão desktop em novas abas</string>
+    <string name="settings_double_tap_zoom_title">Toque duplo para zoom</string>
+    <string name="settings_double_tap_zoom_sub">Toque duas vezes em artigos para ampliar</string>
+    <string name="settings_auto_zoom_inputs_title">Zoom automático em campos</string>
+    <string name="settings_auto_zoom_inputs_sub">Ampliar campos pequenos ao digitar</string>
+    <string name="settings_tree_tabs_title">Abas em árvore</string>
+    <string name="settings_tree_tabs_sub">Recuar abas filhas abertas a partir de uma aba pai</string>
+    <string name="settings_keyboard_shortcuts_title">Avançado: atalhos de teclado</string>
+    <string name="settings_keyboard_shortcuts_sub">Personalizar Ctrl+&lt;Tecla&gt; para teclados externos</string>
+    <string name="settings_downloads_folder_title">Pasta de downloads</string>
+    <string name="settings_downloads_folder_sub">Escolher onde salvar arquivos, PDFs e capturas</string>
+
+    <!-- Backup & Sync -->
+    <string name="settings_import_wizard">Assistente de importação inteligente</string>
+    <string name="settings_local_backup_title">Backup local criptografado</string>
+    <string name="settings_local_backup_sub">Exportar ou restaurar um arquivo .tabyou.enc</string>
+    <string name="settings_cloud_sync_title">Avançado: nuvem (WebDAV / Git)</string>
+    <string name="settings_cloud_sync_sub">Sincronização HTTPS criptografada ponta a ponta</string>
+    <string name="settings_auto_sync_title">Sincronizar automaticamente</string>
+    <string name="settings_auto_sync_sub">Manter cofre criptografado sincronizado em segundo plano</string>
+    <string name="settings_wifi_sync_title">Sincronizar só no Wi-Fi</string>
+    <string name="settings_wifi_sync_sub">Pausar sincronização automática em dados móveis</string>
+
+    <!-- Extensions -->
+    <string name="settings_extensions_installed">Extensões instaladas (GeckoView .xpi)</string>
+
+    <!-- Passwords -->
+    <string name="settings_autofill_android">Preenchimento automático do Android</string>
+    <string name="settings_vault_security">Segurança do cofre</string>
+    <string name="settings_bio_lock_title">Exigir biometria / bloqueio</string>
+    <string name="settings_bio_lock_sub">Proteger senhas com digital, rosto ou PIN</string>
+    <string name="settings_password_audit_title">Auditoria de senhas</string>
+    <string name="settings_password_audit_sub">Verificar senhas fracas ou repetidas localmente</string>
+    <string name="settings_add_login">Adicionar login (Keystore AES-256-GCM)</string>
+    <string name="settings_saved_passwords">Senhas salvas (%1$d)</string>
+
+    <!-- Updates & About -->
+    <string name="settings_about_card">Navegador TabYou</string>
+    <string name="updates_installed_version">Versão instalada: v%1$s</string>
+    <string name="updates_check_button">Verificar atualizações</string>
+    <string name="settings_shortcut_ref_title">Referência de atalhos</string>
+    <string name="settings_shortcut_ref_sub">Guia rápido de atalhos Ctrl para tablets e desktop</string>
+
+    <!-- Quick Setup & Reset -->
+    <string name="quick_setup_title">Configuração rápida</string>
+    <string name="quick_setup_subtitle">Ajuste opções diárias sem apagar senhas, favoritos ou perfis.</string>
+    <string name="reset_settings_button">Redefinir configurações…</string>
+    <string name="reset_settings_confirm_title">Redefinir configurações?</string>
+    <string name="reset_settings_confirm_body">Aparência, início, busca, privacidade e gestos voltarão ao padrão. Senhas, favoritos, histórico, extensões e perfis não serão excluídos.</string>
+    <string name="badge_r8_optimized">Otimizado R8</string>
+
+    <!-- Top Command Bar & Navigation -->
+    <string name="nav_toggle_sidebar">Mostrar/ocultar barra lateral</string>
+    <string name="nav_forward">Avançar</string>
+    <string name="nav_reload">Recarregar</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_site_shields">Escudos do site</string>
+    <string name="nav_command_palette">Paleta de comandos</string>
+    <string name="nav_bookmark">Favorito</string>
+    <string name="nav_split_layout">Tela dividida</string>
+    <string name="nav_extensions">Extensões</string>
+    <string name="nav_more_tools">Mais ferramentas</string>
+
+    <!-- Menus & Phone Sheet -->
+    <string name="menu_settings_backup_updates">Configurações, backup e atualizações</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="menu_bookmarks">Favoritos</string>
+    <string name="menu_history">Histórico</string>
+    <string name="menu_focus_short">Foco</string>
+    <string name="menu_find_short">Buscar</string>
+    <string name="menu_command_palette_shortcut">Paleta de comandos (Ctrl+K)</string>
+    <string name="menu_focus_mode_shortcut">Modo Foco (F11)</string>
+    <string name="menu_new_window_shortcut">Nova janela (Ctrl+N)</string>
+    <string name="menu_find_in_page_shortcut">Localizar na página (Ctrl+F)</string>
+    <string name="menu_reader_mode">Modo Leitura</string>
+    <string name="menu_reader_style">Estilo:</string>
+    <string name="menu_reader_dark">Escuro</string>
+    <string name="menu_reader_sepia">Sépia</string>
+    <string name="menu_reader_light">Claro</string>
+    <string name="menu_save_pdf">Salvar como PDF</string>
+    <string name="menu_screenshot_full">Captura de página inteira (PNG)</string>
+    <string name="menu_save_offline">Salvar para ler offline</string>
+    <string name="menu_translate_page">Traduzir página (English)</string>
+    <string name="menu_add_home_screen">Adicionar à tela inicial</string>
+    <string name="menu_speed">Velocidade:</string>
+    <string name="menu_volume">Volume:</string>
+    <string name="menu_console_shortcut">Console na página (Ctrl+Shift+I)</string>
+    <string name="menu_userscripts_css">Userscripts e CSS personalizado</string>
+    <string name="menu_desktop_site">Versão para computador</string>
+    <string name="menu_desktop_site_checked">✓ Versão para computador</string>
+    <string name="menu_zoom_percent">Zoom (%1$d%%)</string>
+    <string name="menu_reopen_closed_shortcut">Reabrir aba fechada (Ctrl+Shift+T)</string>
+    <string name="menu_pip">Picture-in-Picture</string>
+    <string name="menu_set_default_browser">Definir como navegador padrão</string>
+    <string name="menu_extensions_store">Loja de extensões</string>
+
+    <!-- Site Shields Menu -->
+    <string name="shields_blocked_requests">Requisições bloqueadas (%1$d)</string>
+    <string name="shields_hide_element">Ocultar elemento (seletor visual)</string>
+    <string name="shields_storage_inspector">Inspetor de cookies e dados</string>
+    <string name="shields_clear_site_data">Limpar cookies e dados do site</string>
+
+    <!-- Start Page & Context Menu -->
+    <string name="start_private_title">TabYou Privado</string>
+    <string name="start_private_subtitle">Sessão privada isolada · Sem histórico salvo</string>
+    <string name="start_subtitle">Digite URL, busca ou bang (!yt, !gh, !amo, !w)</string>
+    <string name="start_search_placeholder">Pesquisar ou digitar endereço…</string>
+    <string name="start_add_tile">Adicionar atalho</string>
+    <string name="start_add_shortcut_title">Adicionar atalho rápido</string>
+    <string name="start_title_optional">Título (opcional)</string>
+    <string name="start_url_hint">URL (ex. https://reddit.com)</string>
+    <string name="start_add_button">Adicionar</string>
+    <string name="start_edit_shortcut_title">Editar atalho</string>
+    <string name="start_title_label">Título</string>
+    <string name="start_url_label">URL</string>
+    <string name="start_delete_ellipsis">Excluir…</string>
+    <string name="start_delete_confirm_title">Excluir \"%1$s\"?</string>
+    <string name="start_delete_confirm_body">Remover este atalho da página inicial?</string>
+    <string name="context_open_quick_peek">Abrir na pré-visualização</string>
+    <string name="context_open_split_view">Abrir em tela dividida</string>
+    <string name="context_open_new_tab">Abrir em nova aba</string>
+    <string name="context_copy_url">Copiar URL</string>
+    <string name="context_open_media_new_tab">Abrir mídia em nova aba</string>
+    <string name="context_autofill_login">Preencher: %1$s</string>
+    <string name="context_exit_focus">Sair do modo Foco</string>
+    <string name="context_enter_focus">Entrar no modo Foco (F11)</string>
+    <string name="context_console">Console na página (Eruda)</string>
+    <string name="peek_open_tab">Abrir</string>
+    <string name="peek_split">Dividir</string>
+
+    <!-- Plurals -->
+    <plurals name="tab_count">
+        <item quantity="one">%1$d aba</item>
+        <item quantity="other">%1$d abas</item>
+    </plurals>
+
+    <!-- Tab Switcher -->
+    <string name="switcher_tabs_count">Abas (%1$d)</string>
+    <string name="switcher_reopen">Reabrir</string>
+    <string name="switcher_new">Nova</string>
+    <string name="switcher_close_desc">Fechar seletor</string>
+    <string name="switcher_all_count">Todas (%1$d)</string>
+    <string name="switcher_private_count">Privadas (%1$d)</string>
+    <string name="switcher_empty_private">Nenhuma aba privada aberta.</string>
+    <string name="switcher_empty_all">Nenhuma aba aberta.</string>
+    <string name="switcher_close_tab_desc">Fechar aba</string>
+    <string name="switcher_split_count">Dividida (%1$d)</string>
+
+    <!-- Sidebar -->
+    <string name="sidebar_new_tab">Nova aba</string>
+    <string name="sidebar_new_group">Novo grupo</string>
+    <string name="sidebar_filter_tabs">Filtrar abas…</string>
+    <string name="sidebar_clear_filter">Limpar filtro</string>
+    <string name="sidebar_pinned">FIXADAS</string>
+    <string name="sidebar_group_options">Opções do grupo</string>
+    <string name="sidebar_rename_group">Renomear grupo</string>
+    <string name="sidebar_new_tab_in_group">Nova aba no grupo</string>
+    <string name="sidebar_ungroup_tabs">Desagrupar abas</string>
+    <string name="sidebar_delete_group">Excluir grupo (fechar abas)</string>
+    <string name="sidebar_group_name_label">Nome do grupo</string>
+    <string name="sidebar_reading_count">Leitura (%1$d)</string>
+    <string name="sidebar_no_offline">Nenhuma página offline. Use ⋮ → Salvar offline.</string>
+    <string name="sidebar_no_bookmarks">Sem favoritos. Toque na estrela ou Ctrl+D.</string>
+    <string name="sidebar_no_history">Nenhum histórico ainda.</string>
+    <string name="sidebar_no_downloads">Nenhum download ainda.</string>
+    <string name="sidebar_remove">Remover</string>
+    <string name="sidebar_burn_workspace">Apagar espaço</string>
+    <string name="sidebar_edit_profile_title">Editar perfil: %1$s</string>
+    <string name="sidebar_profile_name_label">Nome do perfil</string>
+    <string name="sidebar_require_bio_lock">Exigir biometria / PIN</string>
+    <string name="sidebar_delete_profile_ellipsis">Excluir perfil…</string>
+    <string name="sidebar_new_workspace">Novo espaço</string>
+    <string name="sidebar_workspace_name_label">Nome do espaço</string>
+    <string name="sidebar_private_ephemeral">Privado (temporário)</string>
+    <string name="sidebar_create">Criar</string>
+    <string name="sidebar_drag_reorder">Arraste para reordenar</string>
+    <string name="sidebar_pin_tab">Fixar aba</string>
+    <string name="sidebar_sleep_tab">Suspender aba</string>
+    <string name="sidebar_duplicate_tab">Duplicar aba</string>
+    <string name="sidebar_open_new_window">Abrir em nova janela</string>
+    <string name="sidebar_close_other_tabs">Fechar outras abas</string>
+    <string name="sidebar_take_out_split">Tirar da tela dividida</string>
+    <string name="sidebar_remove_from_group">Remover do grupo</string>
+    <string name="sidebar_move_to_group">Mover para \"%1$s\"</string>
+    <string name="sidebar_play_pause">Reproduzir / Pausar</string>
+    <string name="sidebar_cast_share">Transmitir ou compartilhar link</string>
+    <string name="sidebar_detect_media">Detectar URL de mídia</string>
+
+    <!-- Browser Dialogs & Command Palette -->
+    <string name="profiles_title">Perfis do navegador</string>
+    <string name="profiles_new_name_label">Nome do novo perfil</string>
+    <string name="profiles_create_switch">+ Criar e alternar</string>
+    <string name="profiles_toggle_bio_desc">Alternar bloqueio biométrico</string>
+    <string name="profiles_delete_desc">Excluir perfil</string>
+    <string name="profiles_delete_confirm_title">Excluir perfil \"%1$s\"?</string>
+    <string name="inspector_storage_tab">Armazenamento e cookies</string>
+    <string name="inspector_scripts_tab">CSS / Scripts</string>
+    <string name="inspector_clear_site">Limpar cookies e dados deste site</string>
+    <string name="inspector_hide_element">Ocultar elemento</string>
+    <string name="palette_placeholder">Buscar abas, favoritos, histórico, !yt / !gh ou URL…</string>
+
+    <!-- Native Managers (Bookmarks, History, Downloads) -->
+    <string name="mgr_bookmarks_count">Favoritos (%1$d)</string>
+    <string name="mgr_export_html">Exportar HTML</string>
+    <string name="mgr_add_plus">+ Adicionar</string>
+    <string name="mgr_search_bookmarks">Buscar favoritos…</string>
+    <string name="mgr_empty_bookmarks_title">Sem favoritos</string>
+    <string name="mgr_empty_bookmarks_sub">Toque na estrela na barra de endereços ou adicione acima.</string>
+    <string name="mgr_add_bookmark_title">Adicionar favorito</string>
+    <string name="mgr_history_count">Histórico (%1$d)</string>
+    <string name="mgr_clear_hour">Limpar última hora</string>
+    <string name="mgr_clear_24h">Limpar últimas 24 h</string>
+    <string name="mgr_clear_all">Limpar tudo</string>
+    <string name="mgr_search_history">Buscar histórico…</string>
+    <string name="mgr_empty_history_title">Sem histórico</string>
+    <string name="mgr_empty_history_sub">Páginas visitadas fora da navegação privada aparecerão aqui.</string>
+    <string name="mgr_downloads_count">Downloads (%1$d)</string>
+    <string name="mgr_clean_missing">Limpar ausentes</string>
+    <string name="mgr_saf_folder">Pasta SAF</string>
+    <string name="mgr_empty_downloads_title">Nenhum download aqui</string>
+    <string name="mgr_empty_downloads_sub">Arquivos, PDFs e capturas salvos aparecerão aqui.</string>
+    <string name="mgr_open">Abrir</string>
+    <string name="mgr_share">Compartilhar</string>
+    <string name="mgr_retry">Tentar novamente</string>
+
+    <!-- Notifications & Toasts -->
+    <string name="notif_downloads_channel">Downloads do TabYou</string>
+    <string name="notif_downloads_channel_desc">Mostra notificações de progresso e conclusão de downloads.</string>
+    <string name="notif_downloading_title">Baixando</string>
+    <string name="notif_download_complete">Download concluído</string>
+    <string name="notif_download_failed">Falha no download</string>
+    <string name="toast_downloading_file">Baixando %1$s…</string>
+    <string name="notif_media_channel">Mídia do TabYou</string>
+    <string name="notif_media_channel_desc">Mostra a mídia em reprodução no navegador.</string>
+    <string name="notif_media_playing">Reproduzindo mídia</string>
+    <string name="notif_media_sub">Navegador TabYou</string>
+
+    <!-- Settings Inner Labels, Buttons & Fields (Cleanup Pass) -->
+    <string name="sidebar_offline_url">Offline · %1$s</string>
+    <string name="settings_startup_url">URL inicial</string>
+    <string name="settings_template_placeholder">ex. Pesquisa matinal</string>
+    <string name="settings_save_tabs">Salvar abas</string>
+    <string name="settings_custom_search_url" formatted="false">URL de busca personalizada (use %s)</string>
+    <string name="settings_bang_label">Bang (ex. !r)</string>
+    <string name="settings_bang_template_label" formatted="false">Modelo URL com %s (ex. https://reddit.com/search/?q=%s)</string>
+    <string name="settings_add_custom_bang">Adicionar bang</string>
+    <string name="settings_custom_doh_url">URL do servidor DoH personalizado</string>
+    <string name="settings_clear_site">Limpar site</string>
+    <string name="settings_clear_history">Limpar histórico</string>
+    <string name="settings_clear_cookies_cache">Limpar cookies e cache</string>
+    <string name="settings_auto_sleep_label">Suspender abas (minutos, 0 = nunca)</string>
+    <string name="settings_minutes_label">Minutos (0 = nunca)</string>
+    <string name="settings_never_sleep_label">Domínios sem suspensão (separados por vírgula)</string>
+    <string name="settings_reset_shortcut_defaults">Redefinir atalhos</string>
+    <string name="settings_profile_label">Perfil: %1$s</string>
+    <string name="settings_destination_label">Destino: %1$s</string>
+    <string name="settings_choose_saf_folder">Escolher pasta SAF</string>
+    <string name="settings_open_browser_export">Abrir %1$s para exportar</string>
+    <string name="settings_import_bookmarks_html">Importar bookmarks.html</string>
+    <string name="settings_import_passwords_csv">Importar passwords.csv</string>
+    <string name="settings_wipe_passwords">Apagar senhas</string>
+    <string name="settings_encryption_passphrase">Frase de criptografia</string>
+    <string name="settings_export_vault">Exportar .tabyou.enc</string>
+    <string name="settings_import_vault">Importar .tabyou.enc</string>
+    <string name="settings_webdav_url">URL da pasta WebDAV</string>
+    <string name="settings_username">Usuário</string>
+    <string name="settings_app_password">Senha de app</string>
+    <string name="settings_git_repo_url">URL HTTPS do repositório Git</string>
+    <string name="settings_git_pat">Token de acesso pessoal (PAT)</string>
+    <string name="settings_sync_vault_now">Sincronizar cofre agora</string>
+    <string name="settings_backup_interval">Intervalo de backup automático</string>
+    <string name="settings_browse_amo">Explorar AMO</string>
+    <string name="settings_options">Opções</string>
+    <string name="settings_configure_autofill">Configurar preenchimento do sistema</string>
+    <string name="settings_audit_saved">Salvas</string>
+    <string name="settings_audit_weak">Fracas</string>
+    <string name="settings_audit_reused">Repetidas</string>
+    <string name="settings_origin_label">Origem do site (ex. https://github.com)</string>
+    <string name="settings_username_email">Usuário / E-mail</string>
+    <string name="settings_password">Senha</string>
+    <string name="settings_save_login_vault">Salvar no cofre</string>
+    <string name="settings_search_logins">Pesquisar logins salvos…</string>
+    <string name="settings_no_matching_logins">Nenhum login correspondente.</string>
+    <string name="action_copy">Copiar</string>
+    <string name="settings_install_version">Instalar %1$s</string>
+    <string name="settings_ashes_title">Cofre secreto de cinzas (%1$d)</string>
+    <string name="settings_ashes_empty">Nenhum espaço apagado salvo.</string>
+    <string name="settings_ashes_restore">Restaurar</string>
+    <string name="settings_ashes_shred">Destruir</string>
+</resources>
