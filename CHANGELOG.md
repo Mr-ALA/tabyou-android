@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.10] - 2026-12-22
+### Fixed / Polished
+- **RTL & LTR Directionality Audit:** Enforced explicit `TextDirection.Ltr` on URLs, hosts, and download filenames across `TopCommandBar.kt` (omnibox), `StartPageAndContext.kt` (context menu URL), `NativeManagersPages.kt` (bookmarks/history URLs & download filenames), and `TabSwitcherDialog.kt` (tab card host labels) so technical text never scrambles in Arabic RTL mode.
+- **Long-String Layout Polish:** Added `maxLines = 2, overflow = TextOverflow.Ellipsis` on `SettingsSummaryRow` and `SettingsExpandableCard` headers in `SettingsComponents.kt` so longer German/French/Turkish titles wrap gracefully on narrow foldable cover screens.
+- Localized remaining `"Delete"` `contentDescription` on History rows in `NativeManagersPages.kt`.
+
 ## [0.6.9] - 2026-12-22
 ### Added / Localized
 - **Tier-1 World Language Packs:** Added complete `338`-string + `<plurals>` translations for **French (`fr`)**, **Spanish (`es`)**, **German (`de`)**, **Turkish (`tr`)**, and **Portuguese – Brazil (`pt-rBR`)** in `res/values-*/strings.xml` and registered them in `locales_config.xml` and `LocaleHelper.kt`.

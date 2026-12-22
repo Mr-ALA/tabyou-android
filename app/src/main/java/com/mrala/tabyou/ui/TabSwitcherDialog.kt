@@ -34,6 +34,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -232,7 +234,8 @@ internal fun TabSwitcherDialog(
                                         color = c.textMuted,
                                         fontSize = 10.sp,
                                         maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = TextStyle(textDirection = TextDirection.Ltr)
                                     )
                                     if (ownerSplit != null) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {

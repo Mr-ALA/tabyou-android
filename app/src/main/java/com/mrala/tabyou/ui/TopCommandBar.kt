@@ -132,6 +132,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -444,7 +445,7 @@ internal fun TopCommandBar(
                 value = addressText,
                 onValueChange = onAddressChange,
                 singleLine = true,
-                textStyle = TextStyle(color = c.textPrimary, fontSize = 14.sp),
+                textStyle = TextStyle(color = c.textPrimary, fontSize = 14.sp, textDirection = TextDirection.Ltr),
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { onSubmitAddress() }),
