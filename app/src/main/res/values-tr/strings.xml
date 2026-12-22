@@ -391,4 +391,14 @@
     <string name="settings_ashes_empty">Kayıtlı yakılmış çalışma alanı yok.</string>
     <string name="settings_ashes_restore">Geri Yükle</string>
     <string name="settings_ashes_shred">Yok Et</string>
+
+    <!-- Extension & Userscript Dialogs (v0.7.0) -->
+    <string name="ext_install_title">Uzantı yüklensin mi?</string>
+    <string name="ext_permissions_label">İzinler:</string>
+    <string name="ext_add_button">Uzantı Ekle</string>
+    <string name="ext_empty_hint">Henüz uzantı yüklü değil. uBlock Origin, Dark Reader, Bitwarden vb. için «AMO Mağazası»na dokunun.</string>
+    <string name="userscript_host_label">Ana bilgisayar (ör. * veya github.com)</string>
+    <string name="userscript_css_label">Özel CSS (isteğe bağlı)</string>
+    <string name="userscript_js_label">Özel JS (isteğe bağlı)</string>
+    <string name="userscript_add_rule">Kural Ekle</string>
 </resources>

@@ -29,10 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.mrala.tabyou.R
 import com.mrala.tabyou.TabYouState
 
 @Composable
@@ -53,13 +57,13 @@ fun UserScriptsDialog(
                 .border(1.dp, Color(0xFF2B3142), RoundedCornerShape(14.dp))
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Text("Userscripts & Custom CSS", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.menu_userscripts_css), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedTextField(
                     value = hostPattern,
                     onValueChange = { hostPattern = it },
-                    label = { Text("Host (e.g. * or github.com)") },
+                    label = { Text(stringResource(R.string.userscript_host_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -67,14 +71,14 @@ fun UserScriptsDialog(
                 OutlinedTextField(
                     value = cssInput,
                     onValueChange = { cssInput = it },
-                    label = { Text("Custom CSS (optional)") },
+                    label = { Text(stringResource(R.string.userscript_css_label)) },
                     modifier = Modifier.fillMaxWidth().heightIn(max = 100.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = jsInput,
                     onValueChange = { jsInput = it },
-                    label = { Text("Custom JS (optional)") },
+                    label = { Text(stringResource(R.string.userscript_js_label)) },
                     modifier = Modifier.fillMaxWidth().heightIn(max = 100.dp)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -90,7 +94,7 @@ fun UserScriptsDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4C8DFF))
                     ) {
-                        Text("Add Rule")
+                        Text(stringResource(R.string.userscript_add_rule))
                     }
                 }
 
@@ -111,7 +115,7 @@ fun UserScriptsDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(rule.hostPattern, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(rule.hostPattern, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, style = TextStyle(textDirection = TextDirection.Ltr))
                                 Text(
                                     "CSS: ${rule.css.length} chars · JS: ${rule.js.length} chars",
                                     color = Color(0xFF94A3B8),
@@ -120,7 +124,7 @@ fun UserScriptsDialog(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             TextButton(onClick = { state.removeUserScript(rule.id) }) {
-                                Text("Delete", color = Color(0xFFF87171), fontSize = 12.sp)
+                                Text(stringResource(R.string.action_delete), color = Color(0xFFF87171), fontSize = 12.sp)
                             }
                         }
                     }

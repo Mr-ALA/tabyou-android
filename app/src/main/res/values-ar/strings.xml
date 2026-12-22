@@ -395,4 +395,14 @@
     <string name="settings_ashes_empty">لا توجد مساحات عمل محترقة محفوظة.</string>
     <string name="settings_ashes_restore">استعادة</string>
     <string name="settings_ashes_shred">إتلاف</string>
+
+    <!-- Extension & Userscript Dialogs (v0.7.0) -->
+    <string name="ext_install_title">تثبيت الإضافة؟</string>
+    <string name="ext_permissions_label">الأذونات:</string>
+    <string name="ext_add_button">إضافة الإضافة</string>
+    <string name="ext_empty_hint">لا توجد إضافات مثبّتة بعد. اضغط «تصفح متجر AMO» لتثبيت uBlock Origin وDark Reader وBitwarden وغيرها.</string>
+    <string name="userscript_host_label">النطاق (مثال: * أو github.com)</string>
+    <string name="userscript_css_label">CSS مخصص (اختياري)</string>
+    <string name="userscript_js_label">JS مخصص (اختياري)</string>
+    <string name="userscript_add_rule">إضافة قاعدة</string>
 </resources>

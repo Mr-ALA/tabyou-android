@@ -391,4 +391,14 @@
     <string name="settings_ashes_empty">Aucun espace brûlé enregistré.</string>
     <string name="settings_ashes_restore">Restaurer</string>
     <string name="settings_ashes_shred">Détruire</string>
+
+    <!-- Extension & Userscript Dialogs (v0.7.0) -->
+    <string name="ext_install_title">Installer l\'extension ?</string>
+    <string name="ext_permissions_label">Autorisations :</string>
+    <string name="ext_add_button">Ajouter l\'extension</string>
+    <string name="ext_empty_hint">Aucune extension installée. Touchez « Parcourir AMO » pour installer uBlock Origin, Dark Reader, Bitwarden, etc.</string>
+    <string name="userscript_host_label">Hôte (ex. * ou github.com)</string>
+    <string name="userscript_css_label">CSS personnalisé (optionnel)</string>
+    <string name="userscript_js_label">JS personnalisé (optionnel)</string>
+    <string name="userscript_add_rule">Ajouter une règle</string>
 </resources>

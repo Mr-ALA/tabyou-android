@@ -391,4 +391,14 @@
     <string name="settings_ashes_empty">Keine gelöschten Arbeitsbereiche vorhanden.</string>
     <string name="settings_ashes_restore">Wiederherstellen</string>
     <string name="settings_ashes_shred">Vernichten</string>
+
+    <!-- Extension & Userscript Dialogs (v0.7.0) -->
+    <string name="ext_install_title">Erweiterung installieren?</string>
+    <string name="ext_permissions_label">Berechtigungen:</string>
+    <string name="ext_add_button">Erweiterung hinzufügen</string>
+    <string name="ext_empty_hint">Noch keine Erweiterungen installiert. Tippe auf „AMO öffnen“ für uBlock Origin, Dark Reader, Bitwarden usw.</string>
+    <string name="userscript_host_label">Host (z. B. * oder github.com)</string>
+    <string name="userscript_css_label">Eigenes CSS (optional)</string>
+    <string name="userscript_js_label">Eigenes JS (optional)</string>
+    <string name="userscript_add_rule">Regel hinzufügen</string>
 </resources>

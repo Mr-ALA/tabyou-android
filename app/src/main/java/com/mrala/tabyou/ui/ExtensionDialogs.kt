@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import com.mrala.tabyou.ExtensionManager
 import com.mrala.tabyou.PendingExtensionInstall
+import com.mrala.tabyou.R
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 
@@ -56,7 +58,7 @@ fun InstallExtensionDialog(
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
-                    text = "Install Extension?",
+                    text = stringResource(R.string.ext_install_title),
                     color = Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
@@ -70,7 +72,7 @@ fun InstallExtensionDialog(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 if (pending.permissions.isNotEmpty()) {
-                    Text("Permissions:", color = Color(0xFF94A3B8), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ext_permissions_label), color = Color(0xFF94A3B8), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(4.dp))
                     LazyColumn(modifier = Modifier.heightIn(max = 160.dp)) {
                         items(pending.permissions) { perm ->
@@ -84,14 +86,14 @@ fun InstallExtensionDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     OutlinedButton(onClick = { onDecision(false) }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.action_cancel))
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Button(
                         onClick = { onDecision(true) },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4C8DFF))
                     ) {
-                        Text("Add Extension")
+                        Text(stringResource(R.string.ext_add_button))
                     }
                 }
             }
@@ -133,7 +135,7 @@ fun ExtensionPopupDialog(
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = onDismiss) {
-                        Text("Close", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                        Text(stringResource(R.string.action_close), color = Color(0xFF94A3B8), fontSize = 12.sp)
                     }
                 }
                 AndroidView(
@@ -170,7 +172,7 @@ fun ExtensionsManagerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Extensions", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.nav_extensions), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Button(
                         onClick = {
                             onOpenAmoStore()
@@ -178,7 +180,7 @@ fun ExtensionsManagerDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4C8DFF))
                     ) {
-                        Text("Browse AMO Store")
+                        Text(stringResource(R.string.settings_browse_amo))
                     }
                 }
 
@@ -200,7 +202,7 @@ fun ExtensionsManagerDialog(
                     if (extensionManager.installedExtensions.isEmpty()) {
                         item {
                             Text(
-                                "No extensions installed yet. Tap \"Browse AMO Store\" to install uBlock Origin, Dark Reader, Bitwarden, etc.",
+                                stringResource(R.string.ext_empty_hint),
                                 color = Color(0xFF94A3B8),
                                 fontSize = 13.sp
                             )
@@ -235,7 +237,7 @@ fun ExtensionsManagerDialog(
                                             onDismiss()
                                         }
                                     }) {
-                                        Text("Options", color = Color(0xFF60A5FA), fontSize = 12.sp)
+                                        Text(stringResource(R.string.settings_options), color = Color(0xFF60A5FA), fontSize = 12.sp)
                                     }
                                 }
                                 Switch(
@@ -246,7 +248,7 @@ fun ExtensionsManagerDialog(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 TextButton(onClick = { extensionManager.uninstallExtension(ext) }) {
-                                    Text("Remove", color = Color(0xFFF87171), fontSize = 12.sp)
+                                    Text(stringResource(R.string.sidebar_remove), color = Color(0xFFF87171), fontSize = 12.sp)
                                 }
                             }
                         }

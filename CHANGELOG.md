@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.0] - 2026-12-22
+### Added / Localized
+- **100% UI Localization:** Extracted and translated the final 2 English-only dialog files (`ExtensionDialogs.kt` & `PowerToolsDialogs.kt`) across all 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-rBR`), plus explicit `TextDirection.Ltr` on userscript host patterns.
+- **CI Verified:** All 346 strings + `tab_count` plurals across 7 locales are enforced by `LocalizationCompletenessTest`.
+
 ## [0.6.12] - 2026-12-22
 ### Fixed
 - **Sidebar Auto-Collapse on Internal Pages:** `openInternalPageTab()` (`BrowserState.kt`) now respects `autoCollapseSidebar` so opening `tabyou://settings`, `tabyou://bookmarks`, `tabyou://history`, or `tabyou://downloads` for the first time collapses the sidebar automatically, matching `selectTab()` and `navigateTab()`.
