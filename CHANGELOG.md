@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.11] - 2026-12-22
+### Added / Verified (`v0.6.x` Series Complete)
+- **Automated Localization Completeness Test:** Added `LocalizationCompletenessTest` (runs on every unit test & CI build) verifying zero missing/extra string keys, exact format-placeholder parity (`%1$d`, `%1$s`, `%%`, `formatted="false"`), and `<plurals name="tab_count">` parity across all 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-rBR`).
+- **Docs Wrap-Up:** Updated `architecture.md`, `CHANGELOG.md`, and `README.md` (EN + RTL AR + direct sideload URL) for the completed `v0.6.x` series.
+
 ## [0.6.10] - 2026-12-22
 ### Fixed / Polished
 - **RTL & LTR Directionality Audit:** Enforced explicit `TextDirection.Ltr` on URLs, hosts, and download filenames across `TopCommandBar.kt` (omnibox), `StartPageAndContext.kt` (context menu URL), `NativeManagersPages.kt` (bookmarks/history URLs & download filenames), and `TabSwitcherDialog.kt` (tab card host labels) so technical text never scrambles in Arabic RTL mode.

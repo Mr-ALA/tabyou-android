@@ -1,6 +1,6 @@
 # TabYou Architecture
 
-Current architecture as of **`v0.5.7`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
+Current architecture as of **`v0.6.11`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
 
 ## Stack
 - **UI Shell:** Jetpack Compose + Material 3 with 17 paired Light/Dark palettes (including Chrome Material & Brave palettes) and adaptive phone (`< 600.dp`) / tablet & foldable (`>= 600.dp`) layouts.
@@ -33,6 +33,8 @@ Current architecture as of **`v0.5.7`** (`arm64-v8a`, Android 12+ / API 31+, tar
 - `SplitDividers.kt` — Draggable split-pane dividers.
 - `StartPageAndContext.kt` — Speed dial start page and context menus.
 - `TabYouTheme.kt` — 17 paired Light/Dark color palettes.
+- `LocaleHelper.kt` — Per-app language helper supporting System Default + 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-BR`), Android 13+ `LocaleManager` with API 31–32 fallback, and live RTL/LTR `LayoutDirection` resolution.
+- `ui/settings/SettingsComponents.kt` & `SettingsSearchIndex.kt` — Modular Chrome/Android-style Settings components (`SettingsSummaryRow`, `SettingsExpandableCard`, `SettingsSearchBar`, `SettingsStatusBadge`) and bilingual EN/AR search index.
 
 ## Distribution & Build Notes
 - Release APKs are built via `.github/workflows/build.yml` (`arm64-v8a` only, signed when keystore secrets are configured) with **R8 minification and resource shrinking enabled** (`app/proguard-rules.pro`), measuring **~181.8 MB** (down from 222.58 MB pre-R8; remaining size is primarily bundled `geckoview-omni-arm64` native libraries).
@@ -48,3 +50,8 @@ Current architecture as of **`v0.5.7`** (`arm64-v8a`, Android 12+ / API 31+, tar
 - `v0.5.5` — System media notification (`MediaNotificationHelper`), `ReaderTools`, and `ReadAloudHelper` (`TextToSpeech`).
 - `v0.5.6` — Instrumented Android Keystore tests, emulator CI workflow, Node 24-ready GitHub Actions.
 - `v0.5.7` — R8 minification & resource shrinking (**−40.78 MB / −18.3%** APK reduction).
+
+## Status (`v0.6.x` Complete — User-Friendly Settings & Full Multi-Language)
+- `v0.6.0`–`v0.6.3` — Modular Settings components, bilingual search index, clean single-column phone Settings Hub (`< 600.dp`), collapsible **Advanced** cards, Guided Quick Setup, and safe **Reset Settings to Defaults**.
+- `v0.6.4`–`v0.6.8` — Android per-app locale foundation (`locales_config.xml`, `LocaleHelper`), live 2-column Language picker, full EN + AR extraction across Settings, top bar, phone sheet, menus, Start Page, sidebar, Tab Switcher (`tab_count` plurals), dialogs, native managers, notifications/toasts, and `GeckoRuntime` locale alignment.
+- `v0.6.9`–`v0.6.11` — Tier-1 world language packs (`fr`, `es`, `de`, `tr`, `pt-rBR` — 7 complete locales, `338` strings + `<plurals>` each), explicit LTR directionality for URLs/hosts/filenames in Arabic mode, long-string header wrapping, and automated `LocalizationCompletenessTest` in CI.
