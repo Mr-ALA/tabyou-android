@@ -26,9 +26,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -67,6 +68,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import com.mrala.tabyou.ContextMenuData
 import com.mrala.tabyou.FaviconCache
+import com.mrala.tabyou.R
 import com.mrala.tabyou.SavedLoginEntry
 import com.mrala.tabyou.TabEntry
 import com.mrala.tabyou.TabYouState
@@ -112,7 +114,7 @@ fun TabYouStartPage(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = if (tab.isPrivate) "TabYou Private" else "TabYou",
+                text = if (tab.isPrivate) stringResource(R.string.start_private_title) else stringResource(R.string.app_name),
                 color = c.textPrimary,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold
@@ -120,9 +122,9 @@ fun TabYouStartPage(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = if (tab.isPrivate) {
-                    "Isolated private session · No history saved"
+                    stringResource(R.string.start_private_subtitle)
                 } else {
-                    "Type a URL, search, or bang (!yt, !gh, !amo, !w)"
+                    stringResource(R.string.start_subtitle)
                 },
                 color = c.textSecondary,
                 fontSize = 13.sp
@@ -144,7 +146,7 @@ fun TabYouStartPage(
                 Spacer(modifier = Modifier.width(12.dp))
                 Box(modifier = Modifier.weight(1f)) {
                     if (query.isEmpty()) {
-                        Text("Search or enter address…", color = c.textMuted, fontSize = 15.sp)
+                        Text(stringResource(R.string.start_search_placeholder), color = c.textMuted, fontSize = 15.sp)
                     }
                     BasicTextField(
                         value = query,
@@ -215,10 +217,10 @@ fun TabYouStartPage(
                             .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Add Shortcut", tint = c.accent, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.start_add_tile), tint = c.accent, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Add Tile",
+                            text = stringResource(R.string.start_add_tile),
                             color = c.textSecondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
@@ -234,19 +236,19 @@ fun TabYouStartPage(
         AlertDialog(
             onDismissRequest = { showAddTileDialog = false },
             containerColor = c.bgSidebar,
-            title = { Text("Add Speed Dial Shortcut", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text(stringResource(R.string.start_add_shortcut_title), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = newTileTitle,
                         onValueChange = { newTileTitle = it },
-                        label = { Text("Title (optional)") },
+                        label = { Text(stringResource(R.string.start_title_optional)) },
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = newTileUrl,
                         onValueChange = { newTileUrl = it },
-                        label = { Text("URL (e.g. https://reddit.com)") },
+                        label = { Text(stringResource(R.string.start_url_hint)) },
                         singleLine = true
                     )
                 }
@@ -260,12 +262,12 @@ fun TabYouStartPage(
                         showAddTileDialog = false
                     }
                 }) {
-                    Text("Add", color = c.accent)
+                    Text(stringResource(R.string.start_add_button), color = c.accent)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddTileDialog = false }) {
-                    Text("Cancel", color = c.textSecondary)
+                    Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                 }
             }
         )
@@ -277,19 +279,19 @@ fun TabYouStartPage(
         AlertDialog(
             onDismissRequest = { speedDialMenuTile = null },
             containerColor = c.bgSidebar,
-            title = { Text("Edit Shortcut", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text(stringResource(R.string.start_edit_shortcut_title), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = editTitle,
                         onValueChange = { editTitle = it },
-                        label = { Text("Title") },
+                        label = { Text(stringResource(R.string.start_title_label)) },
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = editUrl,
                         onValueChange = { editUrl = it },
-                        label = { Text("URL") },
+                        label = { Text(stringResource(R.string.start_url_label)) },
                         singleLine = true
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -297,13 +299,13 @@ fun TabYouStartPage(
                             speedDialMenuTile = null
                             state.openNewTab(tile.url, makePrimary = true)
                         }) {
-                            Text("Open in New Tab", color = c.accent, fontSize = 12.sp)
+                            Text(stringResource(R.string.context_open_new_tab), color = c.accent, fontSize = 12.sp)
                         }
                         TextButton(onClick = {
                             speedDialMenuTile = null
                             confirmDeleteTile = tile
                         }) {
-                            Text("Delete…", color = Color(0xFFF87171), fontSize = 12.sp)
+                            Text(stringResource(R.string.start_delete_ellipsis), color = Color(0xFFF87171), fontSize = 12.sp)
                         }
                     }
                 }
@@ -315,12 +317,12 @@ fun TabYouStartPage(
                     }
                     speedDialMenuTile = null
                 }) {
-                    Text("Save", color = c.accent, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_save), color = c.accent, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { speedDialMenuTile = null }) {
-                    Text("Cancel", color = c.textSecondary)
+                    Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                 }
             }
         )
@@ -330,19 +332,19 @@ fun TabYouStartPage(
         AlertDialog(
             onDismissRequest = { confirmDeleteTile = null },
             containerColor = c.bgSidebar,
-            title = { Text("Delete \"${tile.title}\"?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
-            text = { Text("Remove this shortcut from your Start Page?", color = c.textSecondary, fontSize = 12.sp) },
+            title = { Text(stringResource(R.string.start_delete_confirm_title, tile.title), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            text = { Text(stringResource(R.string.start_delete_confirm_body), color = c.textSecondary, fontSize = 12.sp) },
             confirmButton = {
                 TextButton(onClick = {
                     state.removeSpeedDialTile(tile.id)
                     confirmDeleteTile = null
                 }) {
-                    Text("Delete", color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_delete), color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDeleteTile = null }) {
-                    Text("Cancel", color = c.textSecondary)
+                    Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                 }
             }
         )
@@ -400,24 +402,24 @@ fun LinkContextMenuDialog(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 if (primaryUrl != null) {
-                    ContextActionRow(Icons.Default.Visibility, "Open in Quick Peek") {
+                    ContextActionRow(Icons.Default.Visibility, stringResource(R.string.context_open_quick_peek)) {
                         onOpenQuickPeek(primaryUrl)
                         onDismiss()
                     }
-                    ContextActionRow(Icons.Default.Splitscreen, "Open in Split View") {
+                    ContextActionRow(Icons.Default.Splitscreen, stringResource(R.string.context_open_split_view)) {
                         onOpenSplitView(primaryUrl)
                         onDismiss()
                     }
-                    ContextActionRow(Icons.Default.Add, "Open in New Tab") {
+                    ContextActionRow(Icons.Default.Add, stringResource(R.string.context_open_new_tab)) {
                         onOpenNewTab(primaryUrl)
                         onDismiss()
                     }
-                    ContextActionRow(Icons.Default.ContentCopy, "Copy URL") {
+                    ContextActionRow(Icons.Default.ContentCopy, stringResource(R.string.context_copy_url)) {
                         onCopyUrl(primaryUrl)
                         onDismiss()
                     }
                     if (data.srcUri != null && data.linkUri != null && data.srcUri != data.linkUri) {
-                        ContextActionRow(Icons.Default.Public, "Open Media in New Tab") {
+                        ContextActionRow(Icons.Default.Public, stringResource(R.string.context_open_media_new_tab)) {
                             onOpenNewTab(data.srcUri)
                             onDismiss()
                         }
@@ -427,7 +429,7 @@ fun LinkContextMenuDialog(
 
                 if (matchingLogins.isNotEmpty()) {
                     matchingLogins.take(2).forEach { login ->
-                        ContextActionRow(Icons.Default.Key, "Autofill: ${login.username}") {
+                        ContextActionRow(Icons.Default.Key, stringResource(R.string.context_autofill_login, login.username)) {
                             onFillLogin(login)
                             onDismiss()
                         }
@@ -437,24 +439,24 @@ fun LinkContextMenuDialog(
 
                 ContextActionRow(
                     icon = if (isFocusMode) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                    label = if (isFocusMode) "Exit Focus Mode" else "Enter Focus Mode (F11)"
+                    label = stringResource(if (isFocusMode) R.string.context_exit_focus else R.string.context_enter_focus)
                 ) {
                     onToggleFocusMode()
                     onDismiss()
                 }
-                ContextActionRow(Icons.Default.ArrowBack, "Back") {
+                ContextActionRow(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) {
                     onBack()
                     onDismiss()
                 }
-                ContextActionRow(Icons.Default.ArrowForward, "Forward") {
+                ContextActionRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.nav_forward)) {
                     onForward()
                     onDismiss()
                 }
-                ContextActionRow(Icons.Default.Refresh, "Reload") {
+                ContextActionRow(Icons.Default.Refresh, stringResource(R.string.nav_reload)) {
                     onReload()
                     onDismiss()
                 }
-                ContextActionRow(Icons.Default.Terminal, "In-Page Console (Eruda)") {
+                ContextActionRow(Icons.Default.Terminal, stringResource(R.string.context_console)) {
                     onToggleConsole()
                     onDismiss()
                 }
@@ -520,13 +522,13 @@ fun QuickPeekDialog(
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = onPromoteTab) {
-                        Text("Open Tab", color = c.accent, fontSize = 12.sp)
+                        Text(stringResource(R.string.peek_open_tab), color = c.accent, fontSize = 12.sp)
                     }
                     TextButton(onClick = onPromoteSplit) {
-                        Text("Split", color = c.textPrimary, fontSize = 12.sp)
+                        Text(stringResource(R.string.peek_split), color = c.textPrimary, fontSize = 12.sp)
                     }
                     TextButton(onClick = onDismiss) {
-                        Text("Close", color = c.textSecondary, fontSize = 12.sp)
+                        Text(stringResource(R.string.action_close), color = c.textSecondary, fontSize = 12.sp)
                     }
                 }
                 AndroidView(

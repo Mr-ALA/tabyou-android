@@ -152,4 +152,83 @@
     <string name="reset_settings_confirm_title">Reset Settings to Defaults?</string>
     <string name="reset_settings_confirm_body">This restores appearance, startup, search, privacy, and gesture preferences to TabYou\'s defaults. Your passwords, bookmarks, history, extensions, and profiles will not be deleted.</string>
     <string name="badge_r8_optimized">R8 Optimized</string>
+
+    <!-- Top Command Bar & Navigation -->
+    <string name="nav_toggle_sidebar">Toggle Sidebar</string>
+    <string name="nav_forward">Forward</string>
+    <string name="nav_reload">Reload</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_site_shields">Site Shields</string>
+    <string name="nav_command_palette">Command Palette</string>
+    <string name="nav_bookmark">Bookmark</string>
+    <string name="nav_split_layout">Split Layout</string>
+    <string name="nav_extensions">Extensions</string>
+    <string name="nav_more_tools">More Tools</string>
+
+    <!-- Menus & Phone Sheet -->
+    <string name="menu_settings_backup_updates">Settings, Backup &amp; Updates</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="menu_bookmarks">Bookmarks</string>
+    <string name="menu_history">History</string>
+    <string name="menu_focus_short">Focus</string>
+    <string name="menu_find_short">Find</string>
+    <string name="menu_command_palette_shortcut">Command Palette (Ctrl+K)</string>
+    <string name="menu_focus_mode_shortcut">Focus Mode (F11)</string>
+    <string name="menu_new_window_shortcut">New Window (Ctrl+N)</string>
+    <string name="menu_find_in_page_shortcut">Find in Page (Ctrl+F)</string>
+    <string name="menu_reader_mode">Reader Mode</string>
+    <string name="menu_reader_style">Reader Style:</string>
+    <string name="menu_reader_dark">Dark</string>
+    <string name="menu_reader_sepia">Sepia</string>
+    <string name="menu_reader_light">Light</string>
+    <string name="menu_save_pdf">Save Page as PDF</string>
+    <string name="menu_screenshot_full">Full-Page Screenshot (PNG)</string>
+    <string name="menu_save_offline">Save for Offline Reading</string>
+    <string name="menu_translate_page">Translate Page (English)</string>
+    <string name="menu_add_home_screen">Add to Home Screen (Web App)</string>
+    <string name="menu_speed">Speed:</string>
+    <string name="menu_volume">Volume:</string>
+    <string name="menu_console_shortcut">In-Page Console (Ctrl+Shift+I)</string>
+    <string name="menu_userscripts_css">Userscripts &amp; Custom CSS</string>
+    <string name="menu_desktop_site">Desktop site</string>
+    <string name="menu_desktop_site_checked">✓ Desktop Site</string>
+    <string name="menu_zoom_percent">Zoom (%1$d%%)</string>
+    <string name="menu_reopen_closed_shortcut">Reopen Closed Tab (Ctrl+Shift+T)</string>
+    <string name="menu_pip">Picture-in-Picture</string>
+    <string name="menu_set_default_browser">Set as Default Browser</string>
+    <string name="menu_extensions_store">Extensions Store</string>
+
+    <!-- Site Shields Menu -->
+    <string name="shields_blocked_requests">Blocked Requests (%1$d)</string>
+    <string name="shields_hide_element">Hide Page Element (Visual Picker)</string>
+    <string name="shields_storage_inspector">Site Storage &amp; Cookies Inspector</string>
+    <string name="shields_clear_site_data">Clear Cookies &amp; Data for Site</string>
+
+    <!-- Start Page & Context Menu -->
+    <string name="start_private_title">TabYou Private</string>
+    <string name="start_private_subtitle">Isolated private session · No history saved</string>
+    <string name="start_subtitle">Type a URL, search, or bang (!yt, !gh, !amo, !w)</string>
+    <string name="start_search_placeholder">Search or enter address…</string>
+    <string name="start_add_tile">Add Tile</string>
+    <string name="start_add_shortcut_title">Add Speed Dial Shortcut</string>
+    <string name="start_title_optional">Title (optional)</string>
+    <string name="start_url_hint">URL (e.g. https://reddit.com)</string>
+    <string name="start_add_button">Add</string>
+    <string name="start_edit_shortcut_title">Edit Shortcut</string>
+    <string name="start_title_label">Title</string>
+    <string name="start_url_label">URL</string>
+    <string name="start_delete_ellipsis">Delete…</string>
+    <string name="start_delete_confirm_title">Delete \"%1$s\"?</string>
+    <string name="start_delete_confirm_body">Remove this shortcut from your Start Page?</string>
+    <string name="context_open_quick_peek">Open in Quick Peek</string>
+    <string name="context_open_split_view">Open in Split View</string>
+    <string name="context_open_new_tab">Open in New Tab</string>
+    <string name="context_copy_url">Copy URL</string>
+    <string name="context_open_media_new_tab">Open Media in New Tab</string>
+    <string name="context_autofill_login">Autofill: %1$s</string>
+    <string name="context_exit_focus">Exit Focus Mode</string>
+    <string name="context_enter_focus">Enter Focus Mode (F11)</string>
+    <string name="context_console">In-Page Console (Eruda)</string>
+    <string name="peek_open_tab">Open Tab</string>
+    <string name="peek_split">Split</string>
 </resources>

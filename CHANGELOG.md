@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.6] - 2026-12-22
+### Added / Localized
+- **Top Bar, Phone Sheet & Menus Localized (EN & AR):** Extracted and translated navigation buttons, Site Shields menu, desktop overflow menu, phone `ModalBottomSheet` quick tiles, reader/media/zoom rows, and Start Page / Context Menu / Quick Peek labels into `res/values/strings.xml` and `res/values-ar/strings.xml` (`TopCommandBar.kt`, `StartPageAndContext.kt`).
+- **AutoMirrored RTL Icons:** Replaced the last 2 deprecated `Icons.Default.ArrowBack` / `ArrowForward` usages in `StartPageAndContext.kt` with `Icons.AutoMirrored.Filled.ArrowBack` / `ArrowForward` for proper RTL mirroring.
+
 ## [0.6.5] - 2026-12-22
 ### Added / Localized
 - **Full Settings Localization (EN & AR):** Extracted and translated all Settings category cards, expandable **Advanced** cards, toggle titles/subtitles, search placeholder/empty state, back navigation, and Updates/About strings into `res/values/strings.xml` and `res/values-ar/strings.xml` (`SettingsComponents.kt`, `SettingsVaultDialog.kt`).

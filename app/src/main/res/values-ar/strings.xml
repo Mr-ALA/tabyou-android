@@ -152,4 +152,83 @@
     <string name="reset_settings_confirm_title">إعادة تعيين الإعدادات للافتراضي؟</string>
     <string name="reset_settings_confirm_body">سيتم استرجاع تفضيلات المظهر وبدء التشغيل والبحث والخصوصية والإيماءات إلى الوضع الافتراضي. لن يتم حذف كلمات المرور أو الإشارات المرجعية أو السجل أو الإضافات أو الملفات الشخصية.</string>
     <string name="badge_r8_optimized">محسّن بـ R8</string>
+
+    <!-- Top Command Bar & Navigation -->
+    <string name="nav_toggle_sidebar">إظهار/إخفاء الشريط الجانبي</string>
+    <string name="nav_forward">تقدم</string>
+    <string name="nav_reload">إعادة تحميل</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_site_shields">دروع الموقع</string>
+    <string name="nav_command_palette">لوحة الأوامر</string>
+    <string name="nav_bookmark">إشارة مرجعية</string>
+    <string name="nav_split_layout">تقسيم الشاشة</string>
+    <string name="nav_extensions">الإضافات</string>
+    <string name="nav_more_tools">المزيد من الأدوات</string>
+
+    <!-- Menus & Phone Sheet -->
+    <string name="menu_settings_backup_updates">الإعدادات والنسخ والتحديثات</string>
+    <string name="menu_downloads">التنزيلات</string>
+    <string name="menu_bookmarks">الإشارات المرجعية</string>
+    <string name="menu_history">السجل</string>
+    <string name="menu_focus_short">تركيز</string>
+    <string name="menu_find_short">بحث</string>
+    <string name="menu_command_palette_shortcut">لوحة الأوامر (Ctrl+K)</string>
+    <string name="menu_focus_mode_shortcut">وضع التركيز (F11)</string>
+    <string name="menu_new_window_shortcut">نافذة جديدة (Ctrl+N)</string>
+    <string name="menu_find_in_page_shortcut">بحث في الصفحة (Ctrl+F)</string>
+    <string name="menu_reader_mode">وضع القراءة</string>
+    <string name="menu_reader_style">نمط القراءة:</string>
+    <string name="menu_reader_dark">داكن</string>
+    <string name="menu_reader_sepia">بني دافئ</string>
+    <string name="menu_reader_light">فاتح</string>
+    <string name="menu_save_pdf">حفظ الصفحة كـ PDF</string>
+    <string name="menu_screenshot_full">لقطة كاملة للصفحة (PNG)</string>
+    <string name="menu_save_offline">حفظ للقراءة بدون إنترنت</string>
+    <string name="menu_translate_page">ترجمة الصفحة (English)</string>
+    <string name="menu_add_home_screen">إضافة للشاشة الرئيسية (تطبيق ويب)</string>
+    <string name="menu_speed">السرعة:</string>
+    <string name="menu_volume">الصوت:</string>
+    <string name="menu_console_shortcut">وحدة تحكم الصفحة (Ctrl+Shift+I)</string>
+    <string name="menu_userscripts_css">سكربتات المستخدم وCSS مخصص</string>
+    <string name="menu_desktop_site">موقع سطح المكتب</string>
+    <string name="menu_desktop_site_checked">✓ موقع سطح المكتب</string>
+    <string name="menu_zoom_percent">التكبير (%1$d%%)</string>
+    <string name="menu_reopen_closed_shortcut">إعادة فتح تبويب مغلق (Ctrl+Shift+T)</string>
+    <string name="menu_pip">صورة داخل صورة</string>
+    <string name="menu_set_default_browser">تعيين كمتصفح افتراضي</string>
+    <string name="menu_extensions_store">متجر الإضافات</string>
+
+    <!-- Site Shields Menu -->
+    <string name="shields_blocked_requests">الطلبات المحظورة (%1$d)</string>
+    <string name="shields_hide_element">إخفاء عنصر من الصفحة (منتقي مرئي)</string>
+    <string name="shields_storage_inspector">فاحص تخزين وكوكيز الموقع</string>
+    <string name="shields_clear_site_data">مسح كوكيز وبيانات هذا الموقع</string>
+
+    <!-- Start Page & Context Menu -->
+    <string name="start_private_title">TabYou الخاص</string>
+    <string name="start_private_subtitle">جلسة خاصة معزولة · لا يُحفظ السجل</string>
+    <string name="start_subtitle">اكتب رابطاً أو بحثاً أو اختصاراً (!yt, !gh, !amo, !w)</string>
+    <string name="start_search_placeholder">ابحث أو أدخل عنواناً…</string>
+    <string name="start_add_tile">إضافة اختصار</string>
+    <string name="start_add_shortcut_title">إضافة اختصار سريع</string>
+    <string name="start_title_optional">العنوان (اختياري)</string>
+    <string name="start_url_hint">الرابط (مثال: https://reddit.com)</string>
+    <string name="start_add_button">إضافة</string>
+    <string name="start_edit_shortcut_title">تعديل الاختصار</string>
+    <string name="start_title_label">العنوان</string>
+    <string name="start_url_label">الرابط</string>
+    <string name="start_delete_ellipsis">حذف…</string>
+    <string name="start_delete_confirm_title">حذف \"%1$s\"؟</string>
+    <string name="start_delete_confirm_body">هل تريد إزالة هذا الاختصار من صفحة البداية؟</string>
+    <string name="context_open_quick_peek">فتح في المعاينة السريعة</string>
+    <string name="context_open_split_view">فتح في العرض المقسّم</string>
+    <string name="context_open_new_tab">فتح في تبويب جديد</string>
+    <string name="context_copy_url">نسخ الرابط</string>
+    <string name="context_open_media_new_tab">فتح الوسائط في تبويب جديد</string>
+    <string name="context_autofill_login">ملء تلقائي: %1$s</string>
+    <string name="context_exit_focus">إنهاء وضع التركيز</string>
+    <string name="context_enter_focus">دخول وضع التركيز (F11)</string>
+    <string name="context_console">وحدة تحكم الصفحة (Eruda)</string>
+    <string name="peek_open_tab">فتح التبويب</string>
+    <string name="peek_split">تقسيم</string>
 </resources>

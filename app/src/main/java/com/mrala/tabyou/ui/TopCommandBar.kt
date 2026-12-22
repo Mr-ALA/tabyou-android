@@ -92,6 +92,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.mrala.tabyou.R
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -116,6 +117,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -236,7 +238,7 @@ internal fun TopCommandBar(
         IconButton(onClick = onToggleSidebar, modifier = Modifier.size(36.dp)) {
             Icon(
                 imageVector = if (isSidebarVisible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
-                contentDescription = "Toggle Sidebar",
+                contentDescription = stringResource(R.string.nav_toggle_sidebar),
                 tint = c.textSecondary,
                 modifier = Modifier.size(20.dp)
             )
@@ -245,7 +247,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onBack, enabled = focusedTab?.canGoBack == true, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.action_back),
                     tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
                     modifier = Modifier.size(19.dp)
                 )
@@ -253,7 +255,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onForward, enabled = focusedTab?.canGoForward == true, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Forward",
+                    contentDescription = stringResource(R.string.nav_forward),
                     tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
                     modifier = Modifier.size(19.dp)
                 )
@@ -261,7 +263,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onReloadOrStop, modifier = Modifier.size(36.dp)) {
                 Icon(
                     imageVector = if (focusedTab?.isLoading == true) Icons.Default.Close else Icons.Default.Refresh,
-                    contentDescription = "Reload",
+                    contentDescription = stringResource(R.string.nav_reload),
                     tint = c.textSecondary,
                     modifier = Modifier.size(19.dp)
                 )
@@ -270,7 +272,7 @@ internal fun TopCommandBar(
                 IconButton(onClick = onHome, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.Default.Home,
-                        contentDescription = "Home",
+                        contentDescription = stringResource(R.string.nav_home),
                         tint = c.textSecondary,
                         modifier = Modifier.size(19.dp)
                     )
@@ -349,7 +351,7 @@ internal fun TopCommandBar(
                 ) {
                     Icon(
                         imageVector = if (focusedTab?.isSecure == true) Icons.Default.Lock else Icons.Default.Public,
-                        contentDescription = "Site Shields",
+                        contentDescription = stringResource(R.string.nav_site_shields),
                         tint = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textMuted,
                         modifier = Modifier.size(14.dp)
                     )
@@ -408,28 +410,28 @@ internal fun TopCommandBar(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Blocked Requests (${focusedTab?.blockedTrackersCount ?: 0})", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        text = { Text(stringResource(R.string.shields_blocked_requests, focusedTab?.blockedTrackersCount ?: 0), color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
                         onClick = {
                             shieldMenuExpanded = false
                             onOpenShieldInspector()
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Hide Page Element (Visual Picker)", color = c.textPrimary, fontSize = 13.sp) },
+                        text = { Text(stringResource(R.string.shields_hide_element), color = c.textPrimary, fontSize = 13.sp) },
                         onClick = {
                             shieldMenuExpanded = false
                             onStartElementHider()
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Site Storage & Cookies Inspector", color = c.textPrimary, fontSize = 13.sp) },
+                        text = { Text(stringResource(R.string.shields_storage_inspector), color = c.textPrimary, fontSize = 13.sp) },
                         onClick = {
                             shieldMenuExpanded = false
                             onOpenStorageInspector()
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Clear Cookies & Data for Site", color = Color(0xFFF87171), fontSize = 13.sp) },
+                        text = { Text(stringResource(R.string.shields_clear_site_data), color = Color(0xFFF87171), fontSize = 13.sp) },
                         onClick = {
                             shieldMenuExpanded = false
                             onClearSiteData()
@@ -469,13 +471,13 @@ internal fun TopCommandBar(
                 Spacer(modifier = Modifier.width(4.dp))
             }
             IconButton(onClick = onOpenCommandPalette, modifier = Modifier.size(24.dp)) {
-                Icon(Icons.Default.Search, contentDescription = "Command Palette", tint = c.textMuted, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_command_palette), tint = c.textMuted, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(4.dp))
             IconButton(onClick = onToggleBookmark, modifier = Modifier.size(24.dp)) {
                 Icon(
                     imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                    contentDescription = "Bookmark",
+                    contentDescription = stringResource(R.string.nav_bookmark),
                     tint = if (isBookmarked) c.accent else c.textMuted,
                     modifier = Modifier.size(16.dp)
                 )
@@ -517,7 +519,7 @@ internal fun TopCommandBar(
             IconButton(onClick = { splitMenuExpanded = true }, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.Default.Splitscreen,
-                    contentDescription = "Split Layout",
+                    contentDescription = stringResource(R.string.nav_split_layout),
                     tint = if (paneCount > 1) c.accent else c.textSecondary,
                     modifier = Modifier.size(19.dp)
                 )
@@ -627,12 +629,12 @@ internal fun TopCommandBar(
             }
         }
         IconButton(onClick = onOpenExtensions, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = c.textSecondary, modifier = Modifier.size(19.dp))
+            Icon(Icons.Default.Extension, contentDescription = stringResource(R.string.nav_extensions), tint = c.textSecondary, modifier = Modifier.size(19.dp))
         }
 
         Box {
             IconButton(onClick = { moreMenuExpanded = true }, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Default.MoreVert, contentDescription = "More Tools", tint = c.textSecondary, modifier = Modifier.size(19.dp))
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.nav_more_tools), tint = c.textSecondary, modifier = Modifier.size(19.dp))
             }
             if (!isCompact) DropdownMenu(
                 expanded = moreMenuExpanded,
@@ -640,7 +642,7 @@ internal fun TopCommandBar(
                 containerColor = c.bgSidebar
             ) {
                 DropdownMenuItem(
-                    text = { Text("Settings, Backup & Updates", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) },
+                    text = { Text(stringResource(R.string.menu_settings_backup_updates), color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) },
                     leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null, tint = c.accent) },
                     onClick = {
                         moreMenuExpanded = false
@@ -648,7 +650,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Downloads", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_downloads), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.accent) },
                     onClick = {
                         moreMenuExpanded = false
@@ -656,7 +658,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Bookmarks", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_bookmarks), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.BookmarkBorder, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -664,7 +666,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("History", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_history), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.History, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -673,7 +675,7 @@ internal fun TopCommandBar(
                 )
                 HorizontalDivider(color = c.divider)
                 DropdownMenuItem(
-                    text = { Text("Command Palette (Ctrl+K)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_command_palette_shortcut), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.accent) },
                     onClick = {
                         moreMenuExpanded = false
@@ -681,7 +683,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Focus Mode (F11)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_focus_mode_shortcut), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Fullscreen, contentDescription = null, tint = c.accent) },
                     onClick = {
                         moreMenuExpanded = false
@@ -689,14 +691,14 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("New Window (Ctrl+N)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_new_window_shortcut), color = c.textPrimary, fontSize = 13.sp) },
                     onClick = {
                         moreMenuExpanded = false
                         onOpenNewWindow()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Find in Page (Ctrl+F)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_find_in_page_shortcut), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -704,7 +706,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Reader Mode", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_reader_mode), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -714,16 +716,16 @@ internal fun TopCommandBar(
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Reader Style:", color = c.textSecondary, fontSize = 11.sp)
-                            TextButton(onClick = { onApplyReaderStyle("dark", 18) }) { Text("Dark", fontSize = 11.sp) }
-                            TextButton(onClick = { onApplyReaderStyle("sepia", 18) }) { Text("Sepia", fontSize = 11.sp) }
-                            TextButton(onClick = { onApplyReaderStyle("light", 18) }) { Text("Light", fontSize = 11.sp) }
+                            Text(stringResource(R.string.menu_reader_style), color = c.textSecondary, fontSize = 11.sp)
+                            TextButton(onClick = { onApplyReaderStyle("dark", 18) }) { Text(stringResource(R.string.menu_reader_dark), fontSize = 11.sp) }
+                            TextButton(onClick = { onApplyReaderStyle("sepia", 18) }) { Text(stringResource(R.string.menu_reader_sepia), fontSize = 11.sp) }
+                            TextButton(onClick = { onApplyReaderStyle("light", 18) }) { Text(stringResource(R.string.menu_reader_light), fontSize = 11.sp) }
                         }
                     },
                     onClick = {}
                 )
                 DropdownMenuItem(
-                    text = { Text("Save Page as PDF", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_save_pdf), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -731,7 +733,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Full-Page Screenshot (PNG)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_screenshot_full), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -739,7 +741,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Save for Offline Reading", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_save_offline), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -747,14 +749,14 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Translate Page (English)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_translate_page), color = c.textPrimary, fontSize = 13.sp) },
                     onClick = {
                         moreMenuExpanded = false
                         onTranslatePage()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Add to Home Screen (Web App)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_add_home_screen), color = c.textPrimary, fontSize = 13.sp) },
                     onClick = {
                         moreMenuExpanded = false
                         onAddToHomeScreen()
@@ -763,7 +765,7 @@ internal fun TopCommandBar(
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Speed:", color = c.textSecondary, fontSize = 11.sp)
+                            Text(stringResource(R.string.menu_speed), color = c.textSecondary, fontSize = 11.sp)
                             listOf(1.0f, 1.25f, 1.5f, 2.0f).forEach { spd ->
                                 TextButton(onClick = { onSetPlaybackSpeed(spd) }) {
                                     Text("${spd}x", color = if (focusedTab?.playbackSpeed == spd) c.accent else c.textPrimary, fontSize = 11.sp)
@@ -776,7 +778,7 @@ internal fun TopCommandBar(
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Volume:", color = c.textSecondary, fontSize = 11.sp)
+                            Text(stringResource(R.string.menu_volume), color = c.textSecondary, fontSize = 11.sp)
                             listOf(100, 150, 200).forEach { pct ->
                                 TextButton(onClick = { onSetVolumeBoost(pct) }) {
                                     Text("$pct%", color = if (focusedTab?.volumeGainPercent == pct) c.accent else c.textPrimary, fontSize = 11.sp)
@@ -787,7 +789,7 @@ internal fun TopCommandBar(
                     onClick = {}
                 )
                 DropdownMenuItem(
-                    text = { Text("In-Page Console (Ctrl+Shift+I)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_console_shortcut), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Terminal, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -795,7 +797,7 @@ internal fun TopCommandBar(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Userscripts & Custom CSS", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_userscripts_css), color = c.textPrimary, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Code, contentDescription = null, tint = c.textSecondary) },
                     onClick = {
                         moreMenuExpanded = false
@@ -809,7 +811,7 @@ internal fun TopCommandBar(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Desktop site", color = c.textPrimary, fontSize = 13.sp)
+                            Text(stringResource(R.string.menu_desktop_site), color = c.textPrimary, fontSize = 13.sp)
                             androidx.compose.material3.Checkbox(
                                 checked = focusedTab?.isDesktopMode == true,
                                 onCheckedChange = {
@@ -828,7 +830,7 @@ internal fun TopCommandBar(
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Zoom ($siteZoomPercent%)", color = c.textPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.menu_zoom_percent, siteZoomPercent), color = c.textPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             TextButton(onClick = { onAdjustZoom(-15) }) { Text("−", color = c.textPrimary) }
                             TextButton(onClick = { onResetZoom() }) { Text("100%", color = c.textSecondary, fontSize = 11.sp) }
                             TextButton(onClick = { onAdjustZoom(15) }) { Text("+", color = c.accent) }
@@ -837,14 +839,14 @@ internal fun TopCommandBar(
                     onClick = {}
                 )
                 DropdownMenuItem(
-                    text = { Text("Reopen Closed Tab (Ctrl+Shift+T)", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_reopen_closed_shortcut), color = c.textPrimary, fontSize = 13.sp) },
                     onClick = {
                         moreMenuExpanded = false
                         onReopenClosedTab()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Picture-in-Picture", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.menu_pip), color = c.textPrimary, fontSize = 13.sp) },
                     onClick = {
                         moreMenuExpanded = false
                         onEnterPip()
@@ -852,7 +854,7 @@ internal fun TopCommandBar(
                 )
                 if (!isDefaultBrowser) {
                     DropdownMenuItem(
-                        text = { Text("Set as Default Browser", color = c.accent, fontSize = 13.sp) },
+                        text = { Text(stringResource(R.string.menu_set_default_browser), color = c.accent, fontSize = 13.sp) },
                         leadingIcon = { Icon(Icons.Default.Public, contentDescription = null, tint = c.accent) },
                         onClick = {
                             moreMenuExpanded = false
@@ -875,7 +877,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onBack, enabled = focusedTab?.canGoBack == true, modifier = Modifier.size(32.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.action_back),
                     tint = if (focusedTab?.canGoBack == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
                     modifier = Modifier.size(18.dp)
                 )
@@ -883,7 +885,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onForward, enabled = focusedTab?.canGoForward == true, modifier = Modifier.size(32.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Forward",
+                    contentDescription = stringResource(R.string.nav_forward),
                     tint = if (focusedTab?.canGoForward == true) c.textPrimary else c.textMuted.copy(alpha = 0.4f),
                     modifier = Modifier.size(18.dp)
                 )
@@ -891,7 +893,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onReloadOrStop, modifier = Modifier.size(32.dp)) {
                 Icon(
                     imageVector = if (focusedTab?.isLoading == true) Icons.Default.Close else Icons.Default.Refresh,
-                    contentDescription = "Reload",
+                    contentDescription = stringResource(R.string.nav_reload),
                     tint = c.textSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -900,7 +902,7 @@ internal fun TopCommandBar(
                 IconButton(onClick = onHome, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Default.Home,
-                        contentDescription = "Home",
+                        contentDescription = stringResource(R.string.nav_home),
                         tint = c.textSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -909,7 +911,7 @@ internal fun TopCommandBar(
             IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
                 Icon(
                     imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = stringResource(R.string.settings_title),
                     tint = c.textSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -932,13 +934,13 @@ internal fun TopCommandBar(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SheetQuickTile(Icons.Default.Download, "Downloads", c.accent, Modifier.weight(1f)) {
+                    SheetQuickTile(Icons.Default.Download, stringResource(R.string.menu_downloads), c.accent, Modifier.weight(1f)) {
                         moreMenuExpanded = false; onDropUrl(UrlResolver.DOWNLOADS_URL)
                     }
-                    SheetQuickTile(Icons.Default.BookmarkBorder, "Bookmarks", c.textPrimary, Modifier.weight(1f)) {
+                    SheetQuickTile(Icons.Default.BookmarkBorder, stringResource(R.string.menu_bookmarks), c.textPrimary, Modifier.weight(1f)) {
                         moreMenuExpanded = false; onDropUrl(UrlResolver.BOOKMARKS_URL)
                     }
-                    SheetQuickTile(Icons.Default.History, "History", c.textPrimary, Modifier.weight(1f)) {
+                    SheetQuickTile(Icons.Default.History, stringResource(R.string.menu_history), c.textPrimary, Modifier.weight(1f)) {
                         moreMenuExpanded = false; onDropUrl(UrlResolver.HISTORY_URL)
                     }
                 }
@@ -946,44 +948,44 @@ internal fun TopCommandBar(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SheetQuickTile(Icons.Default.Fullscreen, "Focus", c.textPrimary, Modifier.weight(1f)) {
+                    SheetQuickTile(Icons.Default.Fullscreen, stringResource(R.string.menu_focus_short), c.textPrimary, Modifier.weight(1f)) {
                         moreMenuExpanded = false; onToggleFocusMode()
                     }
-                    SheetQuickTile(Icons.Default.Search, "Find", c.textPrimary, Modifier.weight(1f)) {
+                    SheetQuickTile(Icons.Default.Search, stringResource(R.string.menu_find_short), c.textPrimary, Modifier.weight(1f)) {
                         moreMenuExpanded = false; onOpenFindInPage()
                     }
-                    SheetQuickTile(Icons.Default.Settings, "Settings", c.accent, Modifier.weight(1f)) {
+                    SheetQuickTile(Icons.Default.Settings, stringResource(R.string.settings_title), c.accent, Modifier.weight(1f)) {
                         moreMenuExpanded = false; onOpenSettings()
                     }
                 }
                 HorizontalDivider(color = c.divider)
                 DropdownMenuItem(
-                    text = { Text("Command Palette", color = c.textPrimary, fontSize = 14.sp) },
+                    text = { Text(stringResource(R.string.nav_command_palette), color = c.textPrimary, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = c.accent) },
                     onClick = { moreMenuExpanded = false; onOpenCommandPalette() }
                 )
                 DropdownMenuItem(
-                    text = { Text("Reader Mode", color = c.textPrimary, fontSize = 14.sp) },
+                    text = { Text(stringResource(R.string.menu_reader_mode), color = c.textPrimary, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = c.textSecondary) },
                     onClick = { moreMenuExpanded = false; onToggleReader() }
                 )
                 DropdownMenuItem(
-                    text = { Text("Save Page as PDF", color = c.textPrimary, fontSize = 14.sp) },
+                    text = { Text(stringResource(R.string.menu_save_pdf), color = c.textPrimary, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
                     onClick = { moreMenuExpanded = false; onSaveAsPdf() }
                 )
                 DropdownMenuItem(
-                    text = { Text("Full-Page Screenshot (PNG)", color = c.textPrimary, fontSize = 14.sp) },
+                    text = { Text(stringResource(R.string.menu_screenshot_full), color = c.textPrimary, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = c.textSecondary) },
                     onClick = { moreMenuExpanded = false; onCaptureScreenshot() }
                 )
                 DropdownMenuItem(
-                    text = { Text(if (focusedTab?.isDesktopMode != false) "✓ Desktop Site" else "Desktop Site", color = c.textPrimary, fontSize = 14.sp) },
+                    text = { Text(stringResource(if (focusedTab?.isDesktopMode != false) R.string.menu_desktop_site_checked else R.string.menu_desktop_site), color = c.textPrimary, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Default.Public, contentDescription = null, tint = c.textSecondary) },
                     onClick = { moreMenuExpanded = false; onToggleDesktopMode() }
                 )
                 DropdownMenuItem(
-                    text = { Text("Extensions Store", color = c.textPrimary, fontSize = 14.sp) },
+                    text = { Text(stringResource(R.string.menu_extensions_store), color = c.textPrimary, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Default.Extension, contentDescription = null, tint = c.textSecondary) },
                     onClick = { moreMenuExpanded = false; onOpenExtensions() }
                 )
