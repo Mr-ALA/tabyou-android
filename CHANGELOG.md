@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.7] - 2026-12-22
+### Added / Localized
+- **Sidebar, Tab Switcher, Dialogs & Command Palette (EN & AR):** Extracted and translated `SidebarPanel.kt`, `TabSwitcherDialog.kt`, `BrowserDialogs.kt`, `CommandPalette.kt`, and confirmation dialogs into `res/values/strings.xml` and `res/values-ar/strings.xml`.
+- **Arabic Plurals:** Added `<plurals name="tab_count">` with full Arabic quantity forms (`zero`, `one`, `two`, `few`, `many`, `other`).
+
 ## [0.6.6] - 2026-12-22
 ### Added / Localized
 - **Top Bar, Phone Sheet & Menus Localized (EN & AR):** Extracted and translated navigation buttons, Site Shields menu, desktop overflow menu, phone `ModalBottomSheet` quick tiles, reader/media/zoom rows, and Start Page / Context Menu / Quick Peek labels into `res/values/strings.xml` and `res/values-ar/strings.xml` (`TopCommandBar.kt`, `StartPageAndContext.kt`).

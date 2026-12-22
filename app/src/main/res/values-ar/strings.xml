@@ -231,4 +231,79 @@
     <string name="context_console">وحدة تحكم الصفحة (Eruda)</string>
     <string name="peek_open_tab">فتح التبويب</string>
     <string name="peek_split">تقسيم</string>
+
+    <!-- Plurals -->
+    <plurals name="tab_count">
+        <item quantity="zero">لا توجد تبويبات</item>
+        <item quantity="one">تبويب واحد</item>
+        <item quantity="two">تبويبان</item>
+        <item quantity="few">%1$d تبويبات</item>
+        <item quantity="many">%1$d تبويباً</item>
+        <item quantity="other">%1$d تبويب</item>
+    </plurals>
+
+    <!-- Tab Switcher -->
+    <string name="switcher_tabs_count">التبويبات (%1$d)</string>
+    <string name="switcher_reopen">إعادة فتح</string>
+    <string name="switcher_new">جديد</string>
+    <string name="switcher_close_desc">إغلاق عارض التبويبات</string>
+    <string name="switcher_all_count">الكل (%1$d)</string>
+    <string name="switcher_private_count">الخاص (%1$d)</string>
+    <string name="switcher_empty_private">لا توجد تبويبات خاصة مفتوحة.</string>
+    <string name="switcher_empty_all">لا توجد تبويبات مفتوحة.</string>
+    <string name="switcher_close_tab_desc">إغلاق التبويب</string>
+    <string name="switcher_split_count">مقسّم (%1$d)</string>
+
+    <!-- Sidebar -->
+    <string name="sidebar_new_tab">تبويب جديد</string>
+    <string name="sidebar_new_group">مجموعة جديدة</string>
+    <string name="sidebar_filter_tabs">تصفية التبويبات…</string>
+    <string name="sidebar_clear_filter">مسح التصفية</string>
+    <string name="sidebar_pinned">مثبّت</string>
+    <string name="sidebar_group_options">خيارات المجموعة</string>
+    <string name="sidebar_rename_group">إعادة تسمية المجموعة</string>
+    <string name="sidebar_new_tab_in_group">تبويب جديد في المجموعة</string>
+    <string name="sidebar_ungroup_tabs">فك تجميع التبويبات</string>
+    <string name="sidebar_delete_group">حذف المجموعة (إغلاق التبويبات)</string>
+    <string name="sidebar_group_name_label">اسم المجموعة</string>
+    <string name="sidebar_reading_count">القراءة (%1$d)</string>
+    <string name="sidebar_no_offline">لا توجد صفحات محفوظة للقراءة بدون إنترنت. استخدم ⋮ ← حفظ للقراءة.</string>
+    <string name="sidebar_no_bookmarks">لا توجد إشارات مرجعية بعد. اضغط النجمة أو Ctrl+D.</string>
+    <string name="sidebar_no_history">لا يوجد سجل تصفح بعد.</string>
+    <string name="sidebar_no_downloads">لا توجد تنزيلات بعد.</string>
+    <string name="sidebar_remove">إزالة</string>
+    <string name="sidebar_burn_workspace">حرق مساحة العمل</string>
+    <string name="sidebar_edit_profile_title">تعديل الملف الشخصي: %1$s</string>
+    <string name="sidebar_profile_name_label">اسم الملف الشخصي</string>
+    <string name="sidebar_require_bio_lock">طلب البصمة أو رمز القفل</string>
+    <string name="sidebar_delete_profile_ellipsis">حذف الملف الشخصي…</string>
+    <string name="sidebar_new_workspace">مساحة عمل جديدة</string>
+    <string name="sidebar_workspace_name_label">اسم مساحة العمل</string>
+    <string name="sidebar_private_ephemeral">خاص (مؤقت)</string>
+    <string name="sidebar_create">إنشاء</string>
+    <string name="sidebar_drag_reorder">اسحب لإعادة الترتيب</string>
+    <string name="sidebar_pin_tab">تثبيت التبويب</string>
+    <string name="sidebar_sleep_tab">إسبات التبويب</string>
+    <string name="sidebar_duplicate_tab">تكرار التبويب</string>
+    <string name="sidebar_open_new_window">فتح في نافذة جديدة</string>
+    <string name="sidebar_close_other_tabs">إغلاق التبويبات الأخرى</string>
+    <string name="sidebar_take_out_split">إخراج من العرض المقسّم</string>
+    <string name="sidebar_remove_from_group">إزالة من المجموعة</string>
+    <string name="sidebar_move_to_group">نقل إلى \"%1$s\"</string>
+    <string name="sidebar_play_pause">تشغيل / إيقاف مؤقت</string>
+    <string name="sidebar_cast_share">بث أو مشاركة الرابط</string>
+    <string name="sidebar_detect_media">اكتشاف رابط الوسائط</string>
+
+    <!-- Browser Dialogs & Command Palette -->
+    <string name="profiles_title">الملفات الشخصية</string>
+    <string name="profiles_new_name_label">اسم الملف الشخصي الجديد</string>
+    <string name="profiles_create_switch">+ إنشاء والتبديل</string>
+    <string name="profiles_toggle_bio_desc">تبديل قفل البصمة</string>
+    <string name="profiles_delete_desc">حذف الملف الشخصي</string>
+    <string name="profiles_delete_confirm_title">حذف الملف الشخصي \"%1$s\"؟</string>
+    <string name="inspector_storage_tab">التخزين والكوكيز</string>
+    <string name="inspector_scripts_tab">CSS / السكربتات</string>
+    <string name="inspector_clear_site">مسح كوكيز وبيانات هذا الموقع</string>
+    <string name="inspector_hide_element">إخفاء عنصر من الصفحة</string>
+    <string name="palette_placeholder">ابحث في التبويبات والإشارات والسجل أو !yt / !gh أو رابط…</string>
 </resources>

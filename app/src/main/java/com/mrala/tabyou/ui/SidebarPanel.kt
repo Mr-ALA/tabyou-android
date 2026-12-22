@@ -88,6 +88,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.res.stringResource
+import com.mrala.tabyou.R
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -181,7 +183,7 @@ internal fun IconRailSidebar(
                 .clip(RoundedCornerShape(10.dp))
                 .background(c.bgSurface)
         ) {
-            Icon(Icons.Default.Add, contentDescription = "New Tab", tint = c.accent, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.sidebar_new_tab), tint = c.accent, modifier = Modifier.size(18.dp))
         }
         HorizontalDivider(color = c.divider)
         LazyColumn(
@@ -313,7 +315,7 @@ internal fun VerticalTabSidebar(
                 ) {
                     Icon(
                         Icons.Default.CreateNewFolder,
-                        contentDescription = "New Group",
+                        contentDescription = stringResource(R.string.sidebar_new_group),
                         tint = c.textSecondary,
                         modifier = Modifier.size(16.dp)
                     )
@@ -353,9 +355,9 @@ internal fun VerticalTabSidebar(
                         modifier = Modifier.padding(vertical = 9.dp, horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "New Tab", tint = c.accent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.sidebar_new_tab), tint = c.accent, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("New Tab", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.sidebar_new_tab), color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                 }
 
@@ -381,7 +383,7 @@ internal fun VerticalTabSidebar(
                     Spacer(modifier = Modifier.width(6.dp))
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (tabSearchQuery.isEmpty()) {
-                            Text("Filter tabs…", color = c.textMuted, fontSize = 12.sp)
+                            Text(stringResource(R.string.sidebar_filter_tabs), color = c.textMuted, fontSize = 12.sp)
                         }
                         BasicTextField(
                             value = tabSearchQuery,
@@ -394,7 +396,7 @@ internal fun VerticalTabSidebar(
                     }
                     if (tabSearchQuery.isNotEmpty()) {
                         IconButton(onClick = { tabSearchQuery = "" }, modifier = Modifier.size(20.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear filter", tint = c.textMuted, modifier = Modifier.size(13.dp))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.sidebar_clear_filter), tint = c.textMuted, modifier = Modifier.size(13.dp))
                         }
                     }
                 }
@@ -522,7 +524,7 @@ internal fun VerticalTabSidebar(
 
                     if (pinnedTabs.isNotEmpty()) {
                         item(key = "header-pinned") {
-                            Text("PINNED", color = c.textMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
+                            Text(stringResource(R.string.sidebar_pinned), color = c.textMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
                         }
                         items(pinnedTabs, key = { "pin-${it.id}" }) { tab ->
                             SidebarTabRow(tab = tab, state = state)
@@ -581,7 +583,7 @@ internal fun VerticalTabSidebar(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.MoreVert,
-                                            contentDescription = "Group options",
+                                            contentDescription = stringResource(R.string.sidebar_group_options),
                                             tint = c.textMuted,
                                             modifier = Modifier.size(14.dp)
                                         )
@@ -593,7 +595,7 @@ internal fun VerticalTabSidebar(
                                     containerColor = c.bgSidebar
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Rename Group", color = c.textPrimary, fontSize = 13.sp) },
+                                        text = { Text(stringResource(R.string.sidebar_rename_group), color = c.textPrimary, fontSize = 13.sp) },
                                         onClick = {
                                             groupMenuExpanded = false
                                             renameInput = group.name
@@ -601,21 +603,21 @@ internal fun VerticalTabSidebar(
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("New Tab in Group", color = c.textPrimary, fontSize = 13.sp) },
+                                        text = { Text(stringResource(R.string.sidebar_new_tab_in_group), color = c.textPrimary, fontSize = 13.sp) },
                                         onClick = {
                                             groupMenuExpanded = false
                                             state.openNewTab(groupId = group.id, makePrimary = true)
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Ungroup Tabs", color = c.textSecondary, fontSize = 13.sp) },
+                                        text = { Text(stringResource(R.string.sidebar_ungroup_tabs), color = c.textSecondary, fontSize = 13.sp) },
                                         onClick = {
                                             groupMenuExpanded = false
                                             state.ungroupTabs(group.id)
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Delete Group (Close Tabs)", color = Color(0xFFF87171), fontSize = 13.sp) },
+                                        text = { Text(stringResource(R.string.sidebar_delete_group), color = Color(0xFFF87171), fontSize = 13.sp) },
                                         onClick = {
                                             groupMenuExpanded = false
                                             state.deleteGroup(group.id)
@@ -628,13 +630,13 @@ internal fun VerticalTabSidebar(
                                 AlertDialog(
                                     onDismissRequest = { renameDialogOpen = false },
                                     containerColor = c.bgSidebar,
-                                    title = { Text("Rename Group", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                                    title = { Text(stringResource(R.string.sidebar_rename_group), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
                                     text = {
                                         OutlinedTextField(
                                             value = renameInput,
                                             onValueChange = { renameInput = it },
                                             singleLine = true,
-                                            label = { Text("Group name") }
+                                            label = { Text(stringResource(R.string.sidebar_group_name_label)) }
                                         )
                                     },
                                     confirmButton = {
@@ -642,12 +644,12 @@ internal fun VerticalTabSidebar(
                                             state.renameGroup(group.id, renameInput)
                                             renameDialogOpen = false
                                         }) {
-                                            Text("Save", color = c.accent)
+                                            Text(stringResource(R.string.action_save), color = c.accent)
                                         }
                                     },
                                     dismissButton = {
                                         TextButton(onClick = { renameDialogOpen = false }) {
-                                            Text("Cancel", color = c.textSecondary)
+                                            Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                                         }
                                     }
                                 )
@@ -692,7 +694,7 @@ internal fun VerticalTabSidebar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Bookmarks", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.menu_bookmarks), color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         text = "Full Page ↗",
                         color = c.accent,
@@ -710,7 +712,7 @@ internal fun VerticalTabSidebar(
                             .padding(vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Bookmarks", color = if (!showReadingList) c.accent else c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.menu_bookmarks), color = if (!showReadingList) c.accent else c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Box(
                         modifier = Modifier
@@ -721,7 +723,7 @@ internal fun VerticalTabSidebar(
                             .padding(vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Reading (${state.readingList.size})", color = if (showReadingList) c.accent else c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.sidebar_reading_count, state.readingList.size), color = if (showReadingList) c.accent else c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -732,7 +734,7 @@ internal fun VerticalTabSidebar(
                     if (showReadingList) {
                         if (state.readingList.isEmpty()) {
                             item {
-                                Text("No offline pages saved yet. Use ⋮ → Save for Offline Reading.", color = c.textMuted, fontSize = 12.sp)
+                                Text(stringResource(R.string.sidebar_no_offline), color = c.textMuted, fontSize = 12.sp)
                             }
                         } else {
                             items(state.readingList, key = { it.id }) { rl ->
@@ -759,7 +761,7 @@ internal fun VerticalTabSidebar(
                         }
                     } else if (state.bookmarks.isEmpty()) {
                         item {
-                            Text("No bookmarks yet. Tap the star or press Ctrl+D.", color = c.textMuted, fontSize = 12.sp)
+                            Text(stringResource(R.string.sidebar_no_bookmarks), color = c.textMuted, fontSize = 12.sp)
                         }
                     } else {
                         items(state.bookmarks, key = { it.id }) { bm ->
@@ -793,7 +795,7 @@ internal fun VerticalTabSidebar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("History", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.menu_history), color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "Full ↗",
@@ -818,7 +820,7 @@ internal fun VerticalTabSidebar(
                 ) {
                     if (state.history.isEmpty()) {
                         item {
-                            Text("No history recorded yet.", color = c.textMuted, fontSize = 12.sp)
+                            Text(stringResource(R.string.sidebar_no_history), color = c.textMuted, fontSize = 12.sp)
                         }
                     } else {
                         items(state.history, key = { it.id }) { entry ->
@@ -849,7 +851,7 @@ internal fun VerticalTabSidebar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Downloads", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.menu_downloads), color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "Full ↗",
@@ -893,7 +895,7 @@ internal fun VerticalTabSidebar(
                 ) {
                     if (downloads.isEmpty()) {
                         item {
-                            Text("No downloads yet.", color = c.textMuted, fontSize = 12.sp)
+                            Text(stringResource(R.string.sidebar_no_downloads), color = c.textMuted, fontSize = 12.sp)
                         }
                     } else {
                         items(downloads, key = { it.id }) { dl ->
@@ -999,7 +1001,7 @@ internal fun VerticalTabSidebar(
                     onClick = { state.togglePlayPauseTab(activeMediaTab.id) },
                     modifier = Modifier.size(24.dp)
                 ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Play / Pause", tint = c.textPrimary, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.sidebar_play_pause), tint = c.textPrimary, modifier = Modifier.size(15.dp))
                 }
                 IconButton(
                     onClick = { state.toggleMuteTab(activeMediaTab.id) },
@@ -1023,13 +1025,13 @@ internal fun VerticalTabSidebar(
                     },
                     modifier = Modifier.size(24.dp)
                 ) {
-                    Icon(Icons.Default.Cast, contentDescription = "Cast or share link", tint = c.textSecondary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Cast, contentDescription = stringResource(R.string.sidebar_cast_share), tint = c.textSecondary, modifier = Modifier.size(14.dp))
                 }
                 IconButton(
                     onClick = { state.triggerVideoDownloadHelper(activeMediaTab.id) },
                     modifier = Modifier.size(24.dp)
                 ) {
-                    Icon(Icons.Default.Download, contentDescription = "Detect media stream URL", tint = c.textSecondary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Download, contentDescription = stringResource(R.string.sidebar_detect_media), tint = c.textSecondary, modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -1083,10 +1085,10 @@ internal fun VerticalTabSidebar(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { state.burnWorkspace(state.activeWorkspaceId) }, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Default.Whatshot, contentDescription = "Burn Workspace", tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Whatshot, contentDescription = stringResource(R.string.sidebar_burn_workspace), tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
                 }
                 IconButton(onClick = onOpenExtensionsStore, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Default.Extension, contentDescription = "Extensions", tint = c.textSecondary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Extension, contentDescription = stringResource(R.string.nav_extensions), tint = c.textSecondary, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -1098,13 +1100,13 @@ internal fun VerticalTabSidebar(
             AlertDialog(
                 onDismissRequest = { profileActionTarget = null },
                 containerColor = c.bgSidebar,
-                title = { Text("Edit Profile: ${target.name}", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.sidebar_edit_profile_title, target.name), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = editName,
                             onValueChange = { editName = it },
-                            label = { Text("Profile Name") },
+                            label = { Text(stringResource(R.string.sidebar_profile_name_label)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1126,14 +1128,14 @@ internal fun VerticalTabSidebar(
                                 onCheckedChange = { editBio = it }
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Require Biometric / PIN Lock", color = c.textSecondary, fontSize = 12.sp)
+                            Text(stringResource(R.string.sidebar_require_bio_lock), color = c.textSecondary, fontSize = 12.sp)
                         }
                         if (target.id != "default") {
                             TextButton(onClick = {
                                 profileActionTarget = null
                                 profileConfirmDelete = target
                             }) {
-                                Text("Delete Profile…", color = Color(0xFFF87171), fontSize = 12.sp)
+                                Text(stringResource(R.string.sidebar_delete_profile_ellipsis), color = Color(0xFFF87171), fontSize = 12.sp)
                             }
                         }
                     }
@@ -1143,12 +1145,12 @@ internal fun VerticalTabSidebar(
                         pm?.updateProfile(target.id, editName, editColor, editBio)
                         profileActionTarget = null
                     }) {
-                        Text("Save", color = c.accent, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.action_save), color = c.accent, fontWeight = FontWeight.SemiBold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { profileActionTarget = null }) {
-                        Text("Cancel", color = c.textSecondary)
+                        Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                     }
                 }
             )
@@ -1158,7 +1160,7 @@ internal fun VerticalTabSidebar(
             AlertDialog(
                 onDismissRequest = { profileConfirmDelete = null },
                 containerColor = c.bgSidebar,
-                title = { Text("Delete Profile \"${target.name}\"?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.profiles_delete_confirm_title, target.name), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
                 text = {
                     Text(
                         "This will permanently delete this profile's tabs, bookmarks, history, settings, and Keystore vault logins.",
@@ -1173,12 +1175,12 @@ internal fun VerticalTabSidebar(
                         profileConfirmDelete = null
                         if (wasActive) state.onRequestProfileSwitch?.invoke("default")
                     }) {
-                        Text("Delete", color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.action_delete), color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { profileConfirmDelete = null }) {
-                        Text("Cancel", color = c.textSecondary)
+                        Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                     }
                 }
             )
@@ -1188,13 +1190,13 @@ internal fun VerticalTabSidebar(
             AlertDialog(
                 onDismissRequest = { showNewWorkspaceDialog = false },
                 containerColor = c.bgSidebar,
-                title = { Text("New Workspace", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.sidebar_new_workspace), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = newWsName,
                             onValueChange = { newWsName = it },
-                            label = { Text("Workspace Name") },
+                            label = { Text(stringResource(R.string.sidebar_workspace_name_label)) },
                             singleLine = true
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1214,7 +1216,7 @@ internal fun VerticalTabSidebar(
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Private (Ephemeral)", color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.sidebar_private_ephemeral), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             TextButton(onClick = { newWsPrivate = !newWsPrivate }) {
                                 Text(if (newWsPrivate) "ON" else "OFF", color = c.accent)
                             }
@@ -1228,12 +1230,12 @@ internal fun VerticalTabSidebar(
                         newWsPrivate = false
                         showNewWorkspaceDialog = false
                     }) {
-                        Text("Create", color = c.accent)
+                        Text(stringResource(R.string.sidebar_create), color = c.accent)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showNewWorkspaceDialog = false }) {
-                        Text("Cancel", color = c.textSecondary)
+                        Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                     }
                 }
             )
@@ -1318,7 +1320,7 @@ private fun SidebarTabRow(
                 var dragCursor by remember { mutableStateOf(Offset.Zero) }
                 Icon(
                     imageVector = Icons.Default.DragIndicator,
-                    contentDescription = "Drag to reorder",
+                    contentDescription = stringResource(R.string.sidebar_drag_reorder),
                     tint = c.textMuted,
                     modifier = Modifier
                         .size(14.dp)
@@ -1430,7 +1432,7 @@ private fun SidebarTabRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PushPin,
-                        contentDescription = "Pin Tab",
+                        contentDescription = stringResource(R.string.sidebar_pin_tab),
                         tint = if (tab.isPinned) c.accent else c.textMuted,
                         modifier = Modifier.size(13.dp)
                     )
@@ -1442,7 +1444,7 @@ private fun SidebarTabRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Bedtime,
-                        contentDescription = "Sleep Tab",
+                        contentDescription = stringResource(R.string.sidebar_sleep_tab),
                         tint = c.textMuted,
                         modifier = Modifier.size(13.dp)
                     )
@@ -1454,7 +1456,7 @@ private fun SidebarTabRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Close Tab",
+                    contentDescription = stringResource(R.string.switcher_close_tab_desc),
                     tint = c.textMuted,
                     modifier = Modifier.size(14.dp)
                 )
@@ -1481,7 +1483,7 @@ private fun SidebarTabRow(
                 }
             )
             DropdownMenuItem(
-                text = { Text("Duplicate Tab", color = c.textPrimary, fontSize = 13.sp) },
+                text = { Text(stringResource(R.string.sidebar_duplicate_tab), color = c.textPrimary, fontSize = 13.sp) },
                 onClick = {
                     menuExpanded = false
                     state.duplicateTab(tab.id)
@@ -1489,14 +1491,14 @@ private fun SidebarTabRow(
             )
             val rowCtx = androidx.compose.ui.platform.LocalContext.current
             DropdownMenuItem(
-                text = { Text("Open in New Window", color = c.textPrimary, fontSize = 13.sp) },
+                text = { Text(stringResource(R.string.sidebar_open_new_window), color = c.textPrimary, fontSize = 13.sp) },
                 onClick = {
                     menuExpanded = false
                     WebAppShortcutHelper.openNewTabYouWindow(rowCtx, tab.url)
                 }
             )
             DropdownMenuItem(
-                text = { Text("Close Other Tabs", color = c.textSecondary, fontSize = 13.sp) },
+                text = { Text(stringResource(R.string.sidebar_close_other_tabs), color = c.textSecondary, fontSize = 13.sp) },
                 onClick = {
                     menuExpanded = false
                     state.closeOtherTabs(tab.id)
@@ -1504,7 +1506,7 @@ private fun SidebarTabRow(
             )
             if (!active && !tab.isSleeping) {
                 DropdownMenuItem(
-                    text = { Text("Sleep Tab", color = c.textPrimary, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.sidebar_sleep_tab), color = c.textPrimary, fontSize = 13.sp) },
                     onClick = {
                         menuExpanded = false
                         state.sleepTab(tab.id)
@@ -1514,7 +1516,7 @@ private fun SidebarTabRow(
             if (ownerUnit != null) {
                 HorizontalDivider(color = c.divider)
                 DropdownMenuItem(
-                    text = { Text("Take out of Split", color = c.accent, fontSize = 13.sp) },
+                    text = { Text(stringResource(R.string.sidebar_take_out_split), color = c.accent, fontSize = 13.sp) },
                     onClick = {
                         menuExpanded = false
                         state.detachTabFromSplit(tab.id, activateRemoved = true)
@@ -1540,7 +1542,7 @@ private fun SidebarTabRow(
                 HorizontalDivider(color = c.divider)
                 if (tab.groupId != null) {
                     DropdownMenuItem(
-                        text = { Text("Remove from Group", color = c.textSecondary, fontSize = 13.sp) },
+                        text = { Text(stringResource(R.string.sidebar_remove_from_group), color = c.textSecondary, fontSize = 13.sp) },
                         onClick = {
                             menuExpanded = false
                             state.moveTabToGroup(tab.id, null)
@@ -1549,7 +1551,7 @@ private fun SidebarTabRow(
                 }
                 state.groups.filter { it.id != tab.groupId }.forEach { grp ->
                     DropdownMenuItem(
-                        text = { Text("Move to \"${grp.name}\"", color = c.textPrimary, fontSize = 13.sp) },
+                        text = { Text(stringResource(R.string.sidebar_move_to_group, grp.name), color = c.textPrimary, fontSize = 13.sp) },
                         onClick = {
                             menuExpanded = false
                             state.moveTabToGroup(tab.id, grp.id)

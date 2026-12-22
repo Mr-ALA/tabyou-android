@@ -43,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.mrala.tabyou.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,7 +92,7 @@ internal fun TabSwitcherDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Tabs (${state.tabs.size})",
+                        text = stringResource(R.string.switcher_tabs_count, state.tabs.size),
                         color = c.textPrimary,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -102,7 +105,7 @@ internal fun TabSwitcherDialog(
                             }) {
                                 Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Reopen", fontSize = 12.sp)
+                                Text(stringResource(R.string.switcher_reopen), fontSize = 12.sp)
                             }
                         }
                         Button(
@@ -118,16 +121,16 @@ internal fun TabSwitcherDialog(
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("New", fontSize = 12.sp)
+                            Text(stringResource(R.string.switcher_new), fontSize = 12.sp)
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "Close switcher", tint = c.textSecondary)
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.switcher_close_desc), tint = c.textSecondary)
                         }
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(false to "All (${state.tabs.size})", true to "Private (${state.tabs.count { it.isPrivate }})").forEach { (priv, label) ->
+                    listOf(false to stringResource(R.string.switcher_all_count, state.tabs.size), true to stringResource(R.string.switcher_private_count, state.tabs.count { it.isPrivate })).forEach { (priv, label) ->
                         val selected = showPrivateOnly == priv
                         Box(
                             modifier = Modifier
@@ -148,7 +151,7 @@ internal fun TabSwitcherDialog(
                 if (visibleTabs.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (showPrivateOnly) "No private tabs open." else "No open tabs.",
+                            text = stringResource(if (showPrivateOnly) R.string.switcher_empty_private else R.string.switcher_empty_all),
                             color = c.textMuted,
                             fontSize = 14.sp
                         )
@@ -220,7 +223,7 @@ internal fun TabSwitcherDialog(
                                         onClick = { state.closeTab(tab.id) },
                                         modifier = Modifier.size(22.dp)
                                     ) {
-                                        Icon(Icons.Default.Close, contentDescription = "Close tab", tint = c.textMuted, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.switcher_close_tab_desc), tint = c.textMuted, modifier = Modifier.size(14.dp))
                                     }
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -235,7 +238,7 @@ internal fun TabSwitcherDialog(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(Icons.Default.Splitscreen, contentDescription = null, tint = c.accent, modifier = Modifier.size(11.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Split (${ownerSplit.tabIds.size})", color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                            Text(stringResource(R.string.switcher_split_count, ownerSplit.tabIds.size), color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                                         }
                                     }
                                 }

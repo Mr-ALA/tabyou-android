@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.mrala.tabyou.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,7 +102,7 @@ internal fun ProfilesManagerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.bgSidebar,
-        title = { Text("Browser Profiles", color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
+        title = { Text(stringResource(R.string.profiles_title), color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -141,7 +143,7 @@ internal fun ProfilesManagerDialog(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Lock,
-                                contentDescription = "Toggle Biometric Lock",
+                                contentDescription = stringResource(R.string.profiles_toggle_bio_desc),
                                 tint = if (prof.requireBiometric) c.accent else c.textMuted,
                                 modifier = Modifier.size(15.dp)
                             )
@@ -153,7 +155,7 @@ internal fun ProfilesManagerDialog(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.DeleteOutline,
-                                    contentDescription = "Delete Profile",
+                                    contentDescription = stringResource(R.string.profiles_delete_desc),
                                     tint = Color(0xFFF87171),
                                     modifier = Modifier.size(15.dp)
                                 )
@@ -165,7 +167,7 @@ internal fun ProfilesManagerDialog(
                 OutlinedTextField(
                     value = newProfileName,
                     onValueChange = { newProfileName = it },
-                    label = { Text("New Profile Name") },
+                    label = { Text(stringResource(R.string.profiles_new_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -189,14 +191,14 @@ internal fun ProfilesManagerDialog(
                             state.switchProfile(created.id)
                         }
                     }) {
-                        Text("+ Create & Switch", color = c.accent, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.profiles_create_switch), color = c.accent, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = c.textSecondary)
+                Text(stringResource(R.string.action_close), color = c.textSecondary)
             }
         }
     )
@@ -205,7 +207,7 @@ internal fun ProfilesManagerDialog(
         AlertDialog(
             onDismissRequest = { confirmDeleteProfile = null },
             containerColor = c.bgSidebar,
-            title = { Text("Delete Profile \"${target.name}\"?", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text(stringResource(R.string.profiles_delete_confirm_title, target.name), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 Text(
                     "This permanently deletes this profile's tabs, bookmarks, history, settings, and Keystore vault logins.",
@@ -220,12 +222,12 @@ internal fun ProfilesManagerDialog(
                     confirmDeleteProfile = null
                     if (wasActive) state.onRequestProfileSwitch?.invoke("default")
                 }) {
-                    Text("Delete", color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_delete), color = Color(0xFFF87171), fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDeleteProfile = null }) {
-                    Text("Cancel", color = c.textSecondary)
+                    Text(stringResource(R.string.action_cancel), color = c.textSecondary)
                 }
             }
         )
@@ -266,20 +268,20 @@ internal fun ShieldNetworkInspectorDialog(
                         onClick = onOpenStorageInspector,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Storage & Cookies", fontSize = 11.sp, maxLines = 1)
+                        Text(stringResource(R.string.inspector_storage_tab), fontSize = 11.sp, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = onOpenUserScripts,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("CSS / Scripts", fontSize = 11.sp, maxLines = 1)
+                        Text(stringResource(R.string.inspector_scripts_tab), fontSize = 11.sp, maxLines = 1)
                     }
                 }
                 OutlinedButton(
                     onClick = onClearSiteData,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Clear Cookies & Data for This Site", color = Color(0xFFF87171), fontSize = 12.sp)
+                    Text(stringResource(R.string.inspector_clear_site), color = Color(0xFFF87171), fontSize = 12.sp)
                 }
                 HorizontalDivider(color = c.divider)
                 Text(
@@ -318,12 +320,12 @@ internal fun ShieldNetworkInspectorDialog(
         },
         confirmButton = {
             TextButton(onClick = onStartElementHider) {
-                Text("Hide Page Element", color = c.accent, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.inspector_hide_element), color = c.accent, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = c.textSecondary)
+                Text(stringResource(R.string.action_close), color = c.textSecondary)
             }
         }
     )
