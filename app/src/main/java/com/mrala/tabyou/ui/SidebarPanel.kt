@@ -751,7 +751,7 @@ internal fun VerticalTabSidebar(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(rl.title, color = c.textPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("Offline · ${rl.url}", color = c.textMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(stringResource(R.string.sidebar_offline_url, rl.url), color = c.textMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     IconButton(onClick = { state.removeReadingListItem(rl) }, modifier = Modifier.size(20.dp)) {
                                         Icon(Icons.Default.DeleteOutline, contentDescription = "Remove", tint = c.textSecondary, modifier = Modifier.size(14.dp))
@@ -883,7 +883,7 @@ internal fun VerticalTabSidebar(
                         ) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("SAF Folder", color = c.accent, fontSize = 11.sp)
+                            Text(stringResource(R.string.mgr_saf_folder), color = c.accent, fontSize = 11.sp)
                         }
                     }
                 }

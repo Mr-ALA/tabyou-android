@@ -342,4 +342,57 @@
     <string name="notif_media_channel_desc">يعرض الوسائط التي تعمل حالياً في المتصفح.</string>
     <string name="notif_media_playing">وسائط قيد التشغيل</string>
     <string name="notif_media_sub">متصفح TabYou</string>
+
+    <!-- Settings Inner Labels, Buttons & Fields (Cleanup Pass) -->
+    <string name="sidebar_offline_url">دون إنترنت · %1$s</string>
+    <string name="settings_startup_url">رابط بدء التشغيل</string>
+    <string name="settings_template_placeholder">مثال: بحث الصباح</string>
+    <string name="settings_save_tabs">حفظ التبويبات</string>
+    <string name="settings_custom_search_url" formatted="false">رابط بحث مخصص (استخدم %s للبحث)</string>
+    <string name="settings_bang_label">الاختصار (مثال: !r)</string>
+    <string name="settings_bang_template_label" formatted="false">قالب الرابط مع %s (مثال: https://reddit.com/search/?q=%s)</string>
+    <string name="settings_add_custom_bang">إضافة اختصار مخصص</string>
+    <string name="settings_custom_doh_url">رابط مزوّد DoH مخصص</string>
+    <string name="settings_clear_site">مسح الموقع</string>
+    <string name="settings_clear_history">مسح السجل</string>
+    <string name="settings_clear_cookies_cache">مسح الكوكيز والذاكرة المؤقتة</string>
+    <string name="settings_auto_sleep_label">إسبات التبويبات الخلفية تلقائياً (دقائق، 0 = أبداً)</string>
+    <string name="settings_minutes_label">دقائق (0 = أبداً)</string>
+    <string name="settings_never_sleep_label">نطاقات لا تُسبَت أبداً (مفصولة بفواصل)</string>
+    <string name="settings_reset_shortcut_defaults">إعادة الاختصارات للافتراضي</string>
+    <string name="settings_profile_label">الملف الشخصي: %1$s</string>
+    <string name="settings_destination_label">الوجهة: %1$s</string>
+    <string name="settings_choose_saf_folder">اختيار مجلد SAF</string>
+    <string name="settings_open_browser_export">فتح %1$s للتصدير</string>
+    <string name="settings_import_bookmarks_html">استيراد bookmarks.html</string>
+    <string name="settings_import_passwords_csv">استيراد passwords.csv</string>
+    <string name="settings_wipe_passwords">مسح كلمات المرور</string>
+    <string name="settings_encryption_passphrase">عبارة مرور التشفير</string>
+    <string name="settings_export_vault">تصدير ‎.tabyou.enc</string>
+    <string name="settings_import_vault">استيراد ‎.tabyou.enc</string>
+    <string name="settings_webdav_url">رابط مجلد WebDAV</string>
+    <string name="settings_username">اسم المستخدم</string>
+    <string name="settings_app_password">كلمة مرور التطبيق</string>
+    <string name="settings_git_repo_url">رابط مستودع Git (HTTPS)</string>
+    <string name="settings_git_pat">رمز الوصول الشخصي (PAT)</string>
+    <string name="settings_sync_vault_now">مزامنة الخزنة المشفّرة الآن</string>
+    <string name="settings_backup_interval">فترة النسخ الاحتياطي التلقائي</string>
+    <string name="settings_browse_amo">تصفح متجر AMO</string>
+    <string name="settings_options">خيارات</string>
+    <string name="settings_configure_autofill">إعداد خدمة الملء التلقائي بالنظام</string>
+    <string name="settings_audit_saved">المحفوظة</string>
+    <string name="settings_audit_weak">ضعيفة</string>
+    <string name="settings_audit_reused">مكررة</string>
+    <string name="settings_origin_label">عنوان الموقع (مثال: https://github.com)</string>
+    <string name="settings_username_email">اسم المستخدم / البريد الإلكتروني</string>
+    <string name="settings_password">كلمة المرور</string>
+    <string name="settings_save_login_vault">حفظ الدخول في الخزنة</string>
+    <string name="settings_search_logins">البحث في كلمات المرور المحفوظة…</string>
+    <string name="settings_no_matching_logins">لا توجد نتائج مطابقة في الخزنة.</string>
+    <string name="action_copy">نسخ</string>
+    <string name="settings_install_version">تثبيت %1$s</string>
+    <string name="settings_ashes_title">خزنة الرماد السرية (%1$d)</string>
+    <string name="settings_ashes_empty">لا توجد مساحات عمل محترقة محفوظة.</string>
+    <string name="settings_ashes_restore">استعادة</string>
+    <string name="settings_ashes_shred">إتلاف</string>
 </resources>

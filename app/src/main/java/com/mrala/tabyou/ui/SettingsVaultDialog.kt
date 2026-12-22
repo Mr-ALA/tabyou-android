@@ -557,7 +557,7 @@ fun TabYouSettingsPage(
                                             settings.startupCustomUrl = it
                                             settings.saveAndApply(state.runtime)
                                         },
-                                        label = { Text("Startup URL") },
+                                        label = { Text(stringResource(R.string.settings_startup_url)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -578,7 +578,7 @@ fun TabYouSettingsPage(
                                     OutlinedTextField(
                                         value = templateName,
                                         onValueChange = { templateName = it },
-                                        placeholder = { Text("e.g. Morning Research") },
+                                        placeholder = { Text(stringResource(R.string.settings_template_placeholder)) },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -588,7 +588,7 @@ fun TabYouSettingsPage(
                                             templateName = ""
                                         }
                                     }) {
-                                        Text("Save Tabs")
+                                        Text(stringResource(R.string.settings_save_tabs))
                                     }
                                 }
                                 val templates = settings.getSessionTemplates()
@@ -621,10 +621,10 @@ fun TabYouSettingsPage(
                                                         state.openSessionTemplate(tpl)
                                                         statusText = "Opened template '${tpl.name}'"
                                                     }) {
-                                                        Text("Open", fontSize = 11.sp)
+                                                        Text(stringResource(R.string.mgr_open), fontSize = 11.sp)
                                                     }
                                                     TextButton(onClick = { settings.deleteSessionTemplate(tpl.id) }) {
-                                                        Text("Delete", color = Color(0xFFF87171), fontSize = 11.sp)
+                                                        Text(stringResource(R.string.action_delete), color = Color(0xFFF87171), fontSize = 11.sp)
                                                     }
                                                 }
                                             }
@@ -659,7 +659,7 @@ fun TabYouSettingsPage(
                                             settings.customSearchTemplate = it
                                             settings.saveAndApply(state.runtime)
                                         },
-                                        label = { Text("Custom Search URL (use %s for query)") },
+                                        label = { Text(stringResource(R.string.settings_custom_search_url)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -694,7 +694,7 @@ fun TabYouSettingsPage(
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text(v, color = c.textSecondary, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
                                                 TextButton(onClick = { settings.removeCustomBang(k) }) {
-                                                    Text("Remove", color = Color(0xFFF87171), fontSize = 11.sp)
+                                                    Text(stringResource(R.string.sidebar_remove), color = Color(0xFFF87171), fontSize = 11.sp)
                                                 }
                                             }
                                         }
@@ -704,7 +704,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = bangKey,
                                     onValueChange = { bangKey = it },
-                                    label = { Text("Bang (e.g. !r)") },
+                                    label = { Text(stringResource(R.string.settings_bang_label)) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -712,7 +712,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = bangUrl,
                                     onValueChange = { bangUrl = it },
-                                    label = { Text("URL template with %s (e.g. https://reddit.com/search/?q=%s)") },
+                                    label = { Text(stringResource(R.string.settings_bang_template_label)) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -731,7 +731,7 @@ fun TabYouSettingsPage(
                                     colors = ButtonDefaults.buttonColors(containerColor = c.accent),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text("Add Custom Bang")
+                                    Text(stringResource(R.string.settings_add_custom_bang))
                                 }
                             }
                         }
@@ -806,7 +806,7 @@ fun TabYouSettingsPage(
                                             settings.customDohUri = it
                                             settings.saveAndApply(state.runtime)
                                         },
-                                        label = { Text("Custom DoH Resolver URL") },
+                                        label = { Text(stringResource(R.string.settings_custom_doh_url)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -879,7 +879,7 @@ fun TabYouSettingsPage(
                                             domainToClear = ""
                                         }
                                     }) {
-                                        Text("Clear Site")
+                                        Text(stringResource(R.string.settings_clear_site))
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
@@ -893,7 +893,7 @@ fun TabYouSettingsPage(
                                     ) {
                                         Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Clear History")
+                                        Text(stringResource(R.string.settings_clear_history))
                                     }
                                     Button(
                                         onClick = {
@@ -910,7 +910,7 @@ fun TabYouSettingsPage(
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626)),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Text("Clear Cookies & Cache")
+                                        Text(stringResource(R.string.settings_clear_cookies_cache))
                                     }
                                 }
                             }
@@ -947,7 +947,7 @@ fun TabYouSettingsPage(
                                             statusText = "Added permission rule for $target"
                                         }
                                     }) {
-                                        Text("Add")
+                                        Text(stringResource(R.string.start_add_button))
                                     }
                                 }
                                 val permHosts = settings.getAllSitePermissionHosts()
@@ -982,7 +982,7 @@ fun TabYouSettingsPage(
                                                         fontSize = 13.sp
                                                     )
                                                     TextButton(onClick = { settings.clearSitePermissions(host) }) {
-                                                        Text("Reset", color = Color(0xFFF87171), fontSize = 12.sp)
+                                                        Text(stringResource(R.string.action_reset), color = Color(0xFFF87171), fontSize = 12.sp)
                                                     }
                                                 }
                                                 Row(
@@ -1044,7 +1044,7 @@ fun TabYouSettingsPage(
                                     settings.saveAndApply(state.runtime)
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Text("Auto-Sleep Background Tabs (minutes, 0 = Never)", color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_auto_sleep_label), color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 var sleepInput by remember(settings.autoSleepMinutes) {
                                     mutableStateOf(settings.autoSleepMinutes.toString())
@@ -1062,7 +1062,7 @@ fun TabYouSettingsPage(
                                             settings.autoSleepMinutes = parsed
                                             settings.saveAndApply(state.runtime)
                                         },
-                                        label = { Text("Minutes (0 = Never)") },
+                                        label = { Text(stringResource(R.string.settings_minutes_label)) },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -1080,7 +1080,7 @@ fun TabYouSettingsPage(
                                         settings.neverSleepDomains = it
                                         settings.saveAndApply(state.runtime)
                                     },
-                                    label = { Text("Never Sleep Domains (comma-separated)") },
+                                    label = { Text(stringResource(R.string.settings_never_sleep_label)) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -1125,7 +1125,7 @@ fun TabYouSettingsPage(
                                     settings.resetShortcuts()
                                     statusText = "Keyboard shortcuts reset to defaults"
                                 }) {
-                                    Text("Reset Shortcut Defaults")
+                                    Text(stringResource(R.string.settings_reset_shortcut_defaults))
                                 }
                             }
                             SettingsCard(
@@ -1136,8 +1136,8 @@ fun TabYouSettingsPage(
                                 val activeProfileId = state.profileManager?.activeProfileId ?: "default"
                                 val defaultLabel = com.mrala.tabyou.DownloadManagerHelper.profileDownloadSubfolder(activeProfileId)
                                 val folder = dm?.downloadFolderUri?.takeIf { it.isNotBlank() } ?: "App-private $defaultLabel (per-profile default)"
-                                Text("Profile: $activeProfileId", color = c.textMuted, fontSize = 11.sp)
-                                Text("Destination: $folder", color = c.textSecondary, fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_profile_label, activeProfileId), color = c.textMuted, fontSize = 11.sp)
+                                Text(stringResource(R.string.settings_destination_label, folder), color = c.textSecondary, fontSize = 12.sp)
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
@@ -1147,14 +1147,14 @@ fun TabYouSettingsPage(
                                     ) {
                                         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Choose SAF Folder")
+                                        Text(stringResource(R.string.settings_choose_saf_folder))
                                     }
                                     if (!dm?.downloadFolderUri.isNullOrBlank()) {
                                         OutlinedButton(onClick = {
                                             dm?.clearSafFolder()
                                             statusText = "Reset downloads to $defaultLabel"
                                         }) {
-                                            Text("Reset")
+                                            Text(stringResource(R.string.action_reset))
                                         }
                                     }
                                 }
@@ -1200,7 +1200,7 @@ fun TabYouSettingsPage(
                                             statusText = "Could not launch ${br.displayName}"
                                         }
                                     }) {
-                                        Text("Open ${br.displayName} to Export")
+                                        Text(stringResource(R.string.settings_open_browser_export, br.displayName))
                                     }
                                 }
                             }
@@ -1217,13 +1217,13 @@ fun TabYouSettingsPage(
                                     colors = ButtonDefaults.buttonColors(containerColor = c.accent),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Import bookmarks.html")
+                                    Text(stringResource(R.string.settings_import_bookmarks_html))
                                 }
                                 OutlinedButton(
                                     onClick = onImportPasswordsCsv,
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Import passwords.csv")
+                                    Text(stringResource(R.string.settings_import_passwords_csv))
                                 }
                             }
                             val savedCount = state.passwordVault?.entries?.size ?: 0
@@ -1245,7 +1245,7 @@ fun TabYouSettingsPage(
                                             statusText = "Password vault wiped."
                                         }
                                     ) {
-                                        Text("Wipe Passwords", color = Color(0xFFF87171), fontSize = 12.sp)
+                                        Text(stringResource(R.string.settings_wipe_passwords), color = Color(0xFFF87171), fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -1258,7 +1258,7 @@ fun TabYouSettingsPage(
                             OutlinedTextField(
                                 value = passphrase,
                                 onValueChange = { passphrase = it },
-                                label = { Text("Encryption Passphrase") },
+                                label = { Text(stringResource(R.string.settings_encryption_passphrase)) },
                                 visualTransformation = PasswordVisualTransformation(),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
@@ -1276,7 +1276,7 @@ fun TabYouSettingsPage(
                                     colors = ButtonDefaults.buttonColors(containerColor = c.accent),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Export .tabyou.enc")
+                                    Text(stringResource(R.string.settings_export_vault))
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -1288,7 +1288,7 @@ fun TabYouSettingsPage(
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Import .tabyou.enc")
+                                    Text(stringResource(R.string.settings_import_vault))
                                 }
                             }
                         }
@@ -1306,7 +1306,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = webDavUrl,
                                     onValueChange = { webDavUrl = it },
-                                    label = { Text("WebDAV Folder URL") },
+                                    label = { Text(stringResource(R.string.settings_webdav_url)) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -1314,7 +1314,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = webDavUser,
                                     onValueChange = { webDavUser = it },
-                                    label = { Text("Username") },
+                                    label = { Text(stringResource(R.string.settings_username)) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -1322,7 +1322,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = webDavPass,
                                     onValueChange = { webDavPass = it },
-                                    label = { Text("App Password") },
+                                    label = { Text(stringResource(R.string.settings_app_password)) },
                                     visualTransformation = PasswordVisualTransformation(),
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
@@ -1331,7 +1331,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = gitRepoUrl,
                                     onValueChange = { gitRepoUrl = it },
-                                    label = { Text("Git HTTPS Repo URL") },
+                                    label = { Text(stringResource(R.string.settings_git_repo_url)) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -1339,7 +1339,7 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = gitPat,
                                     onValueChange = { gitPat = it },
-                                    label = { Text("Personal Access Token (PAT)") },
+                                    label = { Text(stringResource(R.string.settings_git_pat)) },
                                     visualTransformation = PasswordVisualTransformation(),
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
@@ -1384,7 +1384,7 @@ fun TabYouSettingsPage(
                                 colors = ButtonDefaults.buttonColors(containerColor = c.accent),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Sync Encrypted Vault Now")
+                                Text(stringResource(R.string.settings_sync_vault_now))
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Row(
@@ -1434,7 +1434,7 @@ fun TabYouSettingsPage(
                                 }
                             }
                             Spacer(modifier = Modifier.height(10.dp))
-                            Text("Scheduled Auto-Backup Interval", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.settings_backup_interval), color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                             Spacer(modifier = Modifier.height(6.dp))
                             val currentHours = settings?.scheduledSyncHours ?: 0
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1474,7 +1474,7 @@ fun TabYouSettingsPage(
                                     onClick = { state.openNewTab(UrlResolver.AMO_EXTENSIONS_URL, makePrimary = true) },
                                     colors = ButtonDefaults.buttonColors(containerColor = c.accent)
                                 ) {
-                                    Text("Browse AMO Store")
+                                    Text(stringResource(R.string.settings_browse_amo))
                                 }
                             }
                             Spacer(modifier = Modifier.height(10.dp))
@@ -1511,7 +1511,7 @@ fun TabYouSettingsPage(
                                             }
                                             if (ext.metaData.optionsPageUrl != null) {
                                                 TextButton(onClick = { extMgr?.openOptionsPage(ext) }) {
-                                                    Text("Options", color = c.accent, fontSize = 12.sp)
+                                                    Text(stringResource(R.string.settings_options), color = c.accent, fontSize = 12.sp)
                                                 }
                                             }
                                             Switch(
@@ -1521,7 +1521,7 @@ fun TabYouSettingsPage(
                                                 }
                                             )
                                             TextButton(onClick = { extMgr?.uninstallExtension(ext) }) {
-                                                Text("Remove", color = Color(0xFFF87171), fontSize = 12.sp)
+                                                Text(stringResource(R.string.sidebar_remove), color = Color(0xFFF87171), fontSize = 12.sp)
                                             }
                                         }
                                     }
@@ -1548,7 +1548,7 @@ fun TabYouSettingsPage(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(onClick = { InstalledBrowserDetector.openSystemAutofillSettings(ctx) }) {
-                                Text("Configure System Autofill Service")
+                                Text(stringResource(R.string.settings_configure_autofill))
                             }
                         }
 
@@ -1626,15 +1626,15 @@ fun TabYouSettingsPage(
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${audit.totalCount}", color = c.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                    Text("Saved Logins", color = c.textMuted, fontSize = 11.sp)
+                                    Text(stringResource(R.string.settings_audit_saved), color = c.textMuted, fontSize = 11.sp)
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${audit.weakCount}", color = if (audit.weakCount > 0) Color(0xFFF59E0B) else Color(0xFF34D399), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                    Text("Weak", color = c.textMuted, fontSize = 11.sp)
+                                    Text(stringResource(R.string.settings_audit_weak), color = c.textMuted, fontSize = 11.sp)
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${audit.reusedCount}", color = if (audit.reusedCount > 0) Color(0xFFF87171) else Color(0xFF34D399), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                    Text("Reused", color = c.textMuted, fontSize = 11.sp)
+                                    Text(stringResource(R.string.settings_audit_reused), color = c.textMuted, fontSize = 11.sp)
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${audit.twoFaCount}", color = c.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -1647,7 +1647,7 @@ fun TabYouSettingsPage(
                             OutlinedTextField(
                                 value = newOrigin,
                                 onValueChange = { newOrigin = it },
-                                label = { Text("Website Origin (e.g. https://github.com)") },
+                                label = { Text(stringResource(R.string.settings_origin_label)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -1656,14 +1656,14 @@ fun TabYouSettingsPage(
                                 OutlinedTextField(
                                     value = newUser,
                                     onValueChange = { newUser = it },
-                                    label = { Text("Username / Email") },
+                                    label = { Text(stringResource(R.string.settings_username_email)) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f)
                                 )
                                 OutlinedTextField(
                                     value = newPass,
                                     onValueChange = { newPass = it },
-                                    label = { Text("Password") },
+                                    label = { Text(stringResource(R.string.settings_password)) },
                                     visualTransformation = PasswordVisualTransformation(),
                                     singleLine = true,
                                     modifier = Modifier.weight(1f)
@@ -1692,7 +1692,7 @@ fun TabYouSettingsPage(
                                 colors = ButtonDefaults.buttonColors(containerColor = c.accent),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Save Login to Vault")
+                                Text(stringResource(R.string.settings_save_login_vault))
                             }
                         }
 
@@ -1700,7 +1700,7 @@ fun TabYouSettingsPage(
                             OutlinedTextField(
                                 value = pwSearch,
                                 onValueChange = { pwSearch = it },
-                                label = { Text("Search saved logins…") },
+                                label = { Text(stringResource(R.string.settings_search_logins)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -1710,7 +1710,7 @@ fun TabYouSettingsPage(
                                 q.isEmpty() || it.origin.lowercase().contains(q) || it.username.lowercase().contains(q)
                             }.orEmpty()
                             if (filtered.isEmpty()) {
-                                Text("No matching logins in Keystore Vault.", color = c.textMuted, fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_no_matching_logins), color = c.textMuted, fontSize = 12.sp)
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     filtered.forEach { entry ->
@@ -1771,13 +1771,13 @@ fun TabYouSettingsPage(
                                                     statusText = "Password copied for ${entry.origin}"
                                                 }
                                             }) {
-                                                Text("Copy", color = c.accent, fontSize = 12.sp)
+                                                Text(stringResource(R.string.action_copy), color = c.accent, fontSize = 12.sp)
                                             }
                                             TextButton(onClick = {
                                                 vault?.removeEntry(entry.id)
                                                 statusText = "Deleted login for ${entry.origin}"
                                             }) {
-                                                Text("Delete", color = Color(0xFFF87171), fontSize = 12.sp)
+                                                Text(stringResource(R.string.action_delete), color = Color(0xFFF87171), fontSize = 12.sp)
                                             }
                                         }
                                     }
@@ -1843,7 +1843,7 @@ fun TabYouSettingsPage(
                                             }
                                         }
                                     ) {
-                                        Text("Install ${latestRelease!!.tagName}")
+                                        Text(stringResource(R.string.settings_install_version, latestRelease!!.tagName))
                                     }
                                 }
                             }
@@ -2005,10 +2005,10 @@ fun TabYouSettingsPage(
                             AlertDialog(
                                 onDismissRequest = { showSecretAshes = false },
                                 containerColor = c.bgSidebar,
-                                title = { Text("Secret Ashes Vault (${state.burnedAshes.size})", color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
+                                title = { Text(stringResource(R.string.settings_ashes_title, state.burnedAshes.size), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
                                 text = {
                                     if (state.burnedAshes.isEmpty()) {
-                                        Text("No burned workspaces saved in ashes.", color = c.textMuted, fontSize = 12.sp)
+                                        Text(stringResource(R.string.settings_ashes_empty), color = c.textMuted, fontSize = 12.sp)
                                     } else {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             state.burnedAshes.forEach { ashes ->
@@ -2028,10 +2028,10 @@ fun TabYouSettingsPage(
                                                         state.restoreBurnedAshes(ashes.id)
                                                         showSecretAshes = false
                                                     }) {
-                                                        Text("Restore", color = c.accent, fontSize = 12.sp)
+                                                        Text(stringResource(R.string.settings_ashes_restore), color = c.accent, fontSize = 12.sp)
                                                     }
                                                     TextButton(onClick = { state.shredBurnedAshes(ashes.id) }) {
-                                                        Text("Shred", color = Color(0xFFF87171), fontSize = 12.sp)
+                                                        Text(stringResource(R.string.settings_ashes_shred), color = Color(0xFFF87171), fontSize = 12.sp)
                                                     }
                                                 }
                                             }
@@ -2040,7 +2040,7 @@ fun TabYouSettingsPage(
                                 },
                                 confirmButton = {
                                     TextButton(onClick = { showSecretAshes = false }) {
-                                        Text("Close", color = c.textSecondary)
+                                        Text(stringResource(R.string.action_close), color = c.textSecondary)
                                     }
                                 }
                             )

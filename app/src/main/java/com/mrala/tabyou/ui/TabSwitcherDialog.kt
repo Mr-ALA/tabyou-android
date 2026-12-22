@@ -92,7 +92,7 @@ internal fun TabSwitcherDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = stringResource(R.string.switcher_tabs_count, state.tabs.size),
+                        text = pluralStringResource(R.plurals.tab_count, state.tabs.size, state.tabs.size),
                         color = c.textPrimary,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold

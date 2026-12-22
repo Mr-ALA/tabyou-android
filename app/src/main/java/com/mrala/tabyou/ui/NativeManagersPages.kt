@@ -175,8 +175,8 @@ internal fun BookmarksManagerPage(
             title = { Text(stringResource(R.string.mgr_add_bookmark_title), color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = newTitle, onValueChange = { newTitle = it }, label = { Text("Title") }, singleLine = true)
-                    OutlinedTextField(value = newUrl, onValueChange = { newUrl = it }, label = { Text("URL") }, singleLine = true)
+                    OutlinedTextField(value = newTitle, onValueChange = { newTitle = it }, label = { Text(stringResource(R.string.start_title_label)) }, singleLine = true)
+                    OutlinedTextField(value = newUrl, onValueChange = { newUrl = it }, label = { Text(stringResource(R.string.start_url_label)) }, singleLine = true)
                 }
             },
             confirmButton = {

@@ -338,4 +338,57 @@
     <string name="notif_media_channel_desc">Shows currently playing browser media.</string>
     <string name="notif_media_playing">Playing media</string>
     <string name="notif_media_sub">TabYou Browser</string>
+
+    <!-- Settings Inner Labels, Buttons & Fields (Cleanup Pass) -->
+    <string name="sidebar_offline_url">Offline · %1$s</string>
+    <string name="settings_startup_url">Startup URL</string>
+    <string name="settings_template_placeholder">e.g. Morning Research</string>
+    <string name="settings_save_tabs">Save Tabs</string>
+    <string name="settings_custom_search_url" formatted="false">Custom Search URL (use %s for query)</string>
+    <string name="settings_bang_label">Bang (e.g. !r)</string>
+    <string name="settings_bang_template_label" formatted="false">URL template with %s (e.g. https://reddit.com/search/?q=%s)</string>
+    <string name="settings_add_custom_bang">Add Custom Bang</string>
+    <string name="settings_custom_doh_url">Custom DoH Resolver URL</string>
+    <string name="settings_clear_site">Clear Site</string>
+    <string name="settings_clear_history">Clear History</string>
+    <string name="settings_clear_cookies_cache">Clear Cookies &amp; Cache</string>
+    <string name="settings_auto_sleep_label">Auto-Sleep Background Tabs (minutes, 0 = Never)</string>
+    <string name="settings_minutes_label">Minutes (0 = Never)</string>
+    <string name="settings_never_sleep_label">Never Sleep Domains (comma-separated)</string>
+    <string name="settings_reset_shortcut_defaults">Reset Shortcut Defaults</string>
+    <string name="settings_profile_label">Profile: %1$s</string>
+    <string name="settings_destination_label">Destination: %1$s</string>
+    <string name="settings_choose_saf_folder">Choose SAF Folder</string>
+    <string name="settings_open_browser_export">Open %1$s to Export</string>
+    <string name="settings_import_bookmarks_html">Import bookmarks.html</string>
+    <string name="settings_import_passwords_csv">Import passwords.csv</string>
+    <string name="settings_wipe_passwords">Wipe Passwords</string>
+    <string name="settings_encryption_passphrase">Encryption Passphrase</string>
+    <string name="settings_export_vault">Export .tabyou.enc</string>
+    <string name="settings_import_vault">Import .tabyou.enc</string>
+    <string name="settings_webdav_url">WebDAV Folder URL</string>
+    <string name="settings_username">Username</string>
+    <string name="settings_app_password">App Password</string>
+    <string name="settings_git_repo_url">Git HTTPS Repo URL</string>
+    <string name="settings_git_pat">Personal Access Token (PAT)</string>
+    <string name="settings_sync_vault_now">Sync Encrypted Vault Now</string>
+    <string name="settings_backup_interval">Scheduled Auto-Backup Interval</string>
+    <string name="settings_browse_amo">Browse AMO Store</string>
+    <string name="settings_options">Options</string>
+    <string name="settings_configure_autofill">Configure System Autofill Service</string>
+    <string name="settings_audit_saved">Saved Logins</string>
+    <string name="settings_audit_weak">Weak</string>
+    <string name="settings_audit_reused">Reused</string>
+    <string name="settings_origin_label">Website Origin (e.g. https://github.com)</string>
+    <string name="settings_username_email">Username / Email</string>
+    <string name="settings_password">Password</string>
+    <string name="settings_save_login_vault">Save Login to Vault</string>
+    <string name="settings_search_logins">Search saved logins…</string>
+    <string name="settings_no_matching_logins">No matching logins in Keystore Vault.</string>
+    <string name="action_copy">Copy</string>
+    <string name="settings_install_version">Install %1$s</string>
+    <string name="settings_ashes_title">Secret Ashes Vault (%1$d)</string>
+    <string name="settings_ashes_empty">No burned workspaces saved in ashes.</string>
+    <string name="settings_ashes_restore">Restore</string>
+    <string name="settings_ashes_shred">Shred</string>
 </resources>
