@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.6.5] - 2026-12-22
+### Added / Localized
+- **Full Settings Localization (EN & AR):** Extracted and translated all Settings category cards, expandable **Advanced** cards, toggle titles/subtitles, search placeholder/empty state, back navigation, and Updates/About strings into `res/values/strings.xml` and `res/values-ar/strings.xml` (`SettingsComponents.kt`, `SettingsVaultDialog.kt`).
+- **Expanded Bilingual Settings Search:** Added extra Arabic search keywords across Appearance, Search, Downloads, Backup & Sync, Passwords, and Updates in `SettingsSearchIndex.kt`.
+
 ## [0.6.4] - 2026-12-22
 ### Added
 - **i18n Foundation (`locales_config.xml` & `LocaleHelper`):** Added Android per-app language support via `res/xml/locales_config.xml`, `res/values/strings.xml`, and `res/values-ar/strings.xml` registered in `AndroidManifest.xml`.

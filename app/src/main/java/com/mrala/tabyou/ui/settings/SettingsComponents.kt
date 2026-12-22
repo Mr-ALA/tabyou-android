@@ -40,10 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mrala.tabyou.R
 import com.mrala.tabyou.ui.LocalTabYouColors
 import com.mrala.tabyou.ui.TabYouTokens
 
@@ -170,7 +172,7 @@ internal fun SettingsSummaryRow(
 @Composable
 internal fun SettingsExpandableCard(
     title: String,
-    subtitle: String = "Power-user options",
+    subtitle: String = stringResource(R.string.settings_power_user_options),
     initiallyExpanded: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -197,7 +199,7 @@ internal fun SettingsExpandableCard(
             }
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "Collapse" else "Expand",
+                contentDescription = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
                 tint = c.textSecondary
             )
         }
@@ -222,7 +224,7 @@ internal fun SettingsExpandableCard(
 internal fun SettingsSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    placeholder: String = "Search settings…",
+    placeholder: String = stringResource(R.string.settings_search_placeholder),
     modifier: Modifier = Modifier
 ) {
     val c = LocalTabYouColors.current
@@ -234,7 +236,7 @@ internal fun SettingsSearchBar(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Default.Close, contentDescription = "Clear search", tint = c.textMuted, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_clear_search), tint = c.textMuted, modifier = Modifier.size(16.dp))
                 }
             }
         },

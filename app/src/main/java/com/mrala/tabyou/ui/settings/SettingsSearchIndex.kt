@@ -17,7 +17,7 @@ object SettingsSearchIndex {
             categoryId = "APPEARANCE",
             title = "Appearance & Layout",
             subtitle = "Theme, color palette, font size, sidebar, address bar",
-            keywords = listOf("theme", "dark", "light", "palette", "color", "font", "sidebar", "address bar", "bottom", "gesture", "swipe", "language", "ثيم", "لون", "خط", "لغة")
+            keywords = listOf("theme", "dark", "light", "palette", "color", "font", "sidebar", "address bar", "bottom", "gesture", "swipe", "language", "مظهر", "ثيم", "لون", "ألوان", "خط", "لغة", "شريط")
         ),
         SettingsSearchEntry(
             categoryId = "STARTUP",
@@ -29,7 +29,7 @@ object SettingsSearchIndex {
             categoryId = "SEARCH",
             title = "Search Engine",
             subtitle = "Default search engine and custom !bang shortcuts",
-            keywords = listOf("search", "google", "duckduckgo", "brave", "bang", "shortcut", "بحث", "اختصار")
+            keywords = listOf("search", "google", "duckduckgo", "brave", "bang", "shortcut", "بحث", "محرك", "اختصار")
         ),
         SettingsSearchEntry(
             categoryId = "PRIVACY",
@@ -41,13 +41,13 @@ object SettingsSearchIndex {
             categoryId = "PERFORMANCE",
             title = "Downloads & Performance",
             subtitle = "Download folder, auto-sleep tabs, desktop site, shortcuts",
-            keywords = listOf("download", "saf", "folder", "sleep", "memory", "desktop", "tree", "keyboard", "shortcut", "تنزيل", "أداء")
+            keywords = listOf("download", "saf", "folder", "sleep", "memory", "desktop", "tree", "keyboard", "shortcut", "تنزيل", "تنزيلات", "مجلد", "أداء")
         ),
         SettingsSearchEntry(
             categoryId = "BACKUP_SYNC",
             title = "Backup & Sync",
             subtitle = "Encrypted backup, WebDAV/Git sync, auto-sync, browser import",
-            keywords = listOf("backup", "sync", "webdav", "git", "wifi", "import", "export", "argon2", "نسخ", "مزامنة")
+            keywords = listOf("backup", "sync", "webdav", "git", "wifi", "import", "export", "argon2", "نسخ", "نسخ احتياطي", "مزامنة", "استيراد")
         ),
         SettingsSearchEntry(
             categoryId = "EXTENSIONS",
@@ -59,13 +59,13 @@ object SettingsSearchIndex {
             categoryId = "PASSWORDS",
             title = "Passwords & 2FA",
             subtitle = "Encrypted vault, biometrics, TOTP authenticator, health audit",
-            keywords = listOf("password", "vault", "totp", "2fa", "biometric", "fingerprint", "autofill", "csv", "كلمات المرور")
+            keywords = listOf("password", "vault", "totp", "2fa", "biometric", "fingerprint", "autofill", "csv", "كلمات المرور", "كلمة سر", "خزنة", "بصمة")
         ),
         SettingsSearchEntry(
             categoryId = "UPDATES",
             title = "Updates & About",
             subtitle = "Version info, in-app GitHub updates, changelog",
-            keywords = listOf("update", "version", "about", "apk", "release", "تحديث", "إصدار")
+            keywords = listOf("update", "version", "about", "apk", "release", "تحديث", "تحديثات", "إصدار", "حول")
         )
     )
 

@@ -202,7 +202,7 @@ fun TabYouSettingsPage(
                 ) {
                     if (visibleCategories.isEmpty()) {
                         Text(
-                            text = "No matching settings found.",
+                            text = stringResource(R.string.settings_no_matches),
                             color = c.textMuted,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(vertical = 24.dp)
@@ -300,7 +300,7 @@ fun TabYouSettingsPage(
                     IconButton(onClick = { showMobileCategoryDetail = false }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to Settings",
+                            contentDescription = stringResource(R.string.settings_back_to_settings),
                             tint = c.textPrimary
                         )
                     }
@@ -325,7 +325,7 @@ fun TabYouSettingsPage(
                 when (selectedCategory) {
                     SettingsCategory.APPEARANCE -> {
                         if (settings != null) {
-                            SettingsCard("Color Palette") {
+                            SettingsCard(stringResource(R.string.settings_color_palette)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     ThemePalette.entries.chunked(2).forEach { pair ->
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -407,7 +407,7 @@ fun TabYouSettingsPage(
                                     fontSize = 11.sp
                                 )
                             }
-                            SettingsCard("Theme Mode (UI & Web)") {
+                            SettingsCard(stringResource(R.string.settings_theme_mode)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     AppThemeMode.entries.forEach { mode ->
                                         SelectableChip(
@@ -422,10 +422,10 @@ fun TabYouSettingsPage(
                                     }
                                 }
                             }
-                            SettingsCard("Workspace Layout") {
+                            SettingsCard(stringResource(R.string.settings_workspace_layout)) {
                                 ToggleRow(
-                                    title = "Dock Sidebar on Right",
-                                    subtitle = "Place the vertical tab rail on the right edge",
+                                    title = stringResource(R.string.settings_sidebar_right_title),
+                                    subtitle = stringResource(R.string.settings_sidebar_right_sub),
                                     checked = settings.sidebarOnRight
                                 ) {
                                     settings.sidebarOnRight = it
@@ -433,8 +433,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Compact Sidebar",
-                                    subtitle = "Narrower 200dp tab rail for more web space",
+                                    title = stringResource(R.string.settings_compact_sidebar_title),
+                                    subtitle = stringResource(R.string.settings_compact_sidebar_sub),
                                     checked = settings.compactSidebar
                                 ) {
                                     settings.compactSidebar = it
@@ -442,15 +442,15 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Auto-Collapse Sidebar",
-                                    subtitle = "Collapse the sidebar automatically after selecting or opening a page",
+                                    title = stringResource(R.string.settings_auto_collapse_title),
+                                    subtitle = stringResource(R.string.settings_auto_collapse_sub),
                                     checked = settings.autoCollapseSidebar
                                 ) {
                                     settings.autoCollapseSidebar = it
                                     settings.saveAndApply(state.runtime)
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text("When Sidebar is Collapsed", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_when_collapsed), color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     SidebarCollapseMode.entries.forEach { mode ->
@@ -467,8 +467,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Dock Address Bar at Bottom",
-                                    subtitle = "Move the navigation and URL bar to the bottom edge (tablet)",
+                                    title = stringResource(R.string.settings_bottom_bar_title),
+                                    subtitle = stringResource(R.string.settings_bottom_bar_sub),
                                     checked = settings.bottomAddressBar
                                 ) {
                                     settings.bottomAddressBar = it
@@ -476,8 +476,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Phone Mode: Address Bar at Bottom",
-                                    subtitle = "Place the compact address bar (with Back, Forward, Reload & Home) at the bottom on small screens",
+                                    title = stringResource(R.string.settings_phone_bottom_bar_title),
+                                    subtitle = stringResource(R.string.settings_phone_bottom_bar_sub),
                                     checked = settings.phoneAddressBarAtBottom
                                 ) {
                                     settings.phoneAddressBarAtBottom = it
@@ -485,8 +485,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Address-Bar Gestures (Safe, Opt-In)",
-                                    subtitle = "Swipe left/right on address bar to switch tabs, swipe down for Tab Switcher",
+                                    title = stringResource(R.string.settings_bar_gestures_title),
+                                    subtitle = stringResource(R.string.settings_bar_gestures_sub),
                                     checked = settings.addressBarGesturesEnabled
                                 ) {
                                     settings.addressBarGesturesEnabled = it
@@ -494,15 +494,15 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Show Home Button",
-                                    subtitle = "Display quick Start Page button in the top bar",
+                                    title = stringResource(R.string.settings_show_home_title),
+                                    subtitle = stringResource(R.string.settings_show_home_sub),
                                     checked = settings.showHomeButton
                                 ) {
                                     settings.showHomeButton = it
                                     settings.saveAndApply(state.runtime)
                                 }
                             }
-                            SettingsCard("Fonts & Typography (${(settings.fontSizeFactor * 100).roundToInt()}%)") {
+                            SettingsCard(stringResource(R.string.settings_fonts_title, (settings.fontSizeFactor * 100).roundToInt())) {
                                 Slider(
                                     value = settings.fontSizeFactor,
                                     onValueChange = {
@@ -513,8 +513,8 @@ fun TabYouSettingsPage(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ToggleRow(
-                                    title = "Allow Web Fonts",
-                                    subtitle = "Let sites load custom typography",
+                                    title = stringResource(R.string.settings_web_fonts_title),
+                                    subtitle = stringResource(R.string.settings_web_fonts_sub),
                                     checked = settings.webFontsEnabled
                                 ) {
                                     settings.webFontsEnabled = it
@@ -522,8 +522,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ToggleRow(
-                                    title = "Font Inflation",
-                                    subtitle = "Boost small text on legacy desktop pages",
+                                    title = stringResource(R.string.settings_font_inflation_title),
+                                    subtitle = stringResource(R.string.settings_font_inflation_sub),
                                     checked = settings.fontInflationEnabled
                                 ) {
                                     settings.fontInflationEnabled = it
@@ -535,7 +535,7 @@ fun TabYouSettingsPage(
 
                     SettingsCategory.STARTUP -> {
                         if (settings != null) {
-                            SettingsCard("When TabYou Starts") {
+                            SettingsCard(stringResource(R.string.settings_when_starts)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     StartupBehavior.entries.forEach { behavior ->
                                         SelectableChip(
@@ -563,7 +563,7 @@ fun TabYouSettingsPage(
                                     )
                                 }
                             }
-                            SettingsCard("Named Session Templates") {
+                            SettingsCard(stringResource(R.string.settings_session_templates)) {
                                 var templateName by remember { mutableStateOf("") }
                                 Text(
                                     text = "Save your current open tabs as a reusable session template and reopen them anytime.",
@@ -637,7 +637,7 @@ fun TabYouSettingsPage(
 
                     SettingsCategory.SEARCH -> {
                         if (settings != null) {
-                            SettingsCard("Default Search Engine") {
+                            SettingsCard(stringResource(R.string.settings_default_search)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     SearchEnginePreset.entries.forEach { preset ->
                                         SelectableChip(
@@ -665,7 +665,7 @@ fun TabYouSettingsPage(
                                     )
                                 }
                             }
-                            SettingsCard("Built-In Keyword Bangs") {
+                            SettingsCard(stringResource(R.string.settings_builtin_bangs)) {
                                 Text(
                                     "!ddg (DuckDuckGo) · !g (Google) · !yt (YouTube) · !gh (GitHub) · !w (Wikipedia) · !amo (Add-ons)",
                                     color = c.textSecondary,
@@ -673,8 +673,8 @@ fun TabYouSettingsPage(
                                 )
                             }
                             SettingsExpandableCard(
-                                title = "Advanced: Custom Search Shortcuts (!bang)",
-                                subtitle = "Create your own !shortcut templates for any site"
+                                title = stringResource(R.string.settings_custom_bangs_title),
+                                subtitle = stringResource(R.string.settings_custom_bangs_sub)
                             ) {
                                 var bangKey by remember { mutableStateOf("") }
                                 var bangUrl by remember { mutableStateOf("") }
@@ -740,8 +740,8 @@ fun TabYouSettingsPage(
                     SettingsCategory.PRIVACY -> {
                         if (settings != null) {
                             SettingsCard(
-                                title = "Block Trackers & Ads",
-                                subtitle = "Stops cross-site trackers and isolates site cookies"
+                                title = stringResource(R.string.settings_block_trackers_title),
+                                subtitle = stringResource(R.string.settings_block_trackers_sub)
                             ) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TrackingLevel.entries.forEach { lvl ->
@@ -758,15 +758,15 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 ToggleRow(
-                                    title = "Total Cookie Protection",
-                                    subtitle = "Isolate cross-site cookies per site",
+                                    title = stringResource(R.string.settings_tcp_title),
+                                    subtitle = stringResource(R.string.settings_tcp_sub),
                                     checked = settings.isolateCrossSiteCookies
                                 ) {
                                     settings.isolateCrossSiteCookies = it
                                     settings.saveAndApply(state.runtime)
                                 }
                             }
-                            SettingsCard("HTTPS-Only Mode") {
+                            SettingsCard(stringResource(R.string.settings_https_only)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     HttpsOnlyMode.entries.forEach { mode ->
                                         SelectableChip(
@@ -782,8 +782,8 @@ fun TabYouSettingsPage(
                                 }
                             }
                             SettingsExpandableCard(
-                                title = "Advanced: Encrypted DNS",
-                                subtitle = "Choose a private DNS-over-HTTPS provider or custom URL"
+                                title = stringResource(R.string.settings_encrypted_dns_title),
+                                subtitle = stringResource(R.string.settings_encrypted_dns_sub)
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     DohPreset.entries.forEach { preset ->
@@ -812,10 +812,10 @@ fun TabYouSettingsPage(
                                     )
                                 }
                             }
-                            SettingsCard("Site Content & Data") {
+                            SettingsCard(stringResource(R.string.settings_site_content)) {
                                 ToggleRow(
-                                    title = "Strip URL Tracking Parameters",
-                                    subtitle = "Remove utm_*, fbclid, gclid, si, and ad-click trackers on navigate",
+                                    title = stringResource(R.string.settings_strip_tracking_title),
+                                    subtitle = stringResource(R.string.settings_strip_tracking_sub),
                                     checked = settings.stripTrackingParams
                                 ) {
                                     settings.stripTrackingParams = it
@@ -823,8 +823,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Auto-Dismiss Cookie Banners",
-                                    subtitle = "Optional best-effort auto-click on 'Reject All' / 'Decline' buttons",
+                                    title = stringResource(R.string.settings_cookie_banners_title),
+                                    subtitle = stringResource(R.string.settings_cookie_banners_sub),
                                     checked = settings.autoDismissCookieBanners
                                 ) {
                                     settings.autoDismissCookieBanners = it
@@ -832,8 +832,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Enable JavaScript",
-                                    subtitle = "Disable for maximum hardening (may break web apps)",
+                                    title = stringResource(R.string.settings_js_title),
+                                    subtitle = stringResource(R.string.settings_js_sub),
                                     checked = settings.javaScriptEnabled
                                 ) {
                                     settings.javaScriptEnabled = it
@@ -841,8 +841,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Clear History on Exit",
-                                    subtitle = "Automatically wipe browsing history when TabYou closes",
+                                    title = stringResource(R.string.settings_clear_history_exit_title),
+                                    subtitle = stringResource(R.string.settings_clear_history_exit_sub),
                                     checked = settings.clearHistoryOnExit
                                 ) {
                                     settings.clearHistoryOnExit = it
@@ -850,8 +850,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Clear Cookies & Site Data on Exit",
-                                    subtitle = "Wipe cookies, cache, and site storage when TabYou closes",
+                                    title = stringResource(R.string.settings_clear_cookies_exit_title),
+                                    subtitle = stringResource(R.string.settings_clear_cookies_exit_sub),
                                     checked = settings.clearSiteDataOnExit
                                 ) {
                                     settings.clearSiteDataOnExit = it
@@ -915,8 +915,8 @@ fun TabYouSettingsPage(
                                 }
                             }
                             SettingsExpandableCard(
-                                title = "Advanced: Site Permissions",
-                                subtitle = "Override camera, mic, location & notifications per site"
+                                title = stringResource(R.string.settings_site_perms_title),
+                                subtitle = stringResource(R.string.settings_site_perms_sub)
                             ) {
                                 var permHostInput by remember { mutableStateOf("") }
                                 val activeHost = runCatching {
@@ -1016,10 +1016,10 @@ fun TabYouSettingsPage(
 
                     SettingsCategory.PERFORMANCE -> {
                         if (settings != null) {
-                            SettingsCard("Browsing & Memory") {
+                            SettingsCard(stringResource(R.string.settings_browsing_memory)) {
                                 ToggleRow(
-                                    title = "Desktop User-Agent by Default",
-                                    subtitle = "Request desktop sites on new tabs",
+                                    title = stringResource(R.string.settings_desktop_ua_title),
+                                    subtitle = stringResource(R.string.settings_desktop_ua_sub),
                                     checked = settings.desktopUserAgent
                                 ) {
                                     settings.desktopUserAgent = it
@@ -1027,8 +1027,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Double-Tap to Zoom",
-                                    subtitle = "Double-tap articles or columns to zoom in",
+                                    title = stringResource(R.string.settings_double_tap_zoom_title),
+                                    subtitle = stringResource(R.string.settings_double_tap_zoom_sub),
                                     checked = settings.doubleTapZoomingEnabled
                                 ) {
                                     settings.doubleTapZoomingEnabled = it
@@ -1036,8 +1036,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Auto-Zoom on Text Inputs",
-                                    subtitle = "Zoom into small form fields when typing",
+                                    title = stringResource(R.string.settings_auto_zoom_inputs_title),
+                                    subtitle = stringResource(R.string.settings_auto_zoom_inputs_sub),
                                     checked = settings.inputAutoZoomEnabled
                                 ) {
                                     settings.inputAutoZoomEnabled = it
@@ -1086,8 +1086,8 @@ fun TabYouSettingsPage(
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
                                 ToggleRow(
-                                    title = "Tree-Style Tab Nesting",
-                                    subtitle = "Indent child tabs opened from a parent tab in the sidebar",
+                                    title = stringResource(R.string.settings_tree_tabs_title),
+                                    subtitle = stringResource(R.string.settings_tree_tabs_sub),
                                     checked = settings.treeStyleTabsEnabled
                                 ) {
                                     settings.treeStyleTabsEnabled = it
@@ -1095,8 +1095,8 @@ fun TabYouSettingsPage(
                                 }
                             }
                             SettingsExpandableCard(
-                                title = "Advanced: Keyboard Shortcuts",
-                                subtitle = "Customize Ctrl+<Key> bindings for external keyboards"
+                                title = stringResource(R.string.settings_keyboard_shortcuts_title),
+                                subtitle = stringResource(R.string.settings_keyboard_shortcuts_sub)
                             ) {
                                 com.mrala.tabyou.BrowserSettingsState.DEFAULT_SHORTCUTS.keys.forEach { actionId ->
                                     val label = com.mrala.tabyou.BrowserSettingsState.SHORTCUT_LABELS[actionId] ?: actionId
@@ -1129,8 +1129,8 @@ fun TabYouSettingsPage(
                                 }
                             }
                             SettingsCard(
-                                title = "Downloads Folder",
-                                subtitle = "Choose where saved files, PDFs, and screenshots are stored"
+                                title = stringResource(R.string.settings_downloads_folder_title),
+                                subtitle = stringResource(R.string.settings_downloads_folder_sub)
                             ) {
                                 val dm = state.downloadManager
                                 val activeProfileId = state.profileManager?.activeProfileId ?: "default"
@@ -1167,7 +1167,7 @@ fun TabYouSettingsPage(
                         val detectedBrowsers = remember { InstalledBrowserDetector.detectInstalledBrowsers(ctx) }
                         var selectedBrowser by remember { mutableStateOf(detectedBrowsers.firstOrNull()) }
 
-                        SettingsCard("Smart Browser Import Wizard") {
+                        SettingsCard(stringResource(R.string.settings_import_wizard)) {
                             if (detectedBrowsers.isEmpty()) {
                                 Text(
                                     "No other major browsers detected on this tablet. You can still import any standard bookmarks.html or passwords.csv file.",
@@ -1252,8 +1252,8 @@ fun TabYouSettingsPage(
                         }
 
                         SettingsCard(
-                            title = "Encrypted Local Backup",
-                            subtitle = "Export or restore an encrypted .tabyou.enc file on your device"
+                            title = stringResource(R.string.settings_local_backup_title),
+                            subtitle = stringResource(R.string.settings_local_backup_sub)
                         ) {
                             OutlinedTextField(
                                 value = passphrase,
@@ -1294,8 +1294,8 @@ fun TabYouSettingsPage(
                         }
 
                         SettingsExpandableCard(
-                            title = "Advanced: Cloud Sync (WebDAV / Git)",
-                            subtitle = "HTTPS-only end-to-end encrypted sync across devices"
+                            title = stringResource(R.string.settings_cloud_sync_title),
+                            subtitle = stringResource(R.string.settings_cloud_sync_sub)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SelectableChip("WebDAV", syncModeWebDav, { syncModeWebDav = true }, Modifier.weight(1f))
@@ -1416,8 +1416,8 @@ fun TabYouSettingsPage(
                             if (settings != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ToggleRow(
-                                    title = "Auto-Sync on Changes",
-                                    subtitle = "Automatically keep encrypted vault synced in background",
+                                    title = stringResource(R.string.settings_auto_sync_title),
+                                    subtitle = stringResource(R.string.settings_auto_sync_sub),
                                     checked = settings.autoSyncEnabled
                                 ) {
                                     settings.autoSyncEnabled = it
@@ -1425,8 +1425,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ToggleRow(
-                                    title = "Sync on Wi-Fi Only",
-                                    subtitle = "Pause automatic vault sync on metered cellular data",
+                                    title = stringResource(R.string.settings_wifi_sync_title),
+                                    subtitle = stringResource(R.string.settings_wifi_sync_sub),
                                     checked = settings.syncWifiOnly
                                 ) {
                                     settings.syncWifiOnly = it
@@ -1459,7 +1459,7 @@ fun TabYouSettingsPage(
 
                     SettingsCategory.EXTENSIONS -> {
                         val extMgr = state.extensionManager
-                        SettingsCard("Installed Extensions (GeckoView .xpi)") {
+                        SettingsCard(stringResource(R.string.settings_extensions_installed)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1533,7 +1533,7 @@ fun TabYouSettingsPage(
                     SettingsCategory.PASSWORDS -> {
                         val ctx = androidx.compose.ui.platform.LocalContext.current
                         val autofillActive = remember { InstalledBrowserDetector.isSystemAutofillEnabled(ctx) }
-                        SettingsCard("Android System Autofill & Password Managers") {
+                        SettingsCard(stringResource(R.string.settings_autofill_android)) {
                             Text(
                                 text = "System Autofill Service: ${if (autofillActive) "Enabled" else "Not configured"}",
                                 color = if (autofillActive) Color(0xFF34D399) else c.textSecondary,
@@ -1602,10 +1602,10 @@ fun TabYouSettingsPage(
                             prompt.authenticate(info)
                         }
 
-                        SettingsCard("Vault Security") {
+                        SettingsCard(stringResource(R.string.settings_vault_security)) {
                             ToggleRow(
-                                title = "Require Biometric / Device Lock",
-                                subtitle = "Lock saved password reveal & copy behind fingerprint, face, or device PIN",
+                                title = stringResource(R.string.settings_bio_lock_title),
+                                subtitle = stringResource(R.string.settings_bio_lock_sub),
                                 checked = bioRequired,
                                 onCheckedChange = { enabled ->
                                     settings?.let { s ->
@@ -1620,8 +1620,8 @@ fun TabYouSettingsPage(
                             com.mrala.tabyou.PasswordHealthAuditor.audit(vault?.entries.orEmpty())
                         }
                         SettingsExpandableCard(
-                            title = "Password Health Audit",
-                            subtitle = "Check for weak, reused, or 2FA-missing logins locally"
+                            title = stringResource(R.string.settings_password_audit_title),
+                            subtitle = stringResource(R.string.settings_password_audit_sub)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Column(modifier = Modifier.weight(1f)) {
@@ -1643,7 +1643,7 @@ fun TabYouSettingsPage(
                             }
                         }
 
-                        SettingsCard("Add Saved Login (Keystore AES-256-GCM)") {
+                        SettingsCard(stringResource(R.string.settings_add_login)) {
                             OutlinedTextField(
                                 value = newOrigin,
                                 onValueChange = { newOrigin = it },
@@ -1696,7 +1696,7 @@ fun TabYouSettingsPage(
                             }
                         }
 
-                        SettingsCard("Saved Passwords (${vault?.entries?.size ?: 0})") {
+                        SettingsCard(stringResource(R.string.settings_saved_passwords, vault?.entries?.size ?: 0)) {
                             OutlinedTextField(
                                 value = pwSearch,
                                 onValueChange = { pwSearch = it },
@@ -1790,14 +1790,14 @@ fun TabYouSettingsPage(
                         var showSecretAshes by remember { mutableStateOf(false) }
                         var showResetConfirm by remember { mutableStateOf(false) }
 
-                        SettingsCard("TabYou Browser") {
+                        SettingsCard(stringResource(R.string.settings_about_card)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Installed Version: v${BuildConfig.VERSION_NAME}",
+                                    text = stringResource(R.string.updates_installed_version, BuildConfig.VERSION_NAME),
                                     color = c.textPrimary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -1828,7 +1828,7 @@ fun TabYouSettingsPage(
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = c.accent)
                                 ) {
-                                    Text("Check for Updates")
+                                    Text(stringResource(R.string.updates_check_button))
                                 }
 
                                 val apkUrl = latestRelease?.apkDownloadUrl
@@ -1866,8 +1866,8 @@ fun TabYouSettingsPage(
                             }
                         }
                         SettingsExpandableCard(
-                            title = "Keyboard Shortcut Reference",
-                            subtitle = "Quick reference for Ctrl shortcuts on tablets & desktops"
+                            title = stringResource(R.string.settings_shortcut_ref_title),
+                            subtitle = stringResource(R.string.settings_shortcut_ref_sub)
                         ) {
                             val shortcuts = listOf(
                                 "Ctrl+T" to "New Tab",
@@ -1928,7 +1928,7 @@ fun TabYouSettingsPage(
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Text("Theme Mode", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_theme_mode_short), color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     AppThemeMode.entries.forEach { mode ->
@@ -1945,8 +1945,8 @@ fun TabYouSettingsPage(
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 ToggleRow(
-                                    title = "Phone Address Bar at Bottom",
-                                    subtitle = "Easier one-handed reach on phones (tablet mode unchanged)",
+                                    title = stringResource(R.string.settings_phone_bottom_bar_quick_title),
+                                    subtitle = stringResource(R.string.settings_phone_bottom_bar_quick_sub),
                                     checked = settings.phoneAddressBarAtBottom
                                 ) {
                                     settings.phoneAddressBarAtBottom = it

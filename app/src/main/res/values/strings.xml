@@ -17,9 +17,18 @@
     <string name="action_delete">Delete</string>
     <string name="action_back">Back</string>
     <string name="action_done">Done</string>
+    <string name="action_collapse">Collapse</string>
+    <string name="action_expand">Expand</string>
+    <string name="action_clear_search">Clear search</string>
+
+    <!-- Settings Chrome & Search -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_search_placeholder">Search settings…</string>
+    <string name="settings_no_matches">No matching settings found.</string>
+    <string name="settings_power_user_options">Power-user options</string>
+    <string name="settings_back_to_settings">Back to Settings</string>
 
     <!-- Settings Categories -->
-    <string name="settings_title">Settings</string>
     <string name="settings_cat_appearance">Appearance</string>
     <string name="settings_cat_startup">On Startup</string>
     <string name="settings_cat_search">Search Engine</string>
@@ -29,6 +38,112 @@
     <string name="settings_cat_passwords">Passwords</string>
     <string name="settings_cat_backup_sync">Backup &amp; Sync</string>
     <string name="settings_cat_updates">Updates &amp; About</string>
+
+    <!-- Appearance -->
+    <string name="settings_color_palette">Color Palette</string>
+    <string name="settings_theme_mode">Theme Mode (UI &amp; Web)</string>
+    <string name="settings_theme_mode_short">Theme Mode</string>
+    <string name="settings_workspace_layout">Workspace Layout</string>
+    <string name="settings_sidebar_right_title">Dock Sidebar on Right</string>
+    <string name="settings_sidebar_right_sub">Place the vertical tab rail on the right edge</string>
+    <string name="settings_compact_sidebar_title">Compact Sidebar</string>
+    <string name="settings_compact_sidebar_sub">Narrower 200dp tab rail for more web space</string>
+    <string name="settings_auto_collapse_title">Auto-Collapse Sidebar</string>
+    <string name="settings_auto_collapse_sub">Collapse the sidebar automatically after selecting or opening a page</string>
+    <string name="settings_when_collapsed">When Sidebar is Collapsed</string>
+    <string name="settings_bottom_bar_title">Dock Address Bar at Bottom</string>
+    <string name="settings_bottom_bar_sub">Move the navigation and URL bar to the bottom edge (tablet)</string>
+    <string name="settings_phone_bottom_bar_title">Phone Mode: Address Bar at Bottom</string>
+    <string name="settings_phone_bottom_bar_sub">Place the compact address bar (with Back, Forward, Reload &amp; Home) at the bottom on small screens</string>
+    <string name="settings_phone_bottom_bar_quick_title">Phone Address Bar at Bottom</string>
+    <string name="settings_phone_bottom_bar_quick_sub">Easier one-handed reach on phones (tablet mode unchanged)</string>
+    <string name="settings_bar_gestures_title">Address-Bar Gestures (Safe, Opt-In)</string>
+    <string name="settings_bar_gestures_sub">Swipe left/right on address bar to switch tabs, swipe down for Tab Switcher</string>
+    <string name="settings_show_home_title">Show Home Button</string>
+    <string name="settings_show_home_sub">Display quick Start Page button in the top bar</string>
+    <string name="settings_fonts_title">Fonts &amp; Typography (%1$d%%)</string>
+    <string name="settings_web_fonts_title">Allow Web Fonts</string>
+    <string name="settings_web_fonts_sub">Let sites load custom typography</string>
+    <string name="settings_font_inflation_title">Font Inflation</string>
+    <string name="settings_font_inflation_sub">Boost small text on legacy desktop pages</string>
+
+    <!-- Startup -->
+    <string name="settings_when_starts">When TabYou Starts</string>
+    <string name="settings_session_templates">Named Session Templates</string>
+
+    <!-- Search -->
+    <string name="settings_default_search">Default Search Engine</string>
+    <string name="settings_builtin_bangs">Built-In Keyword Bangs</string>
+    <string name="settings_custom_bangs_title">Advanced: Custom Search Shortcuts (!bang)</string>
+    <string name="settings_custom_bangs_sub">Create your own !shortcut templates for any site</string>
+
+    <!-- Privacy & Security -->
+    <string name="settings_block_trackers_title">Block Trackers &amp; Ads</string>
+    <string name="settings_block_trackers_sub">Stops cross-site trackers and isolates site cookies</string>
+    <string name="settings_tcp_title">Total Cookie Protection</string>
+    <string name="settings_tcp_sub">Isolate cross-site cookies per site</string>
+    <string name="settings_https_only">HTTPS-Only Mode</string>
+    <string name="settings_encrypted_dns_title">Advanced: Encrypted DNS</string>
+    <string name="settings_encrypted_dns_sub">Choose a private DNS-over-HTTPS provider or custom URL</string>
+    <string name="settings_site_content">Site Content &amp; Data</string>
+    <string name="settings_strip_tracking_title">Strip URL Tracking Parameters</string>
+    <string name="settings_strip_tracking_sub">Remove utm_*, fbclid, gclid, si, and ad-click trackers on navigate</string>
+    <string name="settings_cookie_banners_title">Auto-Dismiss Cookie Banners</string>
+    <string name="settings_cookie_banners_sub">Optional best-effort auto-click on \'Reject All\' / \'Decline\' buttons</string>
+    <string name="settings_js_title">Enable JavaScript</string>
+    <string name="settings_js_sub">Disable for maximum hardening (may break web apps)</string>
+    <string name="settings_clear_history_exit_title">Clear History on Exit</string>
+    <string name="settings_clear_history_exit_sub">Automatically wipe browsing history when TabYou closes</string>
+    <string name="settings_clear_cookies_exit_title">Clear Cookies &amp; Site Data on Exit</string>
+    <string name="settings_clear_cookies_exit_sub">Wipe cookies, cache, and site storage when TabYou closes</string>
+    <string name="settings_site_perms_title">Advanced: Site Permissions</string>
+    <string name="settings_site_perms_sub">Override camera, mic, location &amp; notifications per site</string>
+
+    <!-- Performance & Downloads -->
+    <string name="settings_browsing_memory">Browsing &amp; Memory</string>
+    <string name="settings_desktop_ua_title">Desktop User-Agent by Default</string>
+    <string name="settings_desktop_ua_sub">Request desktop sites on new tabs</string>
+    <string name="settings_double_tap_zoom_title">Double-Tap to Zoom</string>
+    <string name="settings_double_tap_zoom_sub">Double-tap articles or columns to zoom in</string>
+    <string name="settings_auto_zoom_inputs_title">Auto-Zoom on Text Inputs</string>
+    <string name="settings_auto_zoom_inputs_sub">Zoom into small form fields when typing</string>
+    <string name="settings_tree_tabs_title">Tree-Style Tab Nesting</string>
+    <string name="settings_tree_tabs_sub">Indent child tabs opened from a parent tab in the sidebar</string>
+    <string name="settings_keyboard_shortcuts_title">Advanced: Keyboard Shortcuts</string>
+    <string name="settings_keyboard_shortcuts_sub">Customize Ctrl+&lt;Key&gt; bindings for external keyboards</string>
+    <string name="settings_downloads_folder_title">Downloads Folder</string>
+    <string name="settings_downloads_folder_sub">Choose where saved files, PDFs, and screenshots are stored</string>
+
+    <!-- Backup & Sync -->
+    <string name="settings_import_wizard">Smart Browser Import Wizard</string>
+    <string name="settings_local_backup_title">Encrypted Local Backup</string>
+    <string name="settings_local_backup_sub">Export or restore an encrypted .tabyou.enc file on your device</string>
+    <string name="settings_cloud_sync_title">Advanced: Cloud Sync (WebDAV / Git)</string>
+    <string name="settings_cloud_sync_sub">HTTPS-only end-to-end encrypted sync across devices</string>
+    <string name="settings_auto_sync_title">Auto-Sync on Changes</string>
+    <string name="settings_auto_sync_sub">Automatically keep encrypted vault synced in background</string>
+    <string name="settings_wifi_sync_title">Sync on Wi-Fi Only</string>
+    <string name="settings_wifi_sync_sub">Pause automatic vault sync on metered cellular data</string>
+
+    <!-- Extensions -->
+    <string name="settings_extensions_installed">Installed Extensions (GeckoView .xpi)</string>
+
+    <!-- Passwords -->
+    <string name="settings_autofill_android">Android System Autofill &amp; Password Managers</string>
+    <string name="settings_vault_security">Vault Security</string>
+    <string name="settings_bio_lock_title">Require Biometric / Device Lock</string>
+    <string name="settings_bio_lock_sub">Lock saved password reveal &amp; copy behind fingerprint, face, or device PIN</string>
+    <string name="settings_password_audit_title">Password Health Audit</string>
+    <string name="settings_password_audit_sub">Check for weak, reused, or 2FA-missing logins locally</string>
+    <string name="settings_add_login">Add Saved Login (Keystore AES-256-GCM)</string>
+    <string name="settings_saved_passwords">Saved Passwords (%1$d)</string>
+
+    <!-- Updates & About -->
+    <string name="settings_about_card">TabYou Browser</string>
+    <string name="updates_installed_version">Installed Version: v%1$s</string>
+    <string name="updates_check_button">Check for Updates</string>
+    <string name="settings_shortcut_ref_title">Keyboard Shortcut Reference</string>
+    <string name="settings_shortcut_ref_sub">Quick reference for Ctrl shortcuts on tablets &amp; desktops</string>
 
     <!-- Quick Setup & Reset -->
     <string name="quick_setup_title">Quick Setup</string>

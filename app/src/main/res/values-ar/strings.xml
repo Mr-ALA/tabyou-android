@@ -17,9 +17,18 @@
     <string name="action_delete">حذف</string>
     <string name="action_back">رجوع</string>
     <string name="action_done">تم</string>
+    <string name="action_collapse">طي</string>
+    <string name="action_expand">توسيع</string>
+    <string name="action_clear_search">مسح البحث</string>
+
+    <!-- Settings Chrome & Search -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_search_placeholder">البحث في الإعدادات…</string>
+    <string name="settings_no_matches">لم يتم العثور على إعدادات مطابقة.</string>
+    <string name="settings_power_user_options">خيارات متقدمة</string>
+    <string name="settings_back_to_settings">العودة إلى الإعدادات</string>
 
     <!-- Settings Categories -->
-    <string name="settings_title">الإعدادات</string>
     <string name="settings_cat_appearance">المظهر</string>
     <string name="settings_cat_startup">عند بدء التشغيل</string>
     <string name="settings_cat_search">محرك البحث</string>
@@ -29,6 +38,112 @@
     <string name="settings_cat_passwords">كلمات المرور</string>
     <string name="settings_cat_backup_sync">النسخ الاحتياطي والمزامنة</string>
     <string name="settings_cat_updates">التحديثات وحول التطبيق</string>
+
+    <!-- Appearance -->
+    <string name="settings_color_palette">لوحة الألوان</string>
+    <string name="settings_theme_mode">وضع المظهر (الواجهة والويب)</string>
+    <string name="settings_theme_mode_short">وضع المظهر</string>
+    <string name="settings_workspace_layout">تخطيط مساحة العمل</string>
+    <string name="settings_sidebar_right_title">تثبيت الشريط الجانبي يميناً</string>
+    <string name="settings_sidebar_right_sub">وضع شريط التبويبات العمودي على الحافة اليمنى</string>
+    <string name="settings_compact_sidebar_title">شريط جانبي مدمج</string>
+    <string name="settings_compact_sidebar_sub">عرض أضيق 200dp لمساحة تصفح أكبر</string>
+    <string name="settings_auto_collapse_title">طي الشريط الجانبي تلقائياً</string>
+    <string name="settings_auto_collapse_sub">طي الشريط الجانبي تلقائياً بعد اختيار أو فتح صفحة</string>
+    <string name="settings_when_collapsed">عند طي الشريط الجانبي</string>
+    <string name="settings_bottom_bar_title">تثبيت شريط العناوين بالأسفل</string>
+    <string name="settings_bottom_bar_sub">نقل شريط التنقل والرابط إلى الحافة السفلية (الأجهزة اللوحية)</string>
+    <string name="settings_phone_bottom_bar_title">وضع الهاتف: شريط العناوين بالأسفل</string>
+    <string name="settings_phone_bottom_bar_sub">وضع شريط العناوين المدمج (مع الرجوع والتقدم وإعادة التحميل والرئيسية) بالأسفل على الشاشات الصغيرة</string>
+    <string name="settings_phone_bottom_bar_quick_title">شريط العناوين بالأسفل على الهاتف</string>
+    <string name="settings_phone_bottom_bar_quick_sub">وصول أسهل بيد واحدة على الهواتف (لا يؤثر على الأجهزة اللوحية)</string>
+    <string name="settings_bar_gestures_title">إيماءات شريط العناوين (آمنة واختيارية)</string>
+    <string name="settings_bar_gestures_sub">اسحب يميناً/يساراً على شريط العناوين للتبديل بين التبويبات، وللأسفل لعارض التبويبات</string>
+    <string name="settings_show_home_title">إظهار زر الرئيسية</string>
+    <string name="settings_show_home_sub">عرض زر سريع لصفحة البداية في الشريط العلوي</string>
+    <string name="settings_fonts_title">الخطوط وحجم النص (%1$d%%)</string>
+    <string name="settings_web_fonts_title">السماح بخطوط الويب</string>
+    <string name="settings_web_fonts_sub">السماح للمواقع بتحميل الخطوط المخصصة</string>
+    <string name="settings_font_inflation_title">تكبير الخطوط الصغيرة</string>
+    <string name="settings_font_inflation_sub">تحسين قراءة النصوص الصغيرة في صفحات سطح المكتب القديمة</string>
+
+    <!-- Startup -->
+    <string name="settings_when_starts">عند بدء تشغيل TabYou</string>
+    <string name="settings_session_templates">قوالب الجلسات المحفوظة</string>
+
+    <!-- Search -->
+    <string name="settings_default_search">محرك البحث الافتراضي</string>
+    <string name="settings_builtin_bangs">اختصارات البحث المدمجة</string>
+    <string name="settings_custom_bangs_title">متقدم: اختصارات بحث مخصصة (!bang)</string>
+    <string name="settings_custom_bangs_sub">أنشئ قوالب !اختصار خاصة بك لأي موقع</string>
+
+    <!-- Privacy & Security -->
+    <string name="settings_block_trackers_title">حظر المتعقبات والإعلانات</string>
+    <string name="settings_block_trackers_sub">يوقف متعقبات المواقع ويعزل ملفات تعريف الارتباط</string>
+    <string name="settings_tcp_title">الحماية الكاملة لملفات الارتباط</string>
+    <string name="settings_tcp_sub">عزل ملفات تعريف الارتباط لكل موقع بشكل مستقل</string>
+    <string name="settings_https_only">وضع HTTPS فقط</string>
+    <string name="settings_encrypted_dns_title">متقدم: DNS مشفّر</string>
+    <string name="settings_encrypted_dns_sub">اختر مزوّد DNS-over-HTTPS خاص أو رابطاً مخصصاً</string>
+    <string name="settings_site_content">محتوى المواقع والبيانات</string>
+    <string name="settings_strip_tracking_title">إزالة معاملات التتبع من الروابط</string>
+    <string name="settings_strip_tracking_sub">إزالة utm_* وfbclid وgclid وsi ومتعقبات النقرات تلقائياً</string>
+    <string name="settings_cookie_banners_title">إغلاق إشعارات الكوكيز تلقائياً</string>
+    <string name="settings_cookie_banners_sub">محاولة اختيارية للنقر على أزرار «رفض الكل» تلقائياً</string>
+    <string name="settings_js_title">تفعيل JavaScript</string>
+    <string name="settings_js_sub">تعطيله يوفر أماناً أعلى لكنه قد يعطّل تطبيقات الويب</string>
+    <string name="settings_clear_history_exit_title">مسح السجل عند الخروج</string>
+    <string name="settings_clear_history_exit_sub">مسح سجل التصفح تلقائياً عند إغلاق TabYou</string>
+    <string name="settings_clear_cookies_exit_title">مسح الكوكيز وبيانات المواقع عند الخروج</string>
+    <string name="settings_clear_cookies_exit_sub">مسح ملفات الارتباط والذاكرة المؤقتة وتخزين المواقع عند إغلاق TabYou</string>
+    <string name="settings_site_perms_title">متقدم: أذونات المواقع</string>
+    <string name="settings_site_perms_sub">تخصيص الكاميرا والميكروفون والموقع والإشعارات لكل موقع</string>
+
+    <!-- Performance & Downloads -->
+    <string name="settings_browsing_memory">التصفح والذاكرة</string>
+    <string name="settings_desktop_ua_title">وضع سطح المكتب افتراضياً</string>
+    <string name="settings_desktop_ua_sub">طلب نسخة سطح المكتب من المواقع في التبويبات الجديدة</string>
+    <string name="settings_double_tap_zoom_title">النقر المزدوج للتكبير</string>
+    <string name="settings_double_tap_zoom_sub">انقر مرتين على المقالات أو الأعمدة لتكبيرها</string>
+    <string name="settings_auto_zoom_inputs_title">تكبير حقول النص تلقائياً</string>
+    <string name="settings_auto_zoom_inputs_sub">تكبير حقول الإدخال الصغيرة عند الكتابة</string>
+    <string name="settings_tree_tabs_title">التبويبات الشجرية المتداخلة</string>
+    <string name="settings_tree_tabs_sub">إزاحة التبويبات الفرعية المفتوحة من تبويب رئيسي داخل الشريط الجانبي</string>
+    <string name="settings_keyboard_shortcuts_title">متقدم: اختصارات لوحة المفاتيح</string>
+    <string name="settings_keyboard_shortcuts_sub">تخصيص اختصارات Ctrl+&lt;Key&gt; للوحات المفاتيح الخارجية</string>
+    <string name="settings_downloads_folder_title">مجلد التنزيلات</string>
+    <string name="settings_downloads_folder_sub">اختر مكان حفظ الملفات وملفات PDF ولقطات الشاشة</string>
+
+    <!-- Backup & Sync -->
+    <string name="settings_import_wizard">معالج الاستيراد الذكي من المتصفحات</string>
+    <string name="settings_local_backup_title">نسخة احتياطية محلية مشفّرة</string>
+    <string name="settings_local_backup_sub">تصدير أو استعادة ملف ‎.tabyou.enc مشفّر على جهازك</string>
+    <string name="settings_cloud_sync_title">متقدم: المزامنة السحابية (WebDAV / Git)</string>
+    <string name="settings_cloud_sync_sub">مزامنة مشفّرة بالكامل عبر HTTPS بين أجهزتك</string>
+    <string name="settings_auto_sync_title">المزامنة التلقائية عند التغيير</string>
+    <string name="settings_auto_sync_sub">إبقاء الخزنة المشفّرة متزامنة تلقائياً في الخلفية</string>
+    <string name="settings_wifi_sync_title">المزامنة عبر Wi-Fi فقط</string>
+    <string name="settings_wifi_sync_sub">إيقاف المزامنة التلقائية على بيانات الجوال</string>
+
+    <!-- Extensions -->
+    <string name="settings_extensions_installed">الإضافات المثبّتة (GeckoView .xpi)</string>
+
+    <!-- Passwords -->
+    <string name="settings_autofill_android">الملء التلقائي ومديرو كلمات المرور في Android</string>
+    <string name="settings_vault_security">أمان الخزنة</string>
+    <string name="settings_bio_lock_title">طلب البصمة أو قفل الجهاز</string>
+    <string name="settings_bio_lock_sub">حماية إظهار ونسخ كلمات المرور بالبصمة أو الوجه أو رمز الجهاز</string>
+    <string name="settings_password_audit_title">فحص أمان كلمات المرور</string>
+    <string name="settings_password_audit_sub">فحص محلي للكلمات الضعيفة أو المكررة أو بدون تحقق ثنائي</string>
+    <string name="settings_add_login">إضافة تسجيل دخول محفوظ (Keystore AES-256-GCM)</string>
+    <string name="settings_saved_passwords">كلمات المرور المحفوظة (%1$d)</string>
+
+    <!-- Updates & About -->
+    <string name="settings_about_card">متصفح TabYou</string>
+    <string name="updates_installed_version">الإصدار المثبّت: v%1$s</string>
+    <string name="updates_check_button">التحقق من التحديثات</string>
+    <string name="settings_shortcut_ref_title">مرجع اختصارات لوحة المفاتيح</string>
+    <string name="settings_shortcut_ref_sub">مرجع سريع لاختصارات Ctrl على الأجهزة اللوحية والحواسيب</string>
 
     <!-- Quick Setup & Reset -->
     <string name="quick_setup_title">الإعداد السريع</string>
