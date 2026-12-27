@@ -527,4 +527,15 @@ class TabYouCoreTest {
         assertTrue(com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("خصوصية").any { it.categoryId == "PRIVACY" })
         assertTrue(com.mrala.tabyou.ui.settings.SettingsSearchIndex.filter("تحديث").any { it.categoryId == "UPDATES" })
     }
+
+    @Test
+    fun internalUrlDetectionMatchesTabYouSchemeOnly() {
+        assertTrue(UrlResolver.isInternalUrl("tabyou://start"))
+        assertTrue(UrlResolver.isInternalUrl("TABYOU://settings"))
+        assertTrue(UrlResolver.isInternalUrl("  tabyou://downloads "))
+        assertFalse(UrlResolver.isInternalUrl("https://tabyou.app"))
+        assertFalse(UrlResolver.isInternalUrl("https://example.com/?ref=tabyou://start"))
+        assertFalse(UrlResolver.isInternalUrl(null))
+        assertFalse(UrlResolver.isInternalUrl(""))
+    }
 }

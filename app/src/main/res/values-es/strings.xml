@@ -401,4 +401,8 @@
     <string name="userscript_css_label">CSS personalizado (opcional)</string>
     <string name="userscript_js_label">JS personalizado (opcional)</string>
     <string name="userscript_add_rule">Añadir regla</string>
+
+    <!-- Smart Omnibox & Tab Intelligence (v0.7.1) -->
+    <string name="omnibox_switch_to_tab">Ir</string>
+    <string name="switcher_close_dupes">Cerrar duplicadas (%1$d)</string>
 </resources>

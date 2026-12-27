@@ -251,9 +251,15 @@ private fun TabYouBrowserContent(
     var draggingFromPane by remember { mutableStateOf<Int?>(null) }
     var dragHoverPane by remember { mutableStateOf<Int?>(null) }
 
-    LaunchedEffect(focusedTab?.url) {
-        if (focusedTab != null) {
+    LaunchedEffect(focusedTab?.url, isAddressFocused) {
+        if (focusedTab != null && !isAddressFocused) {
             addressText = focusedTab.url
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (state.settings?.autoCollapseSidebar == true) {
+            state.isSidebarVisible = false
         }
     }
 
@@ -702,6 +708,7 @@ private fun TabYouBrowserContent(
                     isCompact = isCompact,
                     focusedTab = focusedTab,
                     addressText = addressText,
+                    addressPlaceholder = if (UrlResolver.isInternalUrl(focusedTab?.url)) focusedTab?.url.orEmpty() else "",
                     isSidebarVisible = state.isSidebarVisible,
                     showHomeButton = showHomeButton,
                     paneCount = state.paneCount,
@@ -713,12 +720,25 @@ private fun TabYouBrowserContent(
                     addressFocusRequester = addressFocusRequester,
                     onAddressChange = { addressText = it },
                     onSubmitAddress = {
-                        if (focusedTab != null) {
-                            state.navigateTab(focusedTab, addressText)
+                        val submitted = addressText.trim()
+                        if (submitted.isNotEmpty() && focusedTab != null) {
+                            state.navigateTab(focusedTab, submitted)
+                        } else if (focusedTab != null) {
+                            addressText = focusedTab.url
                         }
                         focusManager.clearFocus()
+                        if (isCompact || state.settings?.autoCollapseSidebar == true) {
+                            state.isSidebarVisible = false
+                        }
                     },
-                    onAddressFocusChanged = { isAddressFocused = it },
+                    onAddressFocusChanged = { focused ->
+                        isAddressFocused = focused
+                        if (focused && UrlResolver.isInternalUrl(focusedTab?.url)) {
+                            addressText = ""
+                        } else if (!focused && focusedTab != null) {
+                            addressText = focusedTab.url
+                        }
+                    },
                     onDropUrl = { dropped ->
                         val target = focusedTab
                         if (target != null) {
@@ -845,6 +865,19 @@ private fun TabYouBrowserContent(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(sug.title, color = c.textPrimary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(sug.subtitle, color = c.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (sug.switchTabId != null) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = androidx.compose.ui.res.stringResource(com.mrala.tabyou.R.string.omnibox_switch_to_tab),
+                                    color = c.accent,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(c.accent.copy(alpha = 0.14f))
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
                             }
                         }
                     }

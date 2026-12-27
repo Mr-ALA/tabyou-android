@@ -163,6 +163,7 @@ internal fun TopCommandBar(
     isCompact: Boolean = false,
     focusedTab: TabEntry?,
     addressText: String,
+    addressPlaceholder: String = "",
     isSidebarVisible: Boolean,
     showHomeButton: Boolean,
     paneCount: Int,
@@ -449,6 +450,21 @@ internal fun TopCommandBar(
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { onSubmitAddress() }),
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (addressText.isEmpty() && addressPlaceholder.isNotEmpty()) {
+                            Text(
+                                text = addressPlaceholder,
+                                color = c.textMuted,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(textDirection = TextDirection.Ltr)
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(addressFocusRequester)

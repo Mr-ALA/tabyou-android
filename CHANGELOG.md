@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.1] - 2026-12-28
+### Added / Fixed
+- **Non-Editable `tabyou://` Address-Bar Placeholder:** Added `UrlResolver.isInternalUrl()`. When focusing the address bar on any `tabyou://` page (`start`, `settings`, `bookmarks`, `history`, `downloads`), the URL clears automatically and renders as a muted non-editable placeholder inside `BasicTextField` `decorationBox`, restoring cleanly if unfocused without submitting.
+- **Sidebar Auto-Collapse Guard:** Collapsed sidebar now stays closed after launching with `autoCollapseSidebar` enabled and after submitting a URL in both compact and tablet/foldable modes (`TabYouScreen.kt`).
+- **Smart Omnibox & Duplicate Tab Cleanup:** Added a highlighted **Switch** pill badge for open-tab omnibox suggestions and a **Close Dupes (N)** button in `TabSwitcherDialog` backed by `TabYouState.duplicateTabIds()` / `closeDuplicateTabs()` (preserves pinned and focused tabs; localized across all 7 locales).
+- **Tests:** Added `internalUrlDetectionMatchesTabYouSchemeOnly()` in `TabYouCoreTest.kt`.
+
 ## [0.7.0] - 2026-12-22
 ### Added / Localized
 - **100% UI Localization:** Extracted and translated the final 2 English-only dialog files (`ExtensionDialogs.kt` & `PowerToolsDialogs.kt`) across all 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-rBR`), plus explicit `TextDirection.Ltr` on userscript host patterns.

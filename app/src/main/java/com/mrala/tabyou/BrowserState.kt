@@ -1732,6 +1732,31 @@ class TabYouState(
         addressFocusTrigger++
     }
 
+    fun duplicateTabIds(): List<String> {
+        val seen = mutableSetOf<String>()
+        val focusedId = focusedTab?.id
+        val dupes = mutableListOf<String>()
+        // Prioritize keeping the focused tab and pinned tabs when deduplicating
+        val ordered = tabs.sortedWith(
+            compareByDescending<TabEntry> { it.isPinned }
+                .thenByDescending { it.id == focusedId }
+        )
+        ordered.forEach { tab ->
+            if (tab.url == UrlResolver.DEFAULT_HOME_URL || tab.url.isBlank()) return@forEach
+            val key = tab.url.trim().trimEnd('/').lowercase()
+            if (!seen.add(key) && !tab.isPinned) {
+                dupes.add(tab.id)
+            }
+        }
+        return dupes
+    }
+
+    fun closeDuplicateTabs(): Int {
+        val ids = duplicateTabIds()
+        ids.forEach { closeTab(it) }
+        return ids.size
+    }
+
     private fun recordHistory(title: String, url: String) {
         if (url.isBlank() || url.startsWith("about:") || url.startsWith("tabyou://")) return
         val last = history.firstOrNull()

@@ -100,6 +100,14 @@ internal fun TabSwitcherDialog(
                         fontWeight = FontWeight.Bold
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val dupeCount = remember(state.tabs.size, state.focusedTab?.id) { state.duplicateTabIds().size }
+                        if (dupeCount > 0) {
+                            OutlinedButton(onClick = {
+                                state.closeDuplicateTabs()
+                            }) {
+                                Text(stringResource(R.string.switcher_close_dupes, dupeCount), fontSize = 11.sp)
+                            }
+                        }
                         if (state.closedTabUrls.isNotEmpty()) {
                             OutlinedButton(onClick = {
                                 state.reopenLastClosedTab()

@@ -401,4 +401,8 @@
     <string name="userscript_css_label">Özel CSS (isteğe bağlı)</string>
     <string name="userscript_js_label">Özel JS (isteğe bağlı)</string>
     <string name="userscript_add_rule">Kural Ekle</string>
+
+    <!-- Smart Omnibox & Tab Intelligence (v0.7.1) -->
+    <string name="omnibox_switch_to_tab">Geç</string>
+    <string name="switcher_close_dupes">Yinelenenler (%1$d)</string>
 </resources>
