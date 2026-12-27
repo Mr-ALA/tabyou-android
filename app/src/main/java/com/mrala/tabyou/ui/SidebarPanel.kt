@@ -13,6 +13,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -155,6 +156,7 @@ import com.mrala.tabyou.UrlResolver
 import com.mrala.tabyou.isHiddenByCollapsedParent
 import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.WebAppShortcutHelper
+import androidx.compose.ui.input.pointer.pointerInput
 import org.mozilla.geckoview.GeckoView
 
 
@@ -168,10 +170,9 @@ internal fun IconRailSidebar(
             .width(56.dp)
             .fillMaxHeight()
             .background(c.bgSidebar)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { state.isSidebarVisible = true }
+            .pointerInput(Unit) {
+                detectTapGestures { state.isSidebarVisible = true }
+            }
             .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)

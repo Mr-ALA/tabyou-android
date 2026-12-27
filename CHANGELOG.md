@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.2] - 2026-12-28
+### Fixed
+- **Sidebar Pop-Out After Submitting URL (Root Cause Fix):** Replaced `Modifier.clickable` on `IconRailSidebar` (`SidebarPanel.kt`) with `pointerInput { detectTapGestures { ... } }`. Previously, calling `focusManager.clearFocus()` on Enter moved keyboard focus to the first focusable node (`IconRailSidebar`), causing the `Enter` key-up event to expand the collapsed sidebar. Real finger/mouse taps on empty rail space still expand it normally.
+
 ## [0.7.1] - 2026-12-28
 ### Added / Fixed
 - **Non-Editable `tabyou://` Address-Bar Placeholder:** Added `UrlResolver.isInternalUrl()`. When focusing the address bar on any `tabyou://` page (`start`, `settings`, `bookmarks`, `history`, `downloads`), the URL clears automatically and renders as a muted non-editable placeholder inside `BasicTextField` `decorationBox`, restoring cleanly if unfocused without submitting.
