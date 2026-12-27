@@ -468,6 +468,16 @@ internal fun TopCommandBar(
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(addressFocusRequester)
+                    .onPreviewKeyEvent { ev ->
+                        if (ev.key == Key.Enter || ev.key == Key.NumPadEnter) {
+                            if (ev.type == KeyEventType.KeyDown) {
+                                onSubmitAddress()
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    }
                     .onFocusChanged { onAddressFocusChanged(it.isFocused) }
             )
             if (siteZoomPercent != 100) {

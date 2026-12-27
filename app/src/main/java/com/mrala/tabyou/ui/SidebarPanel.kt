@@ -126,6 +126,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -156,6 +157,7 @@ import com.mrala.tabyou.UrlResolver
 import com.mrala.tabyou.isHiddenByCollapsedParent
 import com.mrala.tabyou.VaultSyncManager
 import com.mrala.tabyou.WebAppShortcutHelper
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.pointerInput
 import org.mozilla.geckoview.GeckoView
 
@@ -183,6 +185,7 @@ internal fun IconRailSidebar(
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(c.bgSurface)
+                .focusProperties { canFocus = false }
         ) {
             Icon(Icons.Default.Add, contentDescription = stringResource(R.string.sidebar_new_tab), tint = c.accent, modifier = Modifier.size(18.dp))
         }

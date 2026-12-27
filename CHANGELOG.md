@@ -2,6 +2,10 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.3] - 2026-12-28
+### Fixed
+- **Ghost New Tab After Pressing Enter (Root Cause Fix):** Intercepted and consumed both `KeyDown` and `KeyUp` of `Key.Enter` / `Key.NumPadEnter` on the omnibox `BasicTextField` (`TopCommandBar.kt`), and marked the collapsed `IconRailSidebar` `+` button non-focusable (`SidebarPanel.kt`). Previously, `Enter` `KeyUp` leaked onto the `+` button right after `focusManager.clearFocus()` and opened an unwanted blank tab.
+
 ## [0.7.2] - 2026-12-28
 ### Fixed
 - **Sidebar Pop-Out After Submitting URL (Root Cause Fix):** Replaced `Modifier.clickable` on `IconRailSidebar` (`SidebarPanel.kt`) with `pointerInput { detectTapGestures { ... } }`. Previously, calling `focusManager.clearFocus()` on Enter moved keyboard focus to the first focusable node (`IconRailSidebar`), causing the `Enter` key-up event to expand the collapsed sidebar. Real finger/mouse taps on empty rail space still expand it normally.
