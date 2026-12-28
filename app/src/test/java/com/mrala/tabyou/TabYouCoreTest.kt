@@ -548,4 +548,19 @@ class TabYouCoreTest {
         assertEquals("2m", PrivacyStatsFormatter.formatTimeSaved(2400))
         assertEquals("1h", PrivacyStatsFormatter.formatTimeSaved(72000))
     }
+
+    @Test
+    fun readerToolsCyclesRateSpacingAndWidth() {
+        assertEquals(1.0f, ReaderTools.nextReadAloudRate(0.8f), 0.001f)
+        assertEquals(1.25f, ReaderTools.nextReadAloudRate(1.0f), 0.001f)
+        assertEquals(1.5f, ReaderTools.nextReadAloudRate(1.25f), 0.001f)
+        assertEquals(2.0f, ReaderTools.nextReadAloudRate(1.5f), 0.001f)
+        assertEquals(0.8f, ReaderTools.nextReadAloudRate(2.0f), 0.001f)
+        assertEquals(1.65f, ReaderTools.nextLineHeight(1.4f), 0.001f)
+        assertEquals(2.0f, ReaderTools.nextLineHeight(1.65f), 0.001f)
+        assertEquals(1.4f, ReaderTools.nextLineHeight(2.0f), 0.001f)
+        assertEquals(68, ReaderTools.nextColumnWidth(54))
+        assertEquals(84, ReaderTools.nextColumnWidth(68))
+        assertEquals(54, ReaderTools.nextColumnWidth(84))
+    }
 }

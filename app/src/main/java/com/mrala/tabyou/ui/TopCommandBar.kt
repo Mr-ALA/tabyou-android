@@ -811,6 +811,7 @@ internal fun TopCommandBar(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(stringResource(R.string.menu_reader_style), color = c.textSecondary, fontSize = 11.sp)
                             TextButton(onClick = { onApplyReaderStyle("dark", 18) }) { Text(stringResource(R.string.menu_reader_dark), fontSize = 11.sp) }
+                            TextButton(onClick = { onApplyReaderStyle("oled", 18) }) { Text(stringResource(R.string.reader_theme_oled), fontSize = 11.sp) }
                             TextButton(onClick = { onApplyReaderStyle("sepia", 18) }) { Text(stringResource(R.string.menu_reader_sepia), fontSize = 11.sp) }
                             TextButton(onClick = { onApplyReaderStyle("light", 18) }) { Text(stringResource(R.string.menu_reader_light), fontSize = 11.sp) }
                         }

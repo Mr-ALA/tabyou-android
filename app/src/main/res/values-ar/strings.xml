@@ -428,4 +428,13 @@
     <string name="privacy_stats_links">روابط منظّفة</string>
     <string name="privacy_stats_time">الوقت الموفّر</string>
     <string name="privacy_stats_reset">تصفير الإحصائيات</string>
+    <!-- Reader Mode 2.0 & Read-Aloud (v0.7.6) -->
+    <string name="reader_theme_oled">OLED</string>
+    <string name="reader_font_sans">بدون تذييل</string>
+    <string name="reader_font_serif">بتذييل</string>
+    <string name="reader_font_mono">أحادي</string>
+    <string name="reader_read_aloud">قراءة صوتية</string>
+    <string name="reader_stop_aloud">إيقاف</string>
+    <string name="reader_line_height">التباعد %1$.2f</string>
+    <string name="reader_width">العرض %1$dch</string>
 </resources>

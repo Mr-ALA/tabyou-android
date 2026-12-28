@@ -424,4 +424,13 @@
     <string name="privacy_stats_links">Temizlenen Bağlantı</string>
     <string name="privacy_stats_time">Kazanılan Süre</string>
     <string name="privacy_stats_reset">Sıfırla</string>
+    <!-- Reader Mode 2.0 & Read-Aloud (v0.7.6) -->
+    <string name="reader_theme_oled">OLED</string>
+    <string name="reader_font_sans">Sans</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_mono">Mono</string>
+    <string name="reader_read_aloud">Sesli Oku</string>
+    <string name="reader_stop_aloud">Durdur</string>
+    <string name="reader_line_height">SA %1$.2f</string>
+    <string name="reader_width">G %1$dch</string>
 </resources>

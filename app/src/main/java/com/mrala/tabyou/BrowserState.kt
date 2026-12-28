@@ -1593,31 +1593,72 @@ class TabYouState(
         }
     }
 
+    var isReaderBarOpen by mutableStateOf(false)
+    var readAloudRate by mutableFloatStateOf(1.0f)
+
     fun toggleReaderCurrentTab() {
         val tab = focusedTab ?: return
         extensionManager?.toggleReaderForTab(tab.id)
+        isReaderBarOpen = true
+        applyCurrentReaderPreferences()
     }
 
-    fun applyReaderStyle(theme: String, fontSizePx: Int) {
+    fun applyCurrentReaderPreferences() {
+        val s = settings ?: return
+        applyReaderStyle(
+            theme = s.readerTheme,
+            fontSizePx = s.readerFontSizePx,
+            fontFamily = s.readerFontFamily,
+            lineHeight = s.readerLineHeight,
+            maxWidthCh = s.readerMaxWidthCh
+        )
+    }
+
+    fun applyReaderStyle(
+        theme: String,
+        fontSizePx: Int,
+        fontFamily: String = settings?.readerFontFamily ?: "sans-serif",
+        lineHeight: Float = settings?.readerLineHeight ?: 1.65f,
+        maxWidthCh: Int = settings?.readerMaxWidthCh ?: 68
+    ) {
         val tab = focusedTab ?: return
+        settings?.let {
+            it.readerTheme = theme
+            it.readerFontFamily = fontFamily
+            it.readerFontSizePx = fontSizePx.coerceIn(13, 30)
+            it.readerLineHeight = lineHeight.coerceIn(1.2f, 2.4f)
+            it.readerMaxWidthCh = maxWidthCh.coerceIn(45, 95)
+            it.saveReaderPreferences()
+        }
         val (bg, fg) = when (theme) {
+            "oled" -> "#000000" to "#E5E7EB"
             "sepia" -> "#F4ECD8" to "#433422"
             "light" -> "#FFFFFF" to "#111827"
             else -> "#12151E" to "#E2E8F0"
         }
+        val safeFont = when (fontFamily.lowercase()) {
+            "serif" -> "Georgia, serif"
+            "mono", "monospace" -> "monospace"
+            else -> "system-ui, -apple-system, sans-serif"
+        }
+        val size = fontSizePx.coerceIn(13, 30)
+        val lh = lineHeight.coerceIn(1.2f, 2.4f)
+        val width = maxWidthCh.coerceIn(45, 95)
         val css = """
             body {
                 background: $bg !important;
                 color: $fg !important;
-                font-size: ${fontSizePx}px !important;
-                line-height: 1.7 !important;
-                max-width: 760px !important;
+                font-family: $safeFont !important;
+                font-size: ${size}px !important;
+                line-height: $lh !important;
+                max-width: ${width}ch !important;
                 margin: 24px auto !important;
                 padding: 0 20px !important;
             }
             a { color: #4C8DFF !important; }
         """.trimIndent()
-        extensionManager?.injectUserCodeForTab(tab.id, css, "")
+        val js = ReaderTools.buildReaderStyleJs(fontFamily, size, lh, width)
+        extensionManager?.injectUserCodeForTab(tab.id, css, js)
     }
 
     val screenshotCapturers = mutableMapOf<String, ((android.graphics.Bitmap?) -> Unit) -> Unit>()

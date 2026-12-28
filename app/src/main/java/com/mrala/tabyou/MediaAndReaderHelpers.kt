@@ -28,6 +28,26 @@ object ReaderTools {
         return ((words + wpm - 1) / wpm).coerceAtLeast(1)
     }
 
+    fun nextReadAloudRate(current: Float): Float = when {
+        current < 1.0f -> 1.0f
+        current < 1.25f -> 1.25f
+        current < 1.5f -> 1.5f
+        current < 2.0f -> 2.0f
+        else -> 0.8f
+    }
+
+    fun nextLineHeight(current: Float): Float = when {
+        current < 1.55f -> 1.65f
+        current < 1.85f -> 2.0f
+        else -> 1.4f
+    }
+
+    fun nextColumnWidth(current: Int): Int = when {
+        current < 60 -> 68
+        current < 78 -> 84
+        else -> 54
+    }
+
     fun buildReaderStyleJs(
         fontFamily: String = "sans-serif",
         fontSizePx: Int = 18,

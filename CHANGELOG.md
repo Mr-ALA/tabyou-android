@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.6] - 2026-12-28
+### Added
+- **Reader Mode 2.0 (`BrowserSettings.kt`, `BrowserState.kt`, `MediaAndReaderHelpers.kt`, `TopCommandBar.kt`):** Added persistent reader preferences for **True Black OLED** theme (`#000000`), font family (`Sans` / `Serif` / `Mono`), text size (`13–30px`), line height (`1.4` / `1.65` / `2.0`), and column width (`54` / `68` / `84ch`), applied via CSS + `ReaderTools.buildReaderStyleJs(...)`.
+- **Compact Read-Aloud & Reader Mini-Bar (`TabYouScreen.kt`):** Added a scrollable mini-bar that opens with Reader Mode, housing **Read Aloud / Stop** (`ReadAloudHelper` with proper `DisposableEffect` cleanup), playback speed cycling (`0.8x–2.0x`), theme pills, font pills, `A−`/`A+`, line height, column width, and close button.
+- **Localization & Tests:** Added 8 new strings across all 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-rBR`) + `readerToolsCyclesRateSpacingAndWidth()` unit test in `TabYouCoreTest.kt`.
+
 ## [0.7.5] - 2026-12-28
 ### Added
 - **Per-Site Shields Card (`TopCommandBar.kt`, `BrowserSettings.kt`, `BrowserState.kt`):** Upgraded the Shield popup into a clean per-site privacy card with domain header (`TextDirection.Ltr`), **HTTPS / Not Secure** badge, blocked tracker counter, persistent per-domain **Shields UP/DOWN** toggle, **JavaScript** toggle, and per-domain **Cookie Banners** auto-hide override.

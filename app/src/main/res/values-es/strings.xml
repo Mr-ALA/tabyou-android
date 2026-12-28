@@ -424,4 +424,13 @@
     <string name="privacy_stats_links">Enlaces limpios</string>
     <string name="privacy_stats_time">Tiempo ahorrado</string>
     <string name="privacy_stats_reset">Restablecer</string>
+    <!-- Reader Mode 2.0 & Read-Aloud (v0.7.6) -->
+    <string name="reader_theme_oled">OLED</string>
+    <string name="reader_font_sans">Sans</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_mono">Mono</string>
+    <string name="reader_read_aloud">Leer en voz alta</string>
+    <string name="reader_stop_aloud">Detener</string>
+    <string name="reader_line_height">IL %1$.2f</string>
+    <string name="reader_width">A %1$dch</string>
 </resources>

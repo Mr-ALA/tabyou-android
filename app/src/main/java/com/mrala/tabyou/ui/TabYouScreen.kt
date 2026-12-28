@@ -1,5 +1,7 @@
 package com.mrala.tabyou.ui
 
+import androidx.compose.ui.res.stringResource
+import com.mrala.tabyou.R
 import android.annotation.SuppressLint
 import android.view.MotionEvent
 import androidx.activity.compose.BackHandler
@@ -211,6 +213,10 @@ private fun TabYouBrowserContent(
     val c = LocalTabYouColors.current
     val mediaCtx = androidx.compose.ui.platform.LocalContext.current
     val mediaNotifier = remember(mediaCtx) { com.mrala.tabyou.MediaNotificationHelper(mediaCtx.applicationContext) }
+    val readAloudHelper = remember(mediaCtx) { com.mrala.tabyou.ReadAloudHelper(mediaCtx.applicationContext) }
+    androidx.compose.runtime.DisposableEffect(readAloudHelper) {
+        onDispose { readAloudHelper.shutdown() }
+    }
     val playingMediaTab = state.tabs.firstOrNull { it.isAudioPlaying }
     LaunchedEffect(playingMediaTab?.id, playingMediaTab?.title, playingMediaTab?.url) {
         if (playingMediaTab != null) {
@@ -1109,6 +1115,127 @@ private fun TabYouBrowserContent(
 
                     p0 != null -> {
                         PaneHost(p0, 0, Modifier.fillMaxSize(), splitMode = false)
+                    }
+                }
+            }
+
+            AnimatedVisibility(visible = state.isReaderBarOpen && !state.isFocusMode) {
+                val rs = state.settings
+                Surface(
+                    color = c.bgSidebar,
+                    shape = RoundedCornerShape(12.dp),
+                    shadowElevation = 4.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                        .border(1.dp, c.divider, RoundedCornerShape(12.dp))
+                ) {
+                    androidx.compose.foundation.lazy.LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        item {
+                            TextButton(onClick = {
+                                if (readAloudHelper.isSpeaking) {
+                                    readAloudHelper.stop()
+                                } else {
+                                    val t = focusedTab
+                                    val textToRead = if (t != null) "${t.title}. ${t.url}" else ""
+                                    readAloudHelper.speak(textToRead, state.readAloudRate)
+                                }
+                            }) {
+                                Text(
+                                    text = stringResource(if (readAloudHelper.isSpeaking) R.string.reader_stop_aloud else R.string.reader_read_aloud),
+                                    color = if (readAloudHelper.isSpeaking) Color(0xFFF87171) else c.accent,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                        item {
+                            TextButton(onClick = {
+                                state.readAloudRate = com.mrala.tabyou.ReaderTools.nextReadAloudRate(state.readAloudRate)
+                            }) {
+                                Text("${state.readAloudRate}x", fontSize = 11.sp, color = c.textSecondary)
+                            }
+                        }
+                        item {
+                            listOf(
+                                "dark" to R.string.menu_reader_dark,
+                                "oled" to R.string.reader_theme_oled,
+                                "sepia" to R.string.menu_reader_sepia,
+                                "light" to R.string.menu_reader_light
+                            ).forEach { (id, labelRes) ->
+                                val sel = (rs?.readerTheme ?: "dark") == id
+                                TextButton(onClick = {
+                                    state.applyReaderStyle(id, rs?.readerFontSizePx ?: 18)
+                                }) {
+                                    Text(
+                                        stringResource(labelRes),
+                                        fontSize = 11.sp,
+                                        color = if (sel) c.accent else c.textSecondary,
+                                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                        }
+                        item {
+                            listOf(
+                                "sans-serif" to R.string.reader_font_sans,
+                                "serif" to R.string.reader_font_serif,
+                                "mono" to R.string.reader_font_mono
+                            ).forEach { (fam, labelRes) ->
+                                val sel = (rs?.readerFontFamily ?: "sans-serif") == fam
+                                TextButton(onClick = {
+                                    state.applyReaderStyle(rs?.readerTheme ?: "dark", rs?.readerFontSizePx ?: 18, fontFamily = fam)
+                                }) {
+                                    Text(
+                                        stringResource(labelRes),
+                                        fontSize = 11.sp,
+                                        color = if (sel) c.accent else c.textSecondary,
+                                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                        }
+                        item {
+                            TextButton(onClick = {
+                                val nextSize = ((rs?.readerFontSizePx ?: 18) - 2).coerceAtLeast(13)
+                                state.applyReaderStyle(rs?.readerTheme ?: "dark", nextSize)
+                            }) { Text("A−", fontSize = 11.sp, color = c.textPrimary) }
+                        }
+                        item {
+                            TextButton(onClick = {
+                                val nextSize = ((rs?.readerFontSizePx ?: 18) + 2).coerceAtMost(30)
+                                state.applyReaderStyle(rs?.readerTheme ?: "dark", nextSize)
+                            }) { Text("A+", fontSize = 11.sp, color = c.textPrimary) }
+                        }
+                        item {
+                            TextButton(onClick = {
+                                val nextLh = com.mrala.tabyou.ReaderTools.nextLineHeight(rs?.readerLineHeight ?: 1.65f)
+                                state.applyReaderStyle(rs?.readerTheme ?: "dark", rs?.readerFontSizePx ?: 18, lineHeight = nextLh)
+                            }) { Text(stringResource(R.string.reader_line_height, rs?.readerLineHeight ?: 1.65f), fontSize = 11.sp, color = c.textSecondary) }
+                        }
+                        item {
+                            TextButton(onClick = {
+                                val nextW = com.mrala.tabyou.ReaderTools.nextColumnWidth(rs?.readerMaxWidthCh ?: 68)
+                                state.applyReaderStyle(rs?.readerTheme ?: "dark", rs?.readerFontSizePx ?: 18, maxWidthCh = nextW)
+                            }) { Text(stringResource(R.string.reader_width, rs?.readerMaxWidthCh ?: 68), fontSize = 11.sp, color = c.textSecondary) }
+                        }
+                        item {
+                            IconButton(
+                                onClick = {
+                                    readAloudHelper.stop()
+                                    state.isReaderBarOpen = false
+                                },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close), tint = c.textMuted, modifier = Modifier.size(16.dp))
+                            }
+                        }
                     }
                 }
             }
