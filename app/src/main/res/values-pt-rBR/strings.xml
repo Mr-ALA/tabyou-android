@@ -433,4 +433,9 @@
     <string name="reader_stop_aloud">Parar</string>
     <string name="reader_line_height">EL %1$.2f</string>
     <string name="reader_width">L %1$dch</string>
+    <!-- Downloads 2.0 (v0.7.7) -->
+    <string name="downloads_delete_title">Excluir download?</string>
+    <string name="downloads_delete_message">Remover %1$s e excluir o arquivo deste dispositivo?</string>
+    <string name="settings_ask_save_title">Perguntar onde salvar</string>
+    <string name="settings_ask_save_sub">Lembrar a preferência de escolher pasta antes de baixar.</string>
 </resources>

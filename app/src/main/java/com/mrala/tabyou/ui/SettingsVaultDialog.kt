@@ -1226,6 +1226,15 @@ fun TabYouSettingsPage(
                                         }
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                ToggleRow(
+                                    title = stringResource(R.string.settings_ask_save_title),
+                                    subtitle = stringResource(R.string.settings_ask_save_sub),
+                                    checked = settings.askWhereToSaveDownloads
+                                ) {
+                                    settings.askWhereToSaveDownloads = it
+                                    settings.saveAndApply(state.runtime)
+                                }
                             }
                         }
                     }

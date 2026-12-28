@@ -563,4 +563,16 @@ class TabYouCoreTest {
         assertEquals(84, ReaderTools.nextColumnWidth(68))
         assertEquals(54, ReaderTools.nextColumnWidth(84))
     }
+
+    @Test
+    fun downloadManagerClassifiesFileKinds() {
+        assertEquals(DownloadManagerHelper.DownloadFileKind.IMAGE, DownloadManagerHelper.classifyFile("photo.webp", ""))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.VIDEO, DownloadManagerHelper.classifyFile("clip", "video/mp4"))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.AUDIO, DownloadManagerHelper.classifyFile("song.m4a", ""))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.PDF, DownloadManagerHelper.classifyFile("invoice.pdf", ""))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.APK, DownloadManagerHelper.classifyFile("TabYou.apk", ""))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.ARCHIVE, DownloadManagerHelper.classifyFile("backup.zip", ""))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.DOCUMENT, DownloadManagerHelper.classifyFile("notes.md", ""))
+        assertEquals(DownloadManagerHelper.DownloadFileKind.FILE, DownloadManagerHelper.classifyFile("blob.bin", "application/octet-stream"))
+    }
 }

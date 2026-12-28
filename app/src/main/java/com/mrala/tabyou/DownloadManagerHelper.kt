@@ -283,7 +283,23 @@ class DownloadManagerHelper(
         persistDownloads()
     }
 
+    enum class DownloadFileKind { IMAGE, VIDEO, AUDIO, PDF, ARCHIVE, APK, DOCUMENT, FILE }
+
     companion object {
+        fun classifyFile(fileName: String, mimeType: String = ""): DownloadFileKind {
+            val mime = mimeType.trim().lowercase()
+            val ext = fileName.trim().lowercase().substringAfterLast('.', "")
+            return when {
+                mime.startsWith("image/") || ext in setOf("png", "jpg", "jpeg", "gif", "webp", "svg", "avif") -> DownloadFileKind.IMAGE
+                mime.startsWith("video/") || ext in setOf("mp4", "mkv", "webm", "mov", "avi") -> DownloadFileKind.VIDEO
+                mime.startsWith("audio/") || ext in setOf("mp3", "m4a", "wav", "flac", "ogg", "opus") -> DownloadFileKind.AUDIO
+                mime == "application/pdf" || ext == "pdf" -> DownloadFileKind.PDF
+                mime == "application/vnd.android.package-archive" || ext == "apk" -> DownloadFileKind.APK
+                ext in setOf("zip", "rar", "7z", "tar", "gz", "xz") || mime.contains("zip") || mime.contains("compressed") -> DownloadFileKind.ARCHIVE
+                ext in setOf("doc", "docx", "txt", "md", "csv", "xls", "xlsx", "ppt", "pptx", "json", "xml", "html") || mime.startsWith("text/") -> DownloadFileKind.DOCUMENT
+                else -> DownloadFileKind.FILE
+            }
+        }
         const val DOWNLOAD_CHANNEL_ID = "tabyou_downloads"
 
         /** Computes the isolated app-private download subfolder path for [profileId]. */

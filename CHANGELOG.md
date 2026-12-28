@@ -2,6 +2,13 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.7] - 2026-12-28
+### Added / Fixed
+- **Downloads 2.0 (`DownloadManagerHelper.kt`, `NativeManagersPages.kt`):** Added `DownloadFileKind` MIME/extension classification (`IMAGE`, `VIDEO`, `AUDIO`, `PDF`, `ARCHIVE`, `APK`, `DOCUMENT`, `FILE`) with color-coded icon badges on every download row.
+- **Delete Confirmation:** Deleting a download from `tabyou://downloads` now opens a confirmation `AlertDialog` instead of removing the file on a single tap; localized the final hardcoded `"Delete"` contentDescription.
+- **Ask Where to Save (`BrowserSettings.kt`, `SettingsVaultDialog.kt`):** Added a persistent **Ask where to save** toggle in **Settings → Performance & Downloads**.
+- **Localization & Tests:** Added 4 new strings across all 7 locales + `downloadManagerClassifiesFileKinds()` unit test in `TabYouCoreTest.kt`.
+
 ## [0.7.6] - 2026-12-28
 ### Added
 - **Reader Mode 2.0 (`BrowserSettings.kt`, `BrowserState.kt`, `MediaAndReaderHelpers.kt`, `TopCommandBar.kt`):** Added persistent reader preferences for **True Black OLED** theme (`#000000`), font family (`Sans` / `Serif` / `Mono`), text size (`13–30px`), line height (`1.4` / `1.65` / `2.0`), and column width (`54` / `68` / `84ch`), applied via CSS + `ReaderTools.buildReaderStyleJs(...)`.

@@ -433,4 +433,9 @@
     <string name="reader_stop_aloud">Arrêter</string>
     <string name="reader_line_height">IL %1$.2f</string>
     <string name="reader_width">L %1$dch</string>
+    <!-- Downloads 2.0 (v0.7.7) -->
+    <string name="downloads_delete_title">Supprimer le téléchargement ?</string>
+    <string name="downloads_delete_message">Retirer %1$s et supprimer le fichier de cet appareil ?</string>
+    <string name="settings_ask_save_title">Demander où enregistrer</string>
+    <string name="settings_ask_save_sub">Mémoriser le choix d\'un dossier avant le téléchargement.</string>
 </resources>

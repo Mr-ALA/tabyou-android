@@ -20,12 +20,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -334,7 +342,34 @@ internal fun DownloadsManagerPage(
     val c = LocalTabYouColors.current
     val dm = state.downloadManager
     var filter by remember { mutableStateOf("All") }
+    var pendingDeleteDownload by remember { mutableStateOf<com.mrala.tabyou.DownloadEntry?>(null) }
     val all = dm?.downloads.orEmpty()
+
+    pendingDeleteDownload?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteDownload = null },
+            containerColor = c.bgSidebar,
+            title = { Text(stringResource(R.string.downloads_delete_title), color = c.textPrimary) },
+            text = {
+                Text(
+                    stringResource(R.string.downloads_delete_message, target.fileName),
+                    color = c.textSecondary,
+                    style = TextStyle(textDirection = TextDirection.Ltr)
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    dm?.deleteDownload(target, deleteFile = true)
+                    pendingDeleteDownload = null
+                }) { Text(stringResource(R.string.action_delete), color = Color(0xFFF87171)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteDownload = null }) {
+                    Text(stringResource(R.string.action_cancel), color = c.textSecondary)
+                }
+            }
+        )
+    }
     val filtered = when (filter) {
         "Active" -> all.filter { it.status.startsWith("Downloading") }
         "Completed" -> all.filter { it.status == "Completed" }
@@ -405,6 +440,17 @@ internal fun DownloadsManagerPage(
                     val isCompleted = dl.status == "Completed"
                     val isFailed = dl.status.startsWith("Failed")
                     val sizeLabel = DownloadManagerHelper.formatSize(dl.bytesWritten)
+                    val fileKind = DownloadManagerHelper.classifyFile(dl.fileName, dl.mimeType)
+                    val (kindIcon, kindTint) = when (fileKind) {
+                        DownloadManagerHelper.DownloadFileKind.IMAGE -> Icons.Default.Image to Color(0xFF38BDF8)
+                        DownloadManagerHelper.DownloadFileKind.VIDEO -> Icons.Default.VideoFile to Color(0xFFA78BFA)
+                        DownloadManagerHelper.DownloadFileKind.AUDIO -> Icons.Default.AudioFile to Color(0xFF34D399)
+                        DownloadManagerHelper.DownloadFileKind.PDF -> Icons.Default.PictureAsPdf to Color(0xFFF87171)
+                        DownloadManagerHelper.DownloadFileKind.ARCHIVE -> Icons.Default.FolderZip to Color(0xFFFBBF24)
+                        DownloadManagerHelper.DownloadFileKind.APK -> Icons.Default.Android to Color(0xFF4ADE80)
+                        DownloadManagerHelper.DownloadFileKind.DOCUMENT -> Icons.Default.Description to c.accent
+                        DownloadManagerHelper.DownloadFileKind.FILE -> Icons.Default.InsertDriveFile to c.textSecondary
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -414,6 +460,16 @@ internal fun DownloadsManagerPage(
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(kindTint.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(kindIcon, contentDescription = null, tint = kindTint, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(dl.fileName, color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr))
                                 Text(
@@ -438,8 +494,8 @@ internal fun DownloadsManagerPage(
                                     Text(stringResource(R.string.mgr_retry), color = c.accent, fontSize = 12.sp)
                                 }
                             }
-                            IconButton(onClick = { dm?.deleteDownload(dl, deleteFile = true) }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "Delete", tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
+                            IconButton(onClick = { pendingDeleteDownload = dl }, modifier = Modifier.size(28.dp)) {
+                                Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.action_delete), tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
                             }
                         }
                         if (dl.status.startsWith("Downloading")) {

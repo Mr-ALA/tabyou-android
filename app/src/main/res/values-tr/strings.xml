@@ -433,4 +433,9 @@
     <string name="reader_stop_aloud">Durdur</string>
     <string name="reader_line_height">SA %1$.2f</string>
     <string name="reader_width">G %1$dch</string>
+    <!-- Downloads 2.0 (v0.7.7) -->
+    <string name="downloads_delete_title">İndirme silinsin mi?</string>
+    <string name="downloads_delete_message">%1$s kaldırılsın ve dosya bu cihazdan silinsin mi?</string>
+    <string name="settings_ask_save_title">Nereye kaydedileceğini sor</string>
+    <string name="settings_ask_save_sub">İndirmeden önce klasör seçme tercihini hatırla.</string>
 </resources>

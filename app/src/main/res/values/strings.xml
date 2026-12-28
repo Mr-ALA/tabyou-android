@@ -434,4 +434,9 @@
     <string name="reader_stop_aloud">Stop</string>
     <string name="reader_line_height">LH %1$.2f</string>
     <string name="reader_width">W %1$dch</string>
+    <!-- Downloads 2.0 (v0.7.7) -->
+    <string name="downloads_delete_title">Delete download?</string>
+    <string name="downloads_delete_message">Remove %1$s and delete the file from this device?</string>
+    <string name="settings_ask_save_title">Ask where to save</string>
+    <string name="settings_ask_save_sub">Remember preference to pick a folder before downloading.</string>
 </resources>

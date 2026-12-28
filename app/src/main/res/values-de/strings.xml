@@ -433,4 +433,9 @@
     <string name="reader_stop_aloud">Stopp</string>
     <string name="reader_line_height">ZA %1$.2f</string>
     <string name="reader_width">B %1$dch</string>
+    <!-- Downloads 2.0 (v0.7.7) -->
+    <string name="downloads_delete_title">Download löschen?</string>
+    <string name="downloads_delete_message">%1$s entfernen und die Datei von diesem Gerät löschen?</string>
+    <string name="settings_ask_save_title">Speicherort erfragen</string>
+    <string name="settings_ask_save_sub">Einstellung zum Auswählen eines Ordners vor dem Download merken.</string>
 </resources>

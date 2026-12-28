@@ -437,4 +437,9 @@
     <string name="reader_stop_aloud">إيقاف</string>
     <string name="reader_line_height">التباعد %1$.2f</string>
     <string name="reader_width">العرض %1$dch</string>
+    <!-- Downloads 2.0 (v0.7.7) -->
+    <string name="downloads_delete_title">حذف التنزيل؟</string>
+    <string name="downloads_delete_message">إزالة %1$s وحذف الملف من هذا الجهاز؟</string>
+    <string name="settings_ask_save_title">السؤال عن مكان الحفظ</string>
+    <string name="settings_ask_save_sub">تذكر تفضيل اختيار المجلد قبل بدء التنزيل.</string>
 </resources>
