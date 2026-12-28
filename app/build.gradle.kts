@@ -12,8 +12,8 @@ android {
         applicationId = "com.mrala.tabyou"
         minSdk = 31
         targetSdk = 35
-        versionCode = 91
-        versionName = "0.7.7"
+        versionCode = 92
+        versionName = "0.7.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {

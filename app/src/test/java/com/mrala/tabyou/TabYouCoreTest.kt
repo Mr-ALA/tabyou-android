@@ -575,4 +575,15 @@ class TabYouCoreTest {
         assertEquals(DownloadManagerHelper.DownloadFileKind.DOCUMENT, DownloadManagerHelper.classifyFile("notes.md", ""))
         assertEquals(DownloadManagerHelper.DownloadFileKind.FILE, DownloadManagerHelper.classifyFile("blob.bin", "application/octet-stream"))
     }
+
+    @Test
+    fun amoledTrueBlackOverridesDarkSurfacesOnly() {
+        val dark = com.mrala.tabyou.ui.paletteToColors(ThemePalette.MIDNIGHT_COBALT, isDark = true)
+        val amoled = com.mrala.tabyou.ui.applyAmoledTrueBlack(dark)
+        assertEquals(0xFF000000L, amoled.bgFrame.value.toLong().ushr(32))
+        assertEquals(dark.accent, amoled.accent)
+
+        val light = com.mrala.tabyou.ui.paletteToColors(ThemePalette.DAYLIGHT_PAPER, isDark = false)
+        assertEquals(light, com.mrala.tabyou.ui.applyAmoledTrueBlack(light))
+    }
 }

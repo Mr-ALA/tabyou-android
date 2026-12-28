@@ -18,6 +18,33 @@ data class TabYouColors(
     val isLight: Boolean
 )
 
+fun applyAmoledTrueBlack(colors: TabYouColors): TabYouColors {
+    if (colors.isLight) return colors
+    return colors.copy(
+        bgFrame = Color(0xFF000000),
+        bgSidebar = Color(0xFF050507),
+        bgSurface = Color(0xFF0D0D10),
+        bgSurfaceHover = Color(0xFF17171C),
+        divider = Color(0xFF1E1E24)
+    )
+}
+
+fun dynamicSchemeToTabYouColors(
+    scheme: androidx.compose.material3.ColorScheme,
+    isDark: Boolean
+): TabYouColors = TabYouColors(
+    bgFrame = scheme.background,
+    bgSidebar = scheme.surfaceContainerLow,
+    bgSurface = scheme.surfaceContainer,
+    bgSurfaceHover = scheme.surfaceContainerHigh,
+    accent = scheme.primary,
+    divider = scheme.outlineVariant,
+    textPrimary = scheme.onBackground,
+    textSecondary = scheme.onSurfaceVariant,
+    textMuted = scheme.outline,
+    isLight = !isDark
+)
+
 fun paletteToColors(palette: ThemePalette, isDark: Boolean = true): TabYouColors {
     if (!isDark) {
         return when (palette) {

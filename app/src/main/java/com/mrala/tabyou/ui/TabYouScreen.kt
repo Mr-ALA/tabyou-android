@@ -175,7 +175,22 @@ fun TabYouBrowserScreen(
         AppThemeMode.LIGHT -> false
         AppThemeMode.SYSTEM -> systemDark
     }
-    val colors = remember(palette, isDark) { paletteToColors(palette, isDark) }
+    val useDynamic = state.settings?.dynamicColorEnabled == true && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val useAmoled = isDark && state.settings?.amoledTrueBlack == true
+    val themeCtx = androidx.compose.ui.platform.LocalContext.current
+    val colors = remember(palette, isDark, useDynamic, useAmoled) {
+        val base = if (useDynamic) {
+            val scheme = if (isDark) {
+                androidx.compose.material3.dynamicDarkColorScheme(themeCtx)
+            } else {
+                androidx.compose.material3.dynamicLightColorScheme(themeCtx)
+            }
+            dynamicSchemeToTabYouColors(scheme, isDark)
+        } else {
+            paletteToColors(palette, isDark)
+        }
+        if (useAmoled) applyAmoledTrueBlack(base) else base
+    }
 
     CompositionLocalProvider(LocalTabYouColors provides colors) {
         TabYouBrowserContent(

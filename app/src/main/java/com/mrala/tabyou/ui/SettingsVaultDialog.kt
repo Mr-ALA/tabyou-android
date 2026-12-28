@@ -428,6 +428,24 @@ fun TabYouSettingsPage(
                                         )
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                ToggleRow(
+                                    title = stringResource(R.string.settings_dynamic_color_title),
+                                    subtitle = stringResource(R.string.settings_dynamic_color_sub),
+                                    checked = settings.dynamicColorEnabled
+                                ) {
+                                    settings.dynamicColorEnabled = it
+                                    settings.saveAndApply(state.runtime)
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ToggleRow(
+                                    title = stringResource(R.string.settings_amoled_black_title),
+                                    subtitle = stringResource(R.string.settings_amoled_black_sub),
+                                    checked = settings.amoledTrueBlack
+                                ) {
+                                    settings.amoledTrueBlack = it
+                                    settings.saveAndApply(state.runtime)
+                                }
                             }
                             SettingsCard(stringResource(R.string.settings_workspace_layout)) {
                                 ToggleRow(

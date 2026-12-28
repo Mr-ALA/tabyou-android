@@ -439,4 +439,9 @@
     <string name="downloads_delete_message">Remove %1$s and delete the file from this device?</string>
     <string name="settings_ask_save_title">Ask where to save</string>
     <string name="settings_ask_save_sub">Remember preference to pick a folder before downloading.</string>
+    <!-- Material You & AMOLED (v0.7.8) -->
+    <string name="settings_dynamic_color_title">Dynamic Color (Material You)</string>
+    <string name="settings_dynamic_color_sub">Match TabYou accents and surfaces to your wallpaper.</string>
+    <string name="settings_amoled_black_title">AMOLED True Black</string>
+    <string name="settings_amoled_black_sub">Use pure black dark surfaces to save OLED battery.</string>
 </resources>

@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.8] - 2026-12-28
+### Added
+- **Material You Dynamic Color (`TabYouTheme.kt`, `TabYouScreen.kt`, `BrowserSettings.kt`, `SettingsVaultDialog.kt`):** Added a persistent **Dynamic Color (Material You)** toggle in **Settings → Appearance** using Android 12+ `dynamicDarkColorScheme` / `dynamicLightColorScheme`.
+- **AMOLED True Black:** Added a persistent **AMOLED True Black** toggle that overrides dark-mode backgrounds and surfaces to pure `#000000` / `#050507` / `#0D0D10` while keeping accent colors and light themes untouched.
+- **Localization & Tests:** Added 4 new strings across all 7 locales + `amoledTrueBlackOverridesDarkSurfacesOnly()` unit test in `TabYouCoreTest.kt`.
+
 ## [0.7.7] - 2026-12-28
 ### Added / Fixed
 - **Downloads 2.0 (`DownloadManagerHelper.kt`, `NativeManagersPages.kt`):** Added `DownloadFileKind` MIME/extension classification (`IMAGE`, `VIDEO`, `AUDIO`, `PDF`, `ARCHIVE`, `APK`, `DOCUMENT`, `FILE`) with color-coded icon badges on every download row.

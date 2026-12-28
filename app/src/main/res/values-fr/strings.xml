@@ -438,4 +438,9 @@
     <string name="downloads_delete_message">Retirer %1$s et supprimer le fichier de cet appareil ?</string>
     <string name="settings_ask_save_title">Demander où enregistrer</string>
     <string name="settings_ask_save_sub">Mémoriser le choix d\'un dossier avant le téléchargement.</string>
+    <!-- Material You & AMOLED (v0.7.8) -->
+    <string name="settings_dynamic_color_title">Couleurs dynamiques (Material You)</string>
+    <string name="settings_dynamic_color_sub">Adapter les couleurs de TabYou à votre fond d\'écran.</string>
+    <string name="settings_amoled_black_title">Noir pur AMOLED</string>
+    <string name="settings_amoled_black_sub">Utiliser un noir pur en mode sombre pour économiser la batterie OLED.</string>
 </resources>
