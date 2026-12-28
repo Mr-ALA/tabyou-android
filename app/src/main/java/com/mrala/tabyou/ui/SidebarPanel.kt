@@ -1563,6 +1563,33 @@ private fun SidebarTabRow(
                     )
                 }
             }
+            val otherWorkspaces = state.workspaces.filter { it.id != tab.workspaceId }
+            if (otherWorkspaces.isNotEmpty()) {
+                HorizontalDivider(color = c.divider)
+                otherWorkspaces.forEach { ws ->
+                    DropdownMenuItem(
+                        leadingIcon = {
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(ws.colorHex))
+                            )
+                        },
+                        text = {
+                            Text(
+                                text = stringResource(R.string.sidebar_move_to_workspace, ws.name),
+                                color = c.textPrimary,
+                                fontSize = 13.sp
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            state.moveTabToWorkspace(tab.id, ws.id)
+                        }
+                    )
+                }
+            }
         }
     }
 }

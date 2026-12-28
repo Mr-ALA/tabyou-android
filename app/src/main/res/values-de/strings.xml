@@ -443,4 +443,9 @@
     <string name="settings_dynamic_color_sub">TabYou-Farben an das Hintergrundbild anpassen.</string>
     <string name="settings_amoled_black_title">AMOLED Reinschwarz</string>
     <string name="settings_amoled_black_sub">Reines Schwarz im Dunkelmodus nutzen, um OLED-Akku zu sparen.</string>
+    <!-- Smart Workspaces & Routing Rules (v0.7.9) -->
+    <string name="sidebar_move_to_workspace">Nach %1$s verschieben</string>
+    <string name="settings_routing_rules_title">Workspace-Routing-Regeln</string>
+    <string name="settings_routing_rules_sub">Domains automatisch zuordnen (domain=Workspace).</string>
+    <string name="settings_routing_rules_hint">github.com=Work\nyoutube.com=Personal</string>
 </resources>

@@ -586,4 +586,18 @@ class TabYouCoreTest {
         val light = com.mrala.tabyou.ui.paletteToColors(ThemePalette.DAYLIGHT_PAPER, isDark = false)
         assertEquals(light, com.mrala.tabyou.ui.applyAmoledTrueBlack(light))
     }
+
+    @Test
+    fun workspaceRouterMatchesExactAndSubdomains() {
+        val rules = """
+            # Work sites
+            github.com = Work
+            docs.google.com=Docs
+        """.trimIndent()
+        assertEquals("Work", WorkspaceRouter.matchWorkspaceName("github.com", rules))
+        assertEquals("Work", WorkspaceRouter.matchWorkspaceName("gist.github.com", rules))
+        assertEquals("Docs", WorkspaceRouter.matchWorkspaceName("www.docs.google.com", rules))
+        assertEquals(null, WorkspaceRouter.matchWorkspaceName("notgithub.com", rules))
+        assertEquals(null, WorkspaceRouter.matchWorkspaceName("example.org", rules))
+    }
 }

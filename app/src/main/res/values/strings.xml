@@ -444,4 +444,9 @@
     <string name="settings_dynamic_color_sub">Match TabYou accents and surfaces to your wallpaper.</string>
     <string name="settings_amoled_black_title">AMOLED True Black</string>
     <string name="settings_amoled_black_sub">Use pure black dark surfaces to save OLED battery.</string>
+    <!-- Smart Workspaces & Routing Rules (v0.7.9) -->
+    <string name="sidebar_move_to_workspace">Move to %1$s</string>
+    <string name="settings_routing_rules_title">Workspace Routing Rules</string>
+    <string name="settings_routing_rules_sub">Auto-route domains to workspaces (domain=Workspace).</string>
+    <string name="settings_routing_rules_hint">github.com=Work\nyoutube.com=Personal</string>
 </resources>

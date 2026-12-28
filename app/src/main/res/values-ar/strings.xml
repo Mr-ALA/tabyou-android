@@ -447,4 +447,9 @@
     <string name="settings_dynamic_color_sub">مطابقة ألوان TabYou تلقائياً مع خلفية جهازك.</string>
     <string name="settings_amoled_black_title">أسود حقيقي (AMOLED)</string>
     <string name="settings_amoled_black_sub">استخدام خلفيات سوداء نقية في الوضع الداكن لتوفير البطارية.</string>
+    <!-- Smart Workspaces & Routing Rules (v0.7.9) -->
+    <string name="sidebar_move_to_workspace">نقل إلى %1$s</string>
+    <string name="settings_routing_rules_title">قواعد توجيه مساحات العمل</string>
+    <string name="settings_routing_rules_sub">توجيه النطاقات تلقائياً (domain=Workspace).</string>
+    <string name="settings_routing_rules_hint">github.com=Work\nyoutube.com=Personal</string>
 </resources>

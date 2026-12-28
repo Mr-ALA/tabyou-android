@@ -443,4 +443,9 @@
     <string name="settings_dynamic_color_sub">Adaptar los colores de TabYou al fondo de pantalla.</string>
     <string name="settings_amoled_black_title">Negro puro AMOLED</string>
     <string name="settings_amoled_black_sub">Usar fondos negros puros en modo oscuro para ahorrar batería OLED.</string>
+    <!-- Smart Workspaces & Routing Rules (v0.7.9) -->
+    <string name="sidebar_move_to_workspace">Mover a %1$s</string>
+    <string name="settings_routing_rules_title">Reglas de enrutamiento</string>
+    <string name="settings_routing_rules_sub">Enviar dominios a espacios (domain=Workspace).</string>
+    <string name="settings_routing_rules_hint">github.com=Work\nyoutube.com=Personal</string>
 </resources>

@@ -443,4 +443,9 @@
     <string name="settings_dynamic_color_sub">TabYou renklerini duvar kağıdınızla eşleştirin.</string>
     <string name="settings_amoled_black_title">AMOLED Tam Siyah</string>
     <string name="settings_amoled_black_sub">OLED pilden tasarruf için karanlık modda tam siyah yüzeyler kullanın.</string>
+    <!-- Smart Workspaces & Routing Rules (v0.7.9) -->
+    <string name="sidebar_move_to_workspace">%1$s alanına taşı</string>
+    <string name="settings_routing_rules_title">Çalışma Alanı Yönlendirme Kuralları</string>
+    <string name="settings_routing_rules_sub">Alan adlarını otomatik yönlendir (domain=Workspace).</string>
+    <string name="settings_routing_rules_hint">github.com=Work\nyoutube.com=Personal</string>
 </resources>

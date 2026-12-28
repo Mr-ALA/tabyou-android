@@ -158,9 +158,10 @@ class TabEntry(
     val id: String = UUID.randomUUID().toString(),
     session: GeckoSession?,
     initialUrl: String = UrlResolver.DEFAULT_HOME_URL,
-    val workspaceId: String = "default",
+    workspaceId: String = "default",
     val isPrivate: Boolean = false
 ) {
+    var workspaceId by mutableStateOf(workspaceId)
     var session by mutableStateOf(session)
     var title by mutableStateOf(if (isPrivate) "Private Tab" else "New Tab")
     var url by mutableStateOf(initialUrl)
@@ -1039,6 +1040,19 @@ class TabYouState(
         } else {
             resolvedRaw
         }
+        val routedWorkspaceName = WorkspaceRouter.matchWorkspaceName(
+            hostOf(resolved),
+            settings?.workspaceRoutingRules.orEmpty()
+        )
+        if (!routedWorkspaceName.isNullOrBlank()) {
+            val targetWs = workspaces.firstOrNull { it.name.equals(routedWorkspaceName, ignoreCase = true) }
+            if (targetWs != null && targetWs.id != tab.workspaceId) {
+                tab.workspaceId = targetWs.id
+                if (focusedTab?.id == tab.id) {
+                    activeWorkspaceId = targetWs.id
+                }
+            }
+        }
         tab.url = resolved
         when (resolved) {
             UrlResolver.DEFAULT_HOME_URL -> {
@@ -1312,6 +1326,15 @@ class TabYouState(
             tab.isPinned = false
         }
         tab.groupId = groupId
+    }
+
+    fun moveTabToWorkspace(tabId: String, workspaceId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        val target = workspaces.firstOrNull { it.id == workspaceId } ?: return
+        tab.workspaceId = target.id
+        if (focusedTab?.id == tabId) {
+            activeWorkspaceId = target.id
+        }
     }
 
     fun isCurrentPageBookmarked(): Boolean {

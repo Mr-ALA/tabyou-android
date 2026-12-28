@@ -213,6 +213,7 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     var askWhereToSaveDownloads by mutableStateOf(prefs.getBoolean("ask_where_to_save_downloads", false))
     var dynamicColorEnabled by mutableStateOf(prefs.getBoolean("dynamic_color_enabled", false))
     var amoledTrueBlack by mutableStateOf(prefs.getBoolean("amoled_true_black", false))
+    var workspaceRoutingRules by mutableStateOf(prefs.getString("workspace_routing_rules", "") ?: "")
     var readerTheme by mutableStateOf(prefs.getString("reader_theme", "dark") ?: "dark")
     var readerFontFamily by mutableStateOf(prefs.getString("reader_font_family", "sans-serif") ?: "sans-serif")
     var readerFontSizePx by mutableIntStateOf(prefs.getInt("reader_font_size_px", 18).coerceIn(13, 30))
@@ -510,6 +511,7 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
             .putBoolean("ask_where_to_save_downloads", askWhereToSaveDownloads)
             .putBoolean("dynamic_color_enabled", dynamicColorEnabled)
             .putBoolean("amoled_true_black", amoledTrueBlack)
+            .putString("workspace_routing_rules", workspaceRoutingRules)
             .putString("site_permissions_json", sitePermissionsJson)
             .putBoolean("desktop_ua", desktopUserAgent)
             .putBoolean("double_tap_zoom", doubleTapZoomingEnabled)
@@ -700,5 +702,27 @@ object PrivacyStatsFormatter {
             seconds >= 60 -> "${seconds / 60}m"
             else -> "${seconds}s"
         }
+    }
+}
+
+object WorkspaceRouter {
+    fun parseRules(raw: String): List<Pair<String, String>> =
+        raw.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+            .mapNotNull { line ->
+                val idx = line.indexOf('=')
+                val domain = line.substring(0, idx).trim().lowercase().removePrefix("www.")
+                val workspace = line.substring(idx + 1).trim()
+                if (domain.isEmpty() || workspace.isEmpty()) null else domain to workspace
+            }
+            .toList()
+
+    fun matchWorkspaceName(host: String, rawRules: String): String? {
+        val cleanHost = host.trim().lowercase().removePrefix("www.")
+        if (cleanHost.isEmpty()) return null
+        return parseRules(rawRules).firstOrNull { (domain, _) ->
+            cleanHost == domain || cleanHost.endsWith(".$domain")
+        }?.second
     }
 }

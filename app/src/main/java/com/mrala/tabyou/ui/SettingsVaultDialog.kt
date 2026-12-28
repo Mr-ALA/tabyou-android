@@ -1254,6 +1254,27 @@ fun TabYouSettingsPage(
                                     settings.saveAndApply(state.runtime)
                                 }
                             }
+                            SettingsExpandableCard(
+                                title = stringResource(R.string.settings_routing_rules_title),
+                                subtitle = stringResource(R.string.settings_routing_rules_sub)
+                            ) {
+                                OutlinedTextField(
+                                    value = settings.workspaceRoutingRules,
+                                    onValueChange = {
+                                        settings.workspaceRoutingRules = it
+                                        settings.saveAndApply(state.runtime)
+                                    },
+                                    placeholder = { Text(stringResource(R.string.settings_routing_rules_hint), fontSize = 12.sp) },
+                                    minLines = 3,
+                                    maxLines = 6,
+                                    textStyle = androidx.compose.ui.text.TextStyle(
+                                        color = c.textPrimary,
+                                        fontSize = 12.sp,
+                                        textDirection = androidx.compose.ui.text.style.TextDirection.Ltr
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
 
