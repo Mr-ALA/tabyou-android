@@ -810,6 +810,11 @@ private fun TabYouBrowserContent(
                     onToggleDesktopMode = { focusedTab?.let { state.toggleDesktopMode(it.id) } },
                     onToggleSiteTracking = { focusedTab?.let { state.toggleSiteTrackingProtection(it.id) } },
                     onToggleSiteJs = { focusedTab?.let { state.toggleSiteJavascript(it.id) } },
+                    isSiteCookieBannerAutoDismiss = focusedTab?.let { tab ->
+                        val host = runCatching { java.net.URI(tab.url).host }.getOrNull().orEmpty()
+                        state.settings?.isCookieBannerAutoDismissForHost(host) == true
+                    } ?: false,
+                    onToggleSiteCookieBanner = { focusedTab?.let { state.toggleSiteCookieBanner(it.id) } },
                     onOpenStorageInspector = { state.openSiteStorageInspectorCurrentTab() },
                     onOpenShieldInspector = { state.isShieldInspectorOpen = true },
                     onStartElementHider = { state.startElementHiderCurrentTab() },

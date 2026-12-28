@@ -405,4 +405,24 @@
     <!-- Smart Omnibox & Tab Intelligence (v0.7.1) -->
     <string name="omnibox_switch_to_tab">Switch</string>
     <string name="switcher_close_dupes">Close Dupes (%1$d)</string>
+
+    <!-- Per-Site Shields & Privacy Stats (v0.7.5) -->
+    <string name="shields_secure_https">HTTPS</string>
+    <string name="shields_not_secure">Not Secure</string>
+    <string name="shields_blocked_badge">Blocked: %1$d</string>
+    <string name="shields_site_label">Shields</string>
+    <string name="shields_up">UP</string>
+    <string name="shields_down">DOWN</string>
+    <string name="shields_js_label">JavaScript</string>
+    <string name="shields_allowed">Allowed</string>
+    <string name="shields_blocked">Blocked</string>
+    <string name="shields_cookie_banner_label">Cookie Banners</string>
+    <string name="shields_auto_hide">Auto-hide</string>
+    <string name="shields_show">Show</string>
+    <string name="privacy_stats_title">Privacy Stats</string>
+    <string name="privacy_stats_sub">Stored only on this device.</string>
+    <string name="privacy_stats_trackers">Trackers Blocked</string>
+    <string name="privacy_stats_links">Links Cleaned</string>
+    <string name="privacy_stats_time">Est. Time Saved</string>
+    <string name="privacy_stats_reset">Reset Stats</string>
 </resources>

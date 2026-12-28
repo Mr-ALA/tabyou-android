@@ -216,6 +216,8 @@ internal fun TopCommandBar(
     onToggleDesktopMode: () -> Unit,
     onToggleSiteTracking: () -> Unit,
     onToggleSiteJs: () -> Unit,
+    isSiteCookieBannerAutoDismiss: Boolean = false,
+    onToggleSiteCookieBanner: () -> Unit = {},
     onOpenStorageInspector: () -> Unit,
     onOpenShieldInspector: () -> Unit,
     onStartElementHider: () -> Unit,
@@ -372,26 +374,76 @@ internal fun TopCommandBar(
                     onDismissRequest = { shieldMenuExpanded = false },
                     containerColor = c.bgSidebar
                 ) {
-                    val hostLabel = runCatching { android.net.Uri.parse(focusedTab?.url.orEmpty()).host }.getOrNull().orEmpty().ifBlank { "Internal Page" }
-                    DropdownMenuItem(
-                        text = {
+                    val hostLabel = runCatching { android.net.Uri.parse(focusedTab?.url.orEmpty()).host }.getOrNull().orEmpty().ifBlank { "tabyou://" }
+                    val shieldsUp = focusedTab?.isTrackingProtectionEnabled != false
+                    val isSecure = focusedTab?.isSecure == true
+                    Column(
+                        modifier = Modifier
+                            .width(268.dp)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = hostLabel,
+                            color = c.textPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(textDirection = TextDirection.Ltr)
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (isSecure) Color(0xFF34D399).copy(alpha = 0.16f) else Color(0xFFF59E0B).copy(alpha = 0.16f))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(if (isSecure) R.string.shields_secure_https else R.string.shields_not_secure),
+                                    color = if (isSecure) Color(0xFF34D399) else Color(0xFFF59E0B),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                             Text(
-                                text = "$hostLabel · ${if (focusedTab?.isSecure == true) "Secure HTTPS" else "Not Secure"} · Blocked: $blockedTrackersCount",
-                                color = if (focusedTab?.isSecure == true) Color(0xFF34D399) else c.textSecondary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                                text = stringResource(R.string.shields_blocked_badge, blockedTrackersCount),
+                                color = c.textSecondary,
+                                fontSize = 11.sp
                             )
-                        },
-                        onClick = {}
-                    )
+                        }
+                    }
                     HorizontalDivider(color = c.divider)
                     DropdownMenuItem(
                         text = {
-                            Text(
-                                "Tracking Protection: ${if (focusedTab?.isTrackingProtectionEnabled != false) "ON" else "OFF"}",
-                                color = c.textPrimary,
-                                fontSize = 13.sp
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.shields_site_label),
+                                    color = c.textPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(if (shieldsUp) Color(0xFF34D399).copy(alpha = 0.2f) else c.textMuted.copy(alpha = 0.2f))
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(if (shieldsUp) R.string.shields_up else R.string.shields_down),
+                                        color = if (shieldsUp) Color(0xFF34D399) else c.textMuted,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                         },
                         onClick = {
                             shieldMenuExpanded = false
@@ -401,7 +453,7 @@ internal fun TopCommandBar(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "JavaScript: ${if (focusedTab?.isJavascriptEnabled != false) "Allowed" else "Blocked"}",
+                                text = "${stringResource(R.string.shields_js_label)}: ${stringResource(if (focusedTab?.isJavascriptEnabled != false) R.string.shields_allowed else R.string.shields_blocked)}",
                                 color = c.textPrimary,
                                 fontSize = 13.sp
                             )
@@ -411,6 +463,20 @@ internal fun TopCommandBar(
                             onToggleSiteJs()
                         }
                     )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "${stringResource(R.string.shields_cookie_banner_label)}: ${stringResource(if (isSiteCookieBannerAutoDismiss) R.string.shields_auto_hide else R.string.shields_show)}",
+                                color = c.textPrimary,
+                                fontSize = 13.sp
+                            )
+                        },
+                        onClick = {
+                            shieldMenuExpanded = false
+                            onToggleSiteCookieBanner()
+                        }
+                    )
+                    HorizontalDivider(color = c.divider)
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.shields_blocked_requests, focusedTab?.blockedTrackersCount ?: 0), color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
                         onClick = {

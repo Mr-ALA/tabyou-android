@@ -640,6 +640,12 @@ class TabYouState(
                     }
                     entry.url = url
                     entry.isSecure = url.startsWith("https://")
+                    val host = hostOf(url)
+                    if (host.isNotBlank()) {
+                        val up = settings?.isShieldsUpForHost(host) != false
+                        entry.isTrackingProtectionEnabled = up
+                        session.settings.useTrackingProtection = up
+                    }
                 }
             }
 
@@ -815,6 +821,7 @@ class TabYouState(
         session.contentBlockingDelegate = object : ContentBlocking.Delegate {
             override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
                 entry.blockedTrackersCount++
+                settings?.recordTrackerBlocked()
                 val u = event.uri
                 if (u.isNotBlank() && entry.blockedUrls.size < 100 && u !in entry.blockedUrls) {
                     entry.blockedUrls.add(0, u)
@@ -865,7 +872,8 @@ class TabYouState(
                 "document.querySelectorAll('video,audio').forEach(function(m){m.muted=true;});"
             )
         }
-        if (settings?.autoDismissCookieBanners == true &&
+        val host = hostOf(entry.url)
+        if (settings?.isCookieBannerAutoDismissForHost(host) == true &&
             (entry.url.startsWith("http://") || entry.url.startsWith("https://"))
         ) {
             extensionManager?.injectUserCodeForTab(
@@ -948,7 +956,20 @@ class TabYouState(
     fun toggleSiteTrackingProtection(tabId: String) {
         val tab = tabs.firstOrNull { it.id == tabId } ?: return
         tab.isTrackingProtectionEnabled = !tab.isTrackingProtectionEnabled
+        val host = hostOf(tab.url)
+        if (host.isNotBlank()) {
+            settings?.setShieldsUpForHost(host, tab.isTrackingProtectionEnabled)
+        }
         tab.session?.settings?.useTrackingProtection = tab.isTrackingProtectionEnabled
+        tab.session?.reload()
+    }
+
+    fun toggleSiteCookieBanner(tabId: String) {
+        val tab = tabs.firstOrNull { it.id == tabId } ?: return
+        val host = hostOf(tab.url)
+        if (host.isBlank()) return
+        val current = settings?.isCookieBannerAutoDismissForHost(host) == true
+        settings?.setCookieBannerAutoDismissForHost(host, !current)
         tab.session?.reload()
     }
 
@@ -1012,7 +1033,9 @@ class TabYouState(
         val template = settings?.activeSearchTemplate ?: UrlResolver.DEFAULT_SEARCH_TEMPLATE
         val resolvedRaw = UrlResolver.resolveInputToUrl(rawUrl, template, settings?.getCustomBangsMap().orEmpty())
         val resolved = if (settings?.stripTrackingParams != false) {
-            UrlResolver.stripTrackingParameters(resolvedRaw)
+            UrlResolver.stripTrackingParameters(resolvedRaw).also {
+                if (it != resolvedRaw) settings?.recordTrackingParamStripped()
+            }
         } else {
             resolvedRaw
         }

@@ -405,4 +405,23 @@
     <!-- Smart Omnibox & Tab Intelligence (v0.7.1) -->
     <string name="omnibox_switch_to_tab">Ir</string>
     <string name="switcher_close_dupes">Cerrar duplicadas (%1$d)</string>
+    <!-- Per-Site Shields & Privacy Stats (v0.7.5) -->
+    <string name="shields_secure_https">HTTPS</string>
+    <string name="shields_not_secure">No seguro</string>
+    <string name="shields_blocked_badge">Bloqueados: %1$d</string>
+    <string name="shields_site_label">Escudos</string>
+    <string name="shields_up">ACTIVO</string>
+    <string name="shields_down">INACTIVO</string>
+    <string name="shields_js_label">JavaScript</string>
+    <string name="shields_allowed">Permitido</string>
+    <string name="shields_blocked">Bloqueado</string>
+    <string name="shields_cookie_banner_label">Avisos de cookies</string>
+    <string name="shields_auto_hide">Ocultar</string>
+    <string name="shields_show">Mostrar</string>
+    <string name="privacy_stats_title">Estadísticas de privacidad</string>
+    <string name="privacy_stats_sub">Guardadas solo en este dispositivo.</string>
+    <string name="privacy_stats_trackers">Rastreadores bloqueados</string>
+    <string name="privacy_stats_links">Enlaces limpios</string>
+    <string name="privacy_stats_time">Tiempo ahorrado</string>
+    <string name="privacy_stats_reset">Restablecer</string>
 </resources>

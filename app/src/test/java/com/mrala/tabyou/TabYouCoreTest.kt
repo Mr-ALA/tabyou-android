@@ -538,4 +538,14 @@ class TabYouCoreTest {
         assertFalse(UrlResolver.isInternalUrl(null))
         assertFalse(UrlResolver.isInternalUrl(""))
     }
+
+    @Test
+    fun privacyStatsFormatterNormalizesHostAndFormatsTimeSaved() {
+        assertEquals("example.com", PrivacyStatsFormatter.normalizeHost("  Example.COM  "))
+        assertEquals("", PrivacyStatsFormatter.normalizeHost("   "))
+        assertEquals("0s", PrivacyStatsFormatter.formatTimeSaved(0))
+        assertEquals("5s", PrivacyStatsFormatter.formatTimeSaved(100))
+        assertEquals("2m", PrivacyStatsFormatter.formatTimeSaved(2400))
+        assertEquals("1h", PrivacyStatsFormatter.formatTimeSaved(72000))
+    }
 }

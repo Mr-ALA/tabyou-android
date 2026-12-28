@@ -211,6 +211,58 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
     var stripTrackingParams by mutableStateOf(prefs.getBoolean("strip_tracking_params", true))
     var autoDismissCookieBanners by mutableStateOf(prefs.getBoolean("auto_dismiss_cookie_banners", false))
     var sitePermissionsJson by mutableStateOf(prefs.getString("site_permissions_json", "") ?: "")
+    var totalTrackersBlocked by mutableIntStateOf(prefs.getInt("stats_trackers_blocked", 0))
+    var totalTrackingParamsStripped by mutableIntStateOf(prefs.getInt("stats_params_stripped", 0))
+    var shieldsDisabledHosts by mutableStateOf(
+        prefs.getStringSet("shields_disabled_hosts", emptySet())?.toSet() ?: emptySet()
+    )
+    var cookieBannerDisabledHosts by mutableStateOf(
+        prefs.getStringSet("cookie_banner_disabled_hosts", emptySet())?.toSet() ?: emptySet()
+    )
+
+    fun isShieldsUpForHost(host: String): Boolean {
+        val clean = PrivacyStatsFormatter.normalizeHost(host)
+        return clean.isEmpty() || clean !in shieldsDisabledHosts
+    }
+
+    fun setShieldsUpForHost(host: String, up: Boolean) {
+        val clean = PrivacyStatsFormatter.normalizeHost(host)
+        if (clean.isEmpty()) return
+        shieldsDisabledHosts = if (up) shieldsDisabledHosts - clean else shieldsDisabledHosts + clean
+        prefs.edit().putStringSet("shields_disabled_hosts", shieldsDisabledHosts).apply()
+    }
+
+    fun isCookieBannerAutoDismissForHost(host: String): Boolean {
+        if (!autoDismissCookieBanners) return false
+        val clean = PrivacyStatsFormatter.normalizeHost(host)
+        return clean.isEmpty() || clean !in cookieBannerDisabledHosts
+    }
+
+    fun setCookieBannerAutoDismissForHost(host: String, enabled: Boolean) {
+        val clean = PrivacyStatsFormatter.normalizeHost(host)
+        if (clean.isEmpty()) return
+        cookieBannerDisabledHosts = if (enabled) cookieBannerDisabledHosts - clean else cookieBannerDisabledHosts + clean
+        prefs.edit().putStringSet("cookie_banner_disabled_hosts", cookieBannerDisabledHosts).apply()
+    }
+
+    fun recordTrackerBlocked() {
+        totalTrackersBlocked++
+        prefs.edit().putInt("stats_trackers_blocked", totalTrackersBlocked).apply()
+    }
+
+    fun recordTrackingParamStripped() {
+        totalTrackingParamsStripped++
+        prefs.edit().putInt("stats_params_stripped", totalTrackingParamsStripped).apply()
+    }
+
+    fun resetPrivacyStats() {
+        totalTrackersBlocked = 0
+        totalTrackingParamsStripped = 0
+        prefs.edit()
+            .putInt("stats_trackers_blocked", 0)
+            .putInt("stats_params_stripped", 0)
+            .apply()
+    }
 
     fun getSitePermission(host: String, type: SitePermissionType): SitePermissionMode {
         val cleanHost = host.trim().lowercase()
@@ -613,6 +665,19 @@ class BrowserSettingsState(context: Context, val profileId: String = "default") 
         inline fun <reified T : Enum<T>> enumValueOfOrDefault(name: String?, default: T): T {
             if (name.isNullOrBlank()) return default
             return runCatching { enumValueOf<T>(name) }.getOrDefault(default)
+        }
+    }
+}
+
+object PrivacyStatsFormatter {
+    fun normalizeHost(host: String): String = host.trim().lowercase()
+
+    fun formatTimeSaved(trackersBlocked: Int): String {
+        val seconds = (trackersBlocked.coerceAtLeast(0) * 5) / 100
+        return when {
+            seconds >= 3600 -> "${seconds / 3600}h"
+            seconds >= 60 -> "${seconds / 60}m"
+            else -> "${seconds}s"
         }
     }
 }

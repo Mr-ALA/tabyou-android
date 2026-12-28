@@ -747,6 +747,67 @@ fun TabYouSettingsPage(
                     SettingsCategory.PRIVACY -> {
                         if (settings != null) {
                             SettingsCard(
+                                title = stringResource(R.string.privacy_stats_title),
+                                subtitle = stringResource(R.string.privacy_stats_sub)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    listOf(
+                                        Triple(
+                                            settings.totalTrackersBlocked.toString(),
+                                            stringResource(R.string.privacy_stats_trackers),
+                                            Color(0xFF34D399)
+                                        ),
+                                        Triple(
+                                            settings.totalTrackingParamsStripped.toString(),
+                                            stringResource(R.string.privacy_stats_links),
+                                            c.accent
+                                        ),
+                                        Triple(
+                                            com.mrala.tabyou.PrivacyStatsFormatter.formatTimeSaved(settings.totalTrackersBlocked),
+                                            stringResource(R.string.privacy_stats_time),
+                                            c.textPrimary
+                                        )
+                                    ).forEach { (value, label, tint) ->
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(c.bgSurface)
+                                                .padding(vertical = 10.dp, horizontal = 8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text(
+                                                text = value,
+                                                color = tint,
+                                                fontSize = 18.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = label,
+                                                color = c.textMuted,
+                                                fontSize = 10.sp,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { settings.resetPrivacyStats() }) {
+                                        Text(stringResource(R.string.privacy_stats_reset), fontSize = 12.sp, color = c.textSecondary)
+                                    }
+                                }
+                            }
+                            SettingsCard(
                                 title = stringResource(R.string.settings_block_trackers_title),
                                 subtitle = stringResource(R.string.settings_block_trackers_sub)
                             ) {

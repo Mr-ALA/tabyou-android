@@ -409,4 +409,23 @@
     <!-- Smart Omnibox & Tab Intelligence (v0.7.1) -->
     <string name="omnibox_switch_to_tab">انتقال</string>
     <string name="switcher_close_dupes">إغلاق المكرر (%1$d)</string>
+    <!-- Per-Site Shields & Privacy Stats (v0.7.5) -->
+    <string name="shields_secure_https">HTTPS</string>
+    <string name="shields_not_secure">غير آمن</string>
+    <string name="shields_blocked_badge">تم حظر: %1$d</string>
+    <string name="shields_site_label">الدروع</string>
+    <string name="shields_up">مفعّل</string>
+    <string name="shields_down">معطّل</string>
+    <string name="shields_js_label">جافاسكربت</string>
+    <string name="shields_allowed">مسموح</string>
+    <string name="shields_blocked">محظور</string>
+    <string name="shields_cookie_banner_label">لافتات الكوكيز</string>
+    <string name="shields_auto_hide">إخفاء تلقائي</string>
+    <string name="shields_show">إظهار</string>
+    <string name="privacy_stats_title">إحصائيات الخصوصية</string>
+    <string name="privacy_stats_sub">مخزّنة محلياً على هذا الجهاز فقط.</string>
+    <string name="privacy_stats_trackers">متتبعات محظورة</string>
+    <string name="privacy_stats_links">روابط منظّفة</string>
+    <string name="privacy_stats_time">الوقت الموفّر</string>
+    <string name="privacy_stats_reset">تصفير الإحصائيات</string>
 </resources>

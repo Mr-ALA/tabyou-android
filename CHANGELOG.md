@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.5] - 2026-12-28
+### Added
+- **Per-Site Shields Card (`TopCommandBar.kt`, `BrowserSettings.kt`, `BrowserState.kt`):** Upgraded the Shield popup into a clean per-site privacy card with domain header (`TextDirection.Ltr`), **HTTPS / Not Secure** badge, blocked tracker counter, persistent per-domain **Shields UP/DOWN** toggle, **JavaScript** toggle, and per-domain **Cookie Banners** auto-hide override.
+- **On-Device Privacy Stats (`SettingsVaultDialog.kt`):** Added a local-only **Privacy Stats** card at the top of **Settings → Privacy & Security** showing **Trackers Blocked**, **Links Cleaned** (tracking query parameters stripped), and **Est. Time Saved** with a **Reset Stats** button.
+- **Localization & Tests:** Added 18 new strings across all 7 locales (`en`, `ar`, `fr`, `es`, `de`, `tr`, `pt-rBR`) and unit tests for `PrivacyStatsFormatter` in `TabYouCoreTest.kt`.
+
 ## [0.7.4] - 2026-12-28
 ### Fixed
 - **Omnibox Enter Key Leak (Final Root-Cause Fix):** After `focusManager.clearFocus()` runs during omnibox submit, Android/Compose moves focus immediately onto the first focusable node in `TopCommandBar` (the hamburger button), so the leftover `Enter` `KeyUp` toggled the sidebar back open after the omnibox's `onPreviewKeyEvent` had already lost focus. Added a **root-level** `onPreviewKeyEvent` guard (`suppressNextEnterKeyUp` with 800ms safety reset) + `keyboardController?.hide()` + `clearFocus(force = true)` in `TabYouScreen.kt` so no button anywhere in the app can ever receive the leftover `KeyUp`.

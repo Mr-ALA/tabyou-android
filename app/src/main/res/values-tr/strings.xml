@@ -405,4 +405,23 @@
     <!-- Smart Omnibox & Tab Intelligence (v0.7.1) -->
     <string name="omnibox_switch_to_tab">Geç</string>
     <string name="switcher_close_dupes">Yinelenenler (%1$d)</string>
+    <!-- Per-Site Shields & Privacy Stats (v0.7.5) -->
+    <string name="shields_secure_https">HTTPS</string>
+    <string name="shields_not_secure">Güvenli Değil</string>
+    <string name="shields_blocked_badge">Engellenen: %1$d</string>
+    <string name="shields_site_label">Kalkanlar</string>
+    <string name="shields_up">AÇIK</string>
+    <string name="shields_down">KAPALI</string>
+    <string name="shields_js_label">JavaScript</string>
+    <string name="shields_allowed">İzinli</string>
+    <string name="shields_blocked">Engelli</string>
+    <string name="shields_cookie_banner_label">Çerez Bildirimleri</string>
+    <string name="shields_auto_hide">Oto-gizle</string>
+    <string name="shields_show">Göster</string>
+    <string name="privacy_stats_title">Gizlilik İstatistikleri</string>
+    <string name="privacy_stats_sub">Yalnızca bu cihazda saklanır.</string>
+    <string name="privacy_stats_trackers">Engellenen İzleyici</string>
+    <string name="privacy_stats_links">Temizlenen Bağlantı</string>
+    <string name="privacy_stats_time">Kazanılan Süre</string>
+    <string name="privacy_stats_reset">Sıfırla</string>
 </resources>
