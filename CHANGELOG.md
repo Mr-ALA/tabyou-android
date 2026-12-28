@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.4] - 2026-12-28
+### Fixed
+- **Omnibox Enter Key Leak (Final Root-Cause Fix):** After `focusManager.clearFocus()` runs during omnibox submit, Android/Compose moves focus immediately onto the first focusable node in `TopCommandBar` (the hamburger button), so the leftover `Enter` `KeyUp` toggled the sidebar back open after the omnibox's `onPreviewKeyEvent` had already lost focus. Added a **root-level** `onPreviewKeyEvent` guard (`suppressNextEnterKeyUp` with 800ms safety reset) + `keyboardController?.hide()` + `clearFocus(force = true)` in `TabYouScreen.kt` so no button anywhere in the app can ever receive the leftover `KeyUp`.
+- **Closing Tabs No Longer Collapses Sidebar:** Added `collapseSidebar: Boolean = true` to `TabYouState.selectTab()` (`BrowserState.kt`) and passed `collapseSidebar = false` when `closeTab()` activates the next tab, so closing multiple tabs in a row keeps the sidebar open.
+
 ## [0.7.3] - 2026-12-28
 ### Fixed
 - **Ghost New Tab After Pressing Enter (Root Cause Fix):** Intercepted and consumed both `KeyDown` and `KeyUp` of `Key.Enter` / `Key.NumPadEnter` on the omnibox `BasicTextField` (`TopCommandBar.kt`), and marked the collapsed `IconRailSidebar` `+` button non-focusable (`SidebarPanel.kt`). Previously, `Enter` `KeyUp` leaked onto the `+` button right after `focusManager.clearFocus()` and opened an unwanted blank tab.

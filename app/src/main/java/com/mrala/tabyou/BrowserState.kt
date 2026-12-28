@@ -1194,10 +1194,10 @@ class TabYouState(
         activePaneIndex = activePaneIndex.coerceIn(0, clamped - 1)
     }
 
-    fun selectTab(tabId: String) {
+    fun selectTab(tabId: String, collapseSidebar: Boolean = true) {
         val target = tabs.firstOrNull { it.id == tabId } ?: return
         target.lastActiveAt = System.currentTimeMillis()
-        if (settings?.autoCollapseSidebar == true) {
+        if (collapseSidebar && settings?.autoCollapseSidebar == true) {
             isSidebarVisible = false
         }
         if (target.isSleeping || target.session == null) {
@@ -2027,7 +2027,7 @@ class TabYouState(
         if (activeSingleTabId == tabId && activeSplitUnitId == null) {
             val next = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
             if (next != null) {
-                selectTab(next.id)
+                selectTab(next.id, collapseSidebar = false)
             }
         }
     }

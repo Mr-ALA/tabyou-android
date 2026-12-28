@@ -222,6 +222,14 @@ private fun TabYouBrowserContent(
     }
     val focusedTab = state.focusedTab
     val focusManager = LocalFocusManager.current
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    var suppressNextEnterKeyUp by remember { mutableStateOf(false) }
+    LaunchedEffect(suppressNextEnterKeyUp) {
+        if (suppressNextEnterKeyUp) {
+            kotlinx.coroutines.delay(800L)
+            suppressNextEnterKeyUp = false
+        }
+    }
     val addressFocusRequester = remember { FocusRequester() }
     val findFocusRequester = remember { FocusRequester() }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -591,6 +599,10 @@ private fun TabYouBrowserContent(
             modifier = Modifier
                 .fillMaxSize()
                 .onPreviewKeyEvent { event ->
+                if ((event.key == Key.Enter || event.key == Key.NumPadEnter) && event.type == KeyEventType.KeyUp && suppressNextEnterKeyUp) {
+                    suppressNextEnterKeyUp = false
+                    return@onPreviewKeyEvent true
+                }
                 if (event.type == KeyEventType.KeyDown && event.isCtrlPressed) {
                     val pressedChar = when (event.key) {
                         Key.Backslash -> "\\"
@@ -726,7 +738,9 @@ private fun TabYouBrowserContent(
                         } else if (focusedTab != null) {
                             addressText = focusedTab.url
                         }
-                        focusManager.clearFocus()
+                        suppressNextEnterKeyUp = true
+                        keyboardController?.hide()
+                        focusManager.clearFocus(force = true)
                         if (isCompact || state.settings?.autoCollapseSidebar == true) {
                             state.isSidebarVisible = false
                         }
