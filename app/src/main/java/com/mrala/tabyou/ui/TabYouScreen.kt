@@ -730,6 +730,20 @@ private fun TabYouBrowserContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                .then(
+                    if (!isCompact && state.isSidebarVisible && state.settings?.autoCollapseSidebar == true) {
+                        Modifier.pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                    if (event.changes.any { it.pressed && !it.previousPressed }) {
+                                        state.isSidebarVisible = false
+                                    }
+                                }
+                            }
+                        }
+                    } else Modifier
+                )
                 .padding(
                     start = if (state.isFocusMode) 0.dp else if (!sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,
                     end = if (state.isFocusMode) 0.dp else if (sidebarOnRight && state.isSidebarVisible) 4.dp else 8.dp,

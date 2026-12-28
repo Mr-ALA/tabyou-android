@@ -1,6 +1,6 @@
 # TabYou Architecture
 
-Current architecture as of **`v0.6.11`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
+Current architecture as of **`v0.7.10`** (`arm64-v8a`, Android 12+ / API 31+, targetSdk 35).
 
 ## Stack
 - **UI Shell:** Jetpack Compose + Material 3 with 17 paired Light/Dark palettes (including Chrome Material & Brave palettes) and adaptive phone (`< 600.dp`) / tablet & foldable (`>= 600.dp`) layouts.
@@ -55,3 +55,13 @@ Current architecture as of **`v0.6.11`** (`arm64-v8a`, Android 12+ / API 31+, ta
 - `v0.6.0`–`v0.6.3` — Modular Settings components, bilingual search index, clean single-column phone Settings Hub (`< 600.dp`), collapsible **Advanced** cards, Guided Quick Setup, and safe **Reset Settings to Defaults**.
 - `v0.6.4`–`v0.6.8` — Android per-app locale foundation (`locales_config.xml`, `LocaleHelper`), live 2-column Language picker, full EN + AR extraction across Settings, top bar, phone sheet, menus, Start Page, sidebar, Tab Switcher (`tab_count` plurals), dialogs, native managers, notifications/toasts, and `GeckoRuntime` locale alignment.
 - `v0.6.9`–`v0.6.11` — Tier-1 world language packs (`fr`, `es`, `de`, `tr`, `pt-rBR` — 7 complete locales, `338` strings + `<plurals>` each), explicit LTR directionality for URLs/hosts/filenames in Arabic mode, long-string header wrapping, and automated `LocalizationCompletenessTest` in CI.
+
+## Status (`v0.7.x` Complete — Polish, Privacy, Reader 2.0, Material You & Smart Workspaces)
+- `v0.7.0` — 100% UI localization (`ExtensionDialogs.kt`, `PowerToolsDialogs.kt`) across all 7 locales.
+- `v0.7.1`–`v0.7.4` — Non-editable `tabyou://` placeholder, Smart Omnibox **Switch** badge, **Close Dupes (N)**, root-level omnibox Enter `KeyUp` guard, and keeping sidebar open when closing tabs.
+- `v0.7.5` — Per-Site Shields card (HTTPS badge, persistent per-domain Shields UP/DOWN, JS, cookie-banner override) & on-device Privacy Stats.
+- `v0.7.6` — Reader Mode 2.0 (True Black OLED, Sans/Serif/Mono, size, line height, column width) & compact Read-Aloud mini-bar.
+- `v0.7.7` — Downloads 2.0 (color-coded MIME/extension icon badges, safe delete confirmation, **Ask where to save** toggle).
+- `v0.7.8` — Material You Dynamic Color (Android 12+) & AMOLED True Black dark surfaces.
+- `v0.7.9` — Smart Workspaces (`moveTabToWorkspace()`, color-dot menu) & `WorkspaceRouter` domain routing rules.
+- `v0.7.10` — Non-consuming click-outside-to-collapse expanded sidebar (when `autoCollapseSidebar` is on), Gradle `8.12.1`, `AutoMirrored` `InsertDriveFile` icon cleanup, and docs sync.

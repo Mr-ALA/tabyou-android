@@ -2,6 +2,12 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.10] - 2026-12-28
+### Added / Updated (`v0.7.x` Series Complete)
+- **Click-Outside-to-Collapse Sidebar (`TabYouScreen.kt`):** On tablet/foldable layouts when `autoCollapseSidebar` is enabled, tapping anywhere outside the expanded sidebar collapses it back without swallowing the tap target's own click.
+- **Gradle & Lint Polish:** Upgraded Gradle wrapper from `8.11.1` to `8.12.1` and swapped deprecated `Icons.Filled.InsertDriveFile` to `Icons.AutoMirrored.Filled.InsertDriveFile` in `NativeManagersPages.kt`.
+- **Docs Sync:** Updated `architecture.md`, `CHANGELOG.md`, and `README.md` with the complete `v0.7.x` series.
+
 ## [0.7.9] - 2026-12-28
 ### Added
 - **Smart Workspaces & Move-to-Workspace (`BrowserState.kt`, `SidebarPanel.kt`):** Added `moveTabToWorkspace()` and a color-dot **Move to `<Workspace>`** section in the tab context menu.

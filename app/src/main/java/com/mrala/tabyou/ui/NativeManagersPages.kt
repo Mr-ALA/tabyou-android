@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Bookmark
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VideoFile
@@ -449,7 +449,7 @@ internal fun DownloadsManagerPage(
                         DownloadManagerHelper.DownloadFileKind.ARCHIVE -> Icons.Default.FolderZip to Color(0xFFFBBF24)
                         DownloadManagerHelper.DownloadFileKind.APK -> Icons.Default.Android to Color(0xFF4ADE80)
                         DownloadManagerHelper.DownloadFileKind.DOCUMENT -> Icons.Default.Description to c.accent
-                        DownloadManagerHelper.DownloadFileKind.FILE -> Icons.Default.InsertDriveFile to c.textSecondary
+                        DownloadManagerHelper.DownloadFileKind.FILE -> Icons.AutoMirrored.Filled.InsertDriveFile to c.textSecondary
                     }
                     Column(
                         modifier = Modifier
