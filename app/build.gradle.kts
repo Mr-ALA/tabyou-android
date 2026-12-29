@@ -99,7 +99,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.window:window:1.3.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.85")
-    implementation("org.eclipse.jgit:org.eclipse.jgit:6.10.0.202406032230-r")
+    implementation("org.eclipse.jgit:org.eclipse.jgit:6.10.1.202505221210-r")
     implementation(libs.geckoview.omni.arm64)
 
     testImplementation(libs.junit)
