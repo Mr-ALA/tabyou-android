@@ -790,7 +790,9 @@ class TabYouState(
                 session: GeckoSession,
                 prompt: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>
             ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
-                val opts = prompt.options.toList()
+                val opts = prompt.options.filter { opt ->
+                    opt.value.origin.isNotBlank() && opt.value.password.isNotBlank()
+                }
                 if (opts.isEmpty()) return GeckoResult.fromValue(prompt.dismiss())
                 val res = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
                 pendingLoginSelectPrompt = PendingLoginSelectPrompt(opts, prompt, res)

@@ -144,9 +144,10 @@ class EncryptedPasswordVault(context: Context, val profileId: String = "default"
     }
 
     fun classifyLoginSave(rawOrigin: String?, username: String?, password: String?): LoginSaveAction {
-        val origin = PasswordCsvImporter.normalizeOrigin(rawOrigin.orEmpty()) ?: return LoginSaveAction.SAVE_NEW
+        val origin = PasswordCsvImporter.normalizeOrigin(rawOrigin.orEmpty()) ?: return LoginSaveAction.ALREADY_SAVED
         val user = username.orEmpty()
         val pass = password.orEmpty()
+        if (pass.isBlank()) return LoginSaveAction.ALREADY_SAVED
         val existing = entries.firstOrNull { it.origin == origin && it.username == user }
             ?: return LoginSaveAction.SAVE_NEW
         return if (existing.password == pass) LoginSaveAction.ALREADY_SAVED else LoginSaveAction.UPDATE_EXISTING

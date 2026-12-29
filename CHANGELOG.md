@@ -2,6 +2,11 @@
 
 All notable changes to **TabYou** are documented in this file.
 
+## [0.7.11] - 2026-12-30
+### Fixed
+- **Bogus `Autofill Saved Login?` Popup on Signup Forms (`BrowserState.kt`):** Filtered out empty-origin / blank-password placeholder options (such as GeckoView's generated-password/empty entries showing `(No username)` with no origin) inside `onLoginSelect`, so tapping password or confirm-password fields on signup pages no longer pops up an empty autofill dialog.
+- **Ignore Blank Password Saves (`EncryptedPasswordVault.kt`):** `classifyLoginSave()` now returns `ALREADY_SAVED` when origin is invalid or password is blank so forms without a typed password never trigger a save prompt.
+
 ## [0.7.10] - 2026-12-28
 ### Added / Updated (`v0.7.x` Series Complete)
 - **Click-Outside-to-Collapse Sidebar (`TabYouScreen.kt`):** On tablet/foldable layouts when `autoCollapseSidebar` is enabled, tapping anywhere outside the expanded sidebar collapses it back without swallowing the tap target's own click.
